@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto';
 import { toChosung, matchesQuery } from '../src/core/search';
 import {
   planToRoutine, startWorkout, steps, currentStep, restAfter, completeSet, undoSet, addSet, removeSet, skipItem, replaceItem,
-  appendExercise, adjustTimer, clearTimer, timerRemaining, finishWorkout, progress, lastSets, updateSet, epley1RM,
+  appendExercise, adjustTimer, clearTimer, timerRemaining, restOverSec, finishWorkout, progress, lastSets, updateSet, epley1RM,
   emptyRoutine, routineEstimate, mergeWithNext, splitBlock, applyRestToAll, stepSet, setItemMemo, setWorkoutMemo,
 } from '../src/core/session';
 import { patternFor } from '../src/core/exercises';
@@ -72,6 +72,12 @@ describe('운동 세션', () => {
     x = adjustTimer(x, -500, t0); expect(timerRemaining(x.timer, t0)).toBe(0);
     expect(adjustTimer(clearTimer(x), 15, t0).timer).toBeNull();
     expect(timerRemaining(null, t0)).toBe(0);
+    // I-01: 끝난 뒤 지난 초
+    const tm = { startedAt: t0, endsAt: t0 + 1000, label: 'x', kind: 'set' as const };
+    expect(restOverSec(tm, t0 + 999)).toBe(0);
+    expect(restOverSec(tm, t0 + 1000)).toBe(0);
+    expect(restOverSec(tm, t0 + 1000 + 75_900)).toBe(75);
+    expect(restOverSec(null, t0 + 99_999)).toBe(0);
     expect(currentStep(x)).toEqual({ block: 0, item: 0, set: 1 });
     const u = undoSet(x, s0);
     expect(u.blocks[0]!.items[0]!.sets[0]!.done).toBe(false);

@@ -6,6 +6,7 @@
  */
 import type { Workout, SetLog } from './session';
 import { epley1RM } from './session';
+import { isBodyweight } from './workoutHistory';
 import type { Exercise, Part } from './types';
 import { PARTS } from './types';
 
@@ -40,7 +41,7 @@ const workSets = (sets: SetLog[]) => sets.filter((s) => s.done && !s.warmup);
 /** 세트 하나의 무게 (맨몸 운동이고 무게가 비었으면 체중) */
 function setWeight(s: SetLog, ex: Exercise | undefined, bw: number | undefined): number | undefined {
   if (s.weight !== undefined && s.weight > 0) return s.weight;
-  if (ex && ex.equipment.includes('bodyweight') && bw) return bw;
+  if (isBodyweight(ex) && bw) return bw;
   return s.weight;
 }
 

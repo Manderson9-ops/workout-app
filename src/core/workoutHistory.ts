@@ -4,6 +4,7 @@
  */
 import type { SetLog, Workout } from './session';
 import { epley1RM } from './session';
+import type { Exercise } from './types';
 
 export interface PrevSets { work: SetLog[]; warm: SetLog[]; at?: string }
 /**
@@ -29,11 +30,16 @@ export function prevFor(prev: PrevSets, sets: readonly SetLog[], index: number):
   return (x.warmup ? prev.warm : prev.work)[nth];
 }
 
-/** 지난번 칸 글자: "40×8", "30초", "맨몸×12", 없으면 "-" */
-export function prevText(p: SetLog | undefined, timed: boolean): string {
+/** 맨몸 운동인지 (장비에 bodyweight). 무게가 비었을 때 "맨몸"이라 쓸지 정함 (I-10) */
+export function isBodyweight(ex: Pick<Exercise, 'equipment'> | undefined): boolean {
+  return !!ex && ex.equipment.includes('bodyweight');
+}
+
+/** 지난번 칸 글자: "40×8", "30초", "맨몸×12", 무게 없는 기구는 "—×10", 없으면 "-" (I-10: 맨몸 운동이 아니면 "맨몸"이라 쓰지 않음) */
+export function prevText(p: SetLog | undefined, timed: boolean, bodyweight = false): string {
   if (!p) return '-';
   if (timed) return p.seconds ? `${p.seconds}초` : '-';
-  const kg = p.weight !== undefined ? String(p.weight) : '맨몸';
+  const kg = p.weight !== undefined ? String(p.weight) : bodyweight ? '맨몸' : '—';
   return p.reps !== undefined ? `${kg}×${p.reps}` : p.weight !== undefined ? `${kg}kg` : '-';
 }
 

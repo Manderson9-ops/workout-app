@@ -12,6 +12,7 @@ import type { Exercise, Part } from '../../core/types';
 import type { Workout } from '../../core/session';
 import { BodyHeat } from '../bodyMapView';
 import { recoveryByPart } from '../../core/recovery';
+import { isBodyweight } from '../../core/workoutHistory';
 import { RecoveryCard } from './RecoveryCard';
 import { PeriodCard, usePeriodView } from './PeriodCard';
 import { PeriodHistory } from './PeriodHistory';
@@ -428,7 +429,7 @@ export function WorkoutDetail({ s, id }: { s: AppState; id: string }) {
           <div class="row between"><strong>{byId.get(it.exerciseId)?.name_ko ?? it.exerciseId}</strong>{it.skipped && <span class="pill">건너뜀</span>}</div>
           {it.sets.map((x, k) => (
             <div class="pill" key={k} style={{ opacity: x.done ? 1 : 0.5 }}>
-              {x.warmup ? 'W' : `${it.sets.slice(0, k + 1).filter((z) => !z.warmup).length}`}. {x.weight ?? '-'}kg × {x.seconds ? `${x.seconds}초` : `${x.reps ?? '-'}회`}{x.rir !== undefined ? ` · RIR ${x.rir}` : ''}{x.done ? '' : ' (안 함)'}{x.memo ? ` · 메모: ${x.memo}` : ''}
+              {x.warmup ? 'W' : `${it.sets.slice(0, k + 1).filter((z) => !z.warmup).length}`}. {x.weight !== undefined ? `${x.weight}kg` : isBodyweight(byId.get(it.exerciseId)) ? '맨몸' : '무게 미기록'} × {x.seconds ? `${x.seconds}초` : `${x.reps ?? '-'}회`}{x.rir !== undefined ? ` · RIR ${x.rir}` : ''}{x.done ? '' : ' (안 함)'}{x.memo ? ` · 메모: ${x.memo}` : ''}
             </div>
           ))}
           {it.memo && <p class="small memo-line"><Icon name="note" size={14} />{it.memo}</p>}

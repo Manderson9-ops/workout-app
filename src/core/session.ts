@@ -337,6 +337,11 @@ export function timerRemaining(t: Timer | null, nowMs: number): number {
   return t ? Math.max(0, Math.ceil((t.endsAt - nowMs) / 1000)) : 0;
 }
 
+/** 휴식이 끝난 뒤 지난 초 (I-01). 끝나기 전·타이머 없음은 0. 앱을 다시 열어도 endsAt 기준이라 정확 */
+export function restOverSec(t: Timer | null, nowMs: number): number {
+  return t && nowMs >= t.endsAt ? Math.floor((nowMs - t.endsAt) / 1000) : 0;
+}
+
 export function finishWorkout(w: Workout, now: string): Workout { return { ...w, endedAt: now, timer: null }; }
 
 /**

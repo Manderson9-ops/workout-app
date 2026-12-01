@@ -17,6 +17,8 @@
   /* 어두운 버튼 위 빨간 글자 (지우기 등): card2 위 5.51:1 (--bad 는 4.05:1) */
   --bad-fg: #f87171;
   --video: #a78bfa; --on-video: #1b1033; --est: #64748b; --on-warn: #2b1a00;
+  /* I-08: 묶음 글자 점 (ok·warn·bad·acc 와 겹치지 않는 차분한 4색) */
+  --grp-0: #a78bfa; --grp-1: #22d3ee; --grp-2: #f472b6; --grp-3: #a3e635;
   /* 모서리 */
   --r-in: 8px; --r-btn: 12px; --r-card: 20px; --r-sheet: 24px; --r-pill: 999px;
   /* 그림자: 떠 있는 것(탭 바·시트·알림)에만 */
@@ -526,6 +528,14 @@ button.tonal { background: var(--acc-soft); border-color: transparent; color: va
 .rp-mid { min-width: 0; line-height: 1.1; }
 .rp-label { font-size: 12px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rest-pill.end .rp-label { color: var(--on-ok); }
+/* I-01: 2분 넘게 지나면 노랑 (빨강 아님) */
+.rest-pill.end.over { background: var(--warn); border-color: var(--warn); color: var(--on-warn); }
+.rest-pill.end.over .ring-fg { stroke: var(--on-warn); }
+.rest-pill.end.over .rp-label { color: var(--on-warn); }
+.rest-pill.end.over .rp-btn { border-color: var(--on-warn); color: var(--on-warn); }
+.rest-pill.end.over .rp-done { background: var(--on-warn); color: var(--warn); border-color: var(--on-warn); }
+.grp-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 3px; vertical-align: middle; }
+.grp-dot.g0 { background: var(--grp-0); } .grp-dot.g1 { background: var(--grp-1); } .grp-dot.g2 { background: var(--grp-2); } .grp-dot.g3 { background: var(--grp-3); }
 .rp-num { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .rp-btn { min-width: 44px; height: 44px; border-radius: var(--r-pill); padding: 0 10px; background: var(--card2); font-variant-numeric: tabular-nums; }
 .rest-pill.end .rp-btn { background: transparent; border-color: var(--on-ok); color: var(--on-ok); }
@@ -839,7 +849,9 @@ button.danger:active { background: var(--bad-soft); border-color: transparent; }
 /* D-079 2차 3단계 (M19 훑어보기 · M02 위계): 루틴 편집 카드는 한 줄 요약으로 접고, 플랜 고급 설정은 접음 */
 .rt-head { display: flex; align-items: center; gap: 8px; }
 .rt-toggle { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 52px; padding: 6px 8px; background: transparent; border: 0; text-align: left; color: inherit; }
-.rt-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 17px; }
+.rt-title { display: flex; align-items: flex-start; gap: 6px; font-size: 17px; }
+.rt-title > strong { flex: 1 1 auto; min-width: 0; }
+.rt-title > .badge { flex: 0 1 auto; min-width: 0; }
 .rt-sum { display: block; }
 .rt-more { flex: 0 0 auto; min-width: 44px; min-height: 44px; font-size: 22px; line-height: 1; }
 .rt-menu { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 8px; padding: 8px; border-radius: var(--r-btn); background: var(--card2); }
@@ -852,7 +864,7 @@ button.danger:active { background: var(--bad-soft); border-color: transparent; }
 
 /* D-079 2차 검토 수정 */
 .rt-title { width: 100%; }
-.rt-chev { margin-left: auto; flex: 0 0 auto; color: var(--dim); transition: transform .15s; }
+.rt-chev { margin-left: auto; margin-top: 2px; flex: 0 0 auto; color: var(--dim); transition: transform .15s; }
 .rt-toggle[aria-expanded="true"] .rt-chev { transform: rotate(90deg); }
 .tip-card.is-open .tip-text { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
 .tip-conflict { margin: 2px 0; }

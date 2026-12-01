@@ -2658,6 +2658,43 @@ test.describe('D-056 휴식 끝 진동', () => {
     expect((await calls()).filter((p) => p === 3)).toEqual([]);
   });
 
+  test('I-01 휴식 넘김: 끝나면 +m:ss, 홈에 갔다 와도 그대로, 1분 넘으면 분 표시, 2분 넘으면 over, 모든 세트 끝내면 사라짐', async ({ page }) => {
+    await page.addInitScript(() => { (window as HW).__wkTest = true; });
+    await page.reload();
+    await makeRoutine(page, ['이두'], '30분');
+    await page.getByRole('button', { name: /^다음 운동으로 시작/ }).click();
+    await page.getByRole('button', { name: '현재 세트 완료' }).click();
+    const shift = (ms: number) => page.evaluate((m) => { const w = window as HW; w.__dn ??= Date.now.bind(Date); const o = w.__dn; Date.now = () => o() + m; }, ms);
+    const total = Number((await page.getByLabel(/휴식 남은 시간/).getAttribute('aria-label'))!.match(/\d+/)![0]);
+    await shift((total + 3) * 1000);
+    const pill = page.locator('.rest-pill');
+    // (a) 끝남: +0:0x, end
+    await expect(pill).toHaveClass(/(^| )end( |$)/,{ timeout: 15000 });
+    await expect(pill.locator('.rp-num')).toHaveText(/^\+0:0\d$/);
+    await expect(pill.locator('.rp-label')).toHaveText('휴식 끝!');
+    // (b) 홈에 갔다 와도 (다시 그려도) 그대로
+    await page.evaluate(() => { location.hash = '#/'; });
+    await expect(page.getByRole('heading', { name: '오늘' })).toBeVisible();
+    await page.evaluate(() => { location.hash = '#/workout'; });
+    await expect(pill).toBeVisible();
+    await expect(pill.locator('.rp-num')).toHaveText(/^\+/);
+    await expect(pill.locator('.rp-label')).toContainText('휴식 끝');
+    // (c) 1분 넘김 → 분 표시, 2분 넘김 → over
+    await shift((total + 70) * 1000);
+    await expect(pill.locator('.rp-label')).toContainText('분 넘김');
+    await expect(pill).not.toHaveClass(/(^| )over( |$)/);
+    await shift((total + 130) * 1000);
+    await expect(pill).toHaveClass(/(^| )over( |$)/);
+    // (d) 남은 세트를 모두 끝냄 → 알약 사라지고 끝내기 버튼
+    for (let i = 0; i < 30 && !(await page.getByRole('button', { name: '모든 세트 완료 · 운동 끝내기' }).isVisible()); i++) {
+      // 연달아 누르면 알약이 다시 그려지는 사이 Playwright '안정' 대기에 걸려 click 이벤트를 직접 보냄 (끝·over 알약의 보통 클릭 한 번은 두 브라우저에서 통과 확인)
+      await page.getByRole('button', { name: '현재 세트 완료' }).evaluate((el) => (el as HTMLButtonElement).click());
+      await page.waitForTimeout(150);
+    }
+    await expect(page.getByRole('button', { name: '모든 세트 완료 · 운동 끝내기' })).toBeVisible();
+    await expect(pill).toHaveCount(0);
+  });
+
   test('안내 한 줄은 닫을 수 있음', async ({ page }) => {
     await makeRoutine(page, ['등'], '30분');
     await page.getByRole('button', { name: /^다음 운동으로 시작/ }).click();

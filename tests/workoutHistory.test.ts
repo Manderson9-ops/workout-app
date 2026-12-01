@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ringDash, previousSetsFor, prevFor, prevText, isPR, bestsFrom, workoutPRs, prExerciseCount } from '../src/core/workoutHistory';
+import { ringDash, previousSetsFor, prevFor, prevText, isBodyweight, isPR, bestsFrom, workoutPRs, prExerciseCount } from '../src/core/workoutHistory';
 import type { Workout, SetLog } from '../src/core/session';
 
 const S = (weight: number | undefined, reps: number | undefined, o: Partial<SetLog> = {}): SetLog => ({ weight, reps, warmup: false, done: true, ...o });
@@ -30,7 +30,14 @@ describe('D-055 2단계: 지난번 (previousSetsFor)', () => {
     expect(prevText(prevFor(p, cur, 2), false)).toBe('42.5×6');
     expect(prevText(prevFor(p, cur, 3), false)).toBe('-');
     expect(prevText(S(undefined, undefined, { seconds: 30 }), true)).toBe('30초');
-    expect(prevText(S(undefined, 12), false)).toBe('맨몸×12');
+    expect(prevText(S(undefined, 12), false, true)).toBe('맨몸×12');
+    // I-10: 무게 없는 기구는 맨몸이라 쓰지 않음
+    expect(prevText(S(undefined, 10), false)).toBe('—×10');
+    expect(prevText(S(undefined, 10), false, false)).toBe('—×10');
+    expect(prevText(S(40, 8), false, true)).toBe('40×8');
+    expect(isBodyweight({ equipment: ['bodyweight'] })).toBe(true);
+    expect(isBodyweight({ equipment: ['machine'] })).toBe(false);
+    expect(isBodyweight(undefined)).toBe(false);
   });
 });
 
