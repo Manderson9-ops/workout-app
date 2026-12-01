@@ -1,0 +1,73 @@
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+Running 3 tests using 1 worker
+
+  x  1 [iphone-chromium] › e2e\app.spec.ts:2533:1 › 0.9.3 성능 관문: 화면을 나눠 받아도 한 번 연 뒤에는 인터넷 없이 안 열어 본 화면(종목·기록·플랜)까지 열림 (서비스 워커가 모든 묶음을 미리 담음, 오프라인 단계는 Chromium 만) (2.5s)
+  x  2 [iphone-chromium] › e2e\app.spec.ts:2533:1 › 0.9.3 성능 관문: 화면을 나눠 받아도 한 번 연 뒤에는 인터넷 없이 안 열어 본 화면(종목·기록·플랜)까지 열림 (서비스 워커가 모든 묶음을 미리 담음, 오프라인 단계는 Chromium 만) (2.0s)
+  x  3 [iphone-chromium] › e2e\app.spec.ts:2533:1 › 0.9.3 성능 관문: 화면을 나눠 받아도 한 번 연 뒤에는 인터넷 없이 안 열어 본 화면(종목·기록·플랜)까지 열림 (서비스 워커가 모든 묶음을 미리 담음, 오프라인 단계는 Chromium 만) (1.8s)
+
+
+  1) [iphone-chromium] › e2e\app.spec.ts:2533:1 › 0.9.3 성능 관문: 화면을 나눠 받아도 한 번 연 뒤에는 인터넷 없이 안 열어 본 화면(종목·기록·플랜)까지 열림 (서비스 워커가 모든 묶음을 미리 담음, 오프라인 단계는 Chromium 만) 
+
+    Error: page.reload: net::ERR_FAILED
+    Call log:
+      - waiting for navigation until "load"
+
+
+      2543 |   if (browserName === 'webkit') return;
+      2544 |   await context.setOffline(true);
+    > 2545 |   await page.reload();
+           |              ^
+      2546 |   await expect(page.getByRole('heading', { name: '오늘' })).toBeVisible();
+      2547 |   await page.getByRole('link', { name: '종목' }).click();
+      2548 |   await expect(page.getByRole('button', { name: '랫풀다운', exact: true })).toBeVisible();
+        at C:\Users\BK KIM\AppData\Local\Temp\claude\bd6c426898d6e2b2\80d8e3c2-dd61-4b4f-9d06-035bffc88b60\scratchpad\main-wt\e2e\app.spec.ts:2545:14
+
+    Error Context: test-results\app-0-9-3-성능-관문-화면을-나눠-받아도-8e80a--미리-담음-오프라인-단계는-Chromium-만--iphone-chromium\error-context.md
+
+  2) [iphone-chromium] › e2e\app.spec.ts:2533:1 › 0.9.3 성능 관문: 화면을 나눠 받아도 한 번 연 뒤에는 인터넷 없이 안 열어 본 화면(종목·기록·플랜)까지 열림 (서비스 워커가 모든 묶음을 미리 담음, 오프라인 단계는 Chromium 만) 
+
+    Error: page.reload: net::ERR_FAILED
+    Call log:
+      - waiting for navigation until "load"
+
+
+      2543 |   if (browserName === 'webkit') return;
+      2544 |   await context.setOffline(true);
+    > 2545 |   await page.reload();
+           |              ^
+      2546 |   await expect(page.getByRole('heading', { name: '오늘' })).toBeVisible();
+      2547 |   await page.getByRole('link', { name: '종목' }).click();
+      2548 |   await expect(page.getByRole('button', { name: '랫풀다운', exact: true })).toBeVisible();
+        at C:\Users\BK KIM\AppData\Local\Temp\claude\bd6c426898d6e2b2\80d8e3c2-dd61-4b4f-9d06-035bffc88b60\scratchpad\main-wt\e2e\app.spec.ts:2545:14
+
+    Error Context: test-results\app-0-9-3-성능-관문-화면을-나눠-받아도-8e80a--미리-담음-오프라인-단계는-Chromium-만--iphone-chromium-repeat1\error-context.md
+
+  3) [iphone-chromium] › e2e\app.spec.ts:2533:1 › 0.9.3 성능 관문: 화면을 나눠 받아도 한 번 연 뒤에는 인터넷 없이 안 열어 본 화면(종목·기록·플랜)까지 열림 (서비스 워커가 모든 묶음을 미리 담음, 오프라인 단계는 Chromium 만) 
+
+    Error: page.reload: net::ERR_FAILED
+    Call log:
+      - waiting for navigation until "load"
+
+
+      2543 |   if (browserName === 'webkit') return;
+      2544 |   await context.setOffline(true);
+    > 2545 |   await page.reload();
+           |              ^
+      2546 |   await expect(page.getByRole('heading', { name: '오늘' })).toBeVisible();
+      2547 |   await page.getByRole('link', { name: '종목' }).click();
+      2548 |   await expect(page.getByRole('button', { name: '랫풀다운', exact: true })).toBeVisible();
+        at C:\Users\BK KIM\AppData\Local\Temp\claude\bd6c426898d6e2b2\80d8e3c2-dd61-4b4f-9d06-035bffc88b60\scratchpad\main-wt\e2e\app.spec.ts:2545:14
+
+    Error Context: test-results\app-0-9-3-성능-관문-화면을-나눠-받아도-8e80a--미리-담음-오프라인-단계는-Chromium-만--iphone-chromium-repeat2\error-context.md
+
+  3 failed
+    [iphone-chromium] › e2e\app.spec.ts:2533:1 › 0.9.3 성능 관문: 화면을 나눠 받아도 한 번 연 뒤에는 인터넷 없이 안 열어 본 화면(종목·기록·플랜)까지 열림 (서비스 워커가 모든 묶음을 미리 담음, 오프라인 단계는 Chromium 만) 
+    [iphone-chromium] › e2e\app.spec.ts:2533:1 › 0.9.3 성능 관문: 화면을 나눠 받아도 한 번 연 뒤에는 인터넷 없이 안 열어 본 화면(종목·기록·플랜)까지 열림 (서비스 워커가 모든 묶음을 미리 담음, 오프라인 단계는 Chromium 만) 
+    [iphone-chromium] › e2e\app.spec.ts:2533:1 › 0.9.3 성능 관문: 화면을 나눠 받아도 한 번 연 뒤에는 인터넷 없이 안 열어 본 화면(종목·기록·플랜)까지 열림 (서비스 워커가 모든 묶음을 미리 담음, 오프라인 단계는 Chromium 만) 
+exit=1

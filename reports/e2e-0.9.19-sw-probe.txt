@@ -1,0 +1,19 @@
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+Running 1 test using 1 worker
+
+PROBE controller = "http://127.0.0.1:4321/workout-app/sw.js"
+PROBE caches = {"adguard-sw-cache-state":["/last-restart-timestamp"],"workout-app:0.9.19-preview+a00a891c":["/workout-app/assets/About-D5ippnIz.js","/workout-app/assets/Exercises-CCbk7rZ6.js","/workout-app/assets/PlanBuilder-CKNyrwEG.js","/workout-app/assets/Recovery-ixmS3VsB.js","/workout-app/assets/RecoveryCard-DJMWZ_oZ.js","/workout-app/assets/RoutineEditor-C08aQ1i0.js","/workout-app/assets/Settings-mYkLeqnH.js","/workout-app/assets/Stats-BZXpwZtl.js","/workout-app/assets/Tools-rmDib8ti.js","/workout-app/assets/Watch-Cw-H0zVJ.js","/workout-app/assets/Workout-BlSJi_GK.js","/workout-app/assets/WorkoutEdit-B9erhqIT.js","/workout-app/assets/_virtual_wk-guides-B-rMHi8B.js","/workout-app/assets/actions-CRg-yvbN.js","/workout-app/assets/bodyMapView-DI-Ua64A.js","/workout-app/assets/catalog-JCr9XtwX.js","/workout-app/assets/charts-Bb8DsMPr.js","/workout-app/assets/dragSort-DFDTl3tX.js","/workout-app/assets/header-BQ1Z61Hx.js","/workout-app/assets/index-BdX43wyn.js","/workout-app/assets/index-DMaPHuZ8.css","/workout-app/assets/notify-DnZDvWfC.js"]}
+PROBE match ./ = null
+PROBE page url = "http://127.0.0.1:4321/workout-app/"
+PROBE requestfailed = ["http://127.0.0.1:4321/workout-app/","net::ERR_FAILED","page"]
+PROBE reload error = "Error: page.reload: net::ERR_FAILED\nCall log:\n\u001b[2m  - waiting for navigation until \"load\"\u001b[22m\n"
+  ok 1 [iphone-chromium] › e2e\zz-probe-sw.spec.ts:6:1 › probe: 서비스 워커 저장본 상태와 오프라인 새로 고침 (5.8s)
+
+  1 passed (9.7s)
+exit=0

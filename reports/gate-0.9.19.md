@@ -8,8 +8,9 @@
 | decisions:check | M 결정 33개 불일치 0 |
 | npm test | 7665fc0: 단위 866 통과, src/core 줄 커버리지 99.65%(재판정 Replication 실측, 로그 미보존 — 패널 뒤 수정본 로그는 `reports/unit-0.9.19-wip.txt`). 플랜 72 중 성능 시험 1개("부위 8개 … 120분 200ms 이하")가 한 번 200.57ms 로 실패, 단독 재실행 72/72 통과 — 플래너 코드는 main 과 같음(diff 0줄), 시스템 메모리 부족 중 시간 흔들림으로 봄(INFERRED) |
 | E2E 바뀐 시험 | 7665fc0: 새 시험 4개(I-01 휴식 넘김 · I-16 바꾼 것 지우고 다시 추천 · I-08 묶음 색 점 · I-12 펼침 표시 자리) + 관련 기존 회귀 1개(D-056 "휴식: 첫 휴식에 안내…") — iphone-chromium 5/5, iphone-webkit 5/5 (`--workers=1 -g "I-01 휴식 넘김\|I-16\|I-08\|I-12\|휴식: 첫 휴식에 안내"`, 메인 실행, 로그 미보존). 패널 뒤 수정본 로그 = `reports/e2e-0.9.19-wip-*-targeted.txt` |
-| E2E 전체 | **미완** — 2026-12-01 전체 실행(c43bd64 + 작업 폴더 차이 = e2e 주석 한 줄)이 시스템 메모리 부족으로 중단(브라우저 "Target crashed"·작업자 비정상 종료 14건, 모두 환경 오류, 로그 미보존). 그 전 구현 에이전트 보고(로그 없음, 검증 불가): chromium 183/184·webkit 181/184 — 이때는 I-01 e2e 를 넣기 전이라 분모가 main 과 같은 184. chromium 실패 1 = 0.9.3 서비스 워커 오프라인 시험(에이전트가 변경을 잠시 빼고 돌려도 실패했다고 보고, 0.9.18 기록 `e2e-0.9.18-673f784-chromium-w1.txt` 에서는 통과 — main 재실행은 안 함, 원인 미확인 UNCERTAIN). **배포 전 전체 e2e 두 브라우저 `--workers=1` 재실행 필요** |
-| UX/UI 감사 게이트 | c43bd64 `npm run test:uxui` 20 통과, 감사 PASS 22 · INFO 4 · JUDGED 11 · N/A 12. 7665fc0 뒤 재실행 안 함 |
+| E2E 전체 | **미완** — 2026-12-01 전체 실행(c43bd64 + 작업 폴더 차이 = e2e 주석 한 줄)이 시스템 메모리 부족으로 중단(브라우저 "Target crashed"·작업자 비정상 종료 14건, 모두 환경 오류, 로그 미보존). 그 전 구현 에이전트 보고(로그 없음, 검증 불가): chromium 183/184·webkit 181/184 — 이때는 I-01 e2e 를 넣기 전이라 분모가 main 과 같은 184. chromium 실패 1 = 0.9.3 서비스 워커 오프라인 시험(에이전트가 변경을 잠시 빼고 돌려도 실패했다고 보고, 0.9.18 기록 `e2e-0.9.18-673f784-chromium-w1.txt` 에서는 통과 — main 재실행은 안 함, 원인 미확인 UNCERTAIN). **2026-12-01~02 재실행 결과는 아래 「전체 e2e 재실행」 절** |
+| UX/UI 감사 게이트 | c43bd64 `npm run test:uxui` 20 통과, 감사 PASS 22 · INFO 4 · JUDGED 11 · N/A 12. 최종(392131b + 아래 2건 수정): `uxui.spec` 두 브라우저 `--workers=1` 20/20 · 감사 PASS 22 · INFO 4 · JUDGED 11 · N/A 12 (`reports/uxui-audit-0.9.19-final.txt`) |
+| 최종 단위·타입 | typecheck exit 0 (`reports/typecheck-0.9.19-final.txt`) · vitest 869/869 (`reports/unit-0.9.19-final.txt`). 첫 실행은 00:29~00:30 에 돌아 `tests/gas.test.ts` 2개 실패 — 표본이 "30분·29분 전"이라 자정을 사이에 두고 두 날로 나뉨(시험 쪽 시각 의존, 이번 가지는 gas·sync 무변경). 00:30 재실행 통과 |
 | 동기화 서버 | syncMerge·syncStamp·hlc·tools/gas 변경 없음 → Apps Script 재배포 불필요 |
 | 저장 구조 | DB·백업·localStorage 변경 없음 |
 | role-stacking 패널 (/opanel, 기본 9.0) | 1회 7.38(ML 8.0·Repl 7.0·Skeptic 6.5) → 7665fc0 반영 → 재판정 8.25(ML 8.5·Repl 8.4·Skeptic 7.6) BELOW_GATE, 재판정 1회 상한 — 지적은 패널 뒤 반영(미검토). 기록 = `G:/내 드라이브/WORK_OUT_APP/docs/reviews/v0.9.19.md` |
@@ -32,4 +33,18 @@
 ## 패널 뒤 조치 ccc007a 확인 (메인 실행)
 - typecheck exit 0 · vitest 869/869(+ 플랜 72, 줄 커버리지 99.52% — `reports/unit-0.9.19-wip.txt`) · decisions 0(`reports/typecheck-0.9.19-wip.txt`)
 - 바뀐·관련 e2e 6개 `--workers=1`: chromium 6/6(`reports/e2e-0.9.19-wip-chromium-targeted-rerun.txt`), webkit 6/6(`reports/e2e-0.9.19-wip-webkit-targeted-rerun.txt`). 에이전트 묶음 실행에서는 webkit D-056 1개 실패(`...-webkit-targeted.txt`) — 0.9.18 순차 실행에도 있던 기존 흔들림
-- 전체 e2e 는 여전히 미완 — 배포 전 두 브라우저 재실행 필요
+- 전체 e2e 는 여전히 미완 — 배포 전 두 브라우저 재실행 필요 (→ 아래 절에서 실행)
+
+## 전체 e2e 재실행 — 392131b, `--workers=1` (2026-12-01 밤 ~ 12-02 새벽)
+| 브라우저 | 결과 | 로그 |
+|---|---|---|
+| iphone-chromium | 185/189, 실패 4 | `reports/e2e-0.9.19-392131b-chromium-w1.txt` |
+| iphone-webkit | 186/189, 실패 3 | `reports/e2e-0.9.19-392131b-webkit-w1.txt` |
+
+실패 7건 처리:
+- **이번 판이 깬 시험 3개 (고침)**: 핵심 흐름 `app.spec.ts:197`·D-055 2단계 `:2421`·D-055 3단계 `:2543` 이 지난번 칸의 화면 읽기 문구를 옛 "40×8" 로 찾음. ccc007a 에서 읽기 문구를 "40킬로그램 8회"(I-10 `prevSpoken`)로 바꾼 것이 원인. 시험을 새 읽기 문구로 찾고 보이는 글자 "40×8" 은 `toHaveText` 로 확인하게 고침 → chromium 3/3 (`reports/e2e-0.9.19-fix-chromium-4.txt`), webkit 은 전체 실행에서 이미 고친 시험으로 통과(로그 10·48·52줄)
+- **이번 판이 깬 측정 1개 (고침)**: webkit D-079 줄 끝 문장부호 25 > 상한 24. 늘어난 1건 = 이번 판 CHANGELOG 문구 ", 무게 없는 기구는 —(" (`test-results/uxui-runtime-iphone-webkit.json`). 괄호를 빼고 문장을 나눔 → webkit 통과 (`reports/e2e-0.9.19-fix-webkit-3.txt`)
+- **기존 흔들림 1개**: webkit D-035 `beforeEach` 첫 화면 열기 60초 시간 초과 → 단독 재실행 통과 (`reports/e2e-0.9.19-fix-webkit-3.txt`)
+- **main 에서도 나는 실패 1개 — webkit D-078 직접 작성**: 이 가지에서 재실행해도 실패, main(edbb468) 임시 작업 폴더에서 2회 중 1회 실패 (`reports/e2e-0.9.19-main-edbb468-d078-webkit-x2.txt`), chromium 은 자정 뒤에도 통과 (`reports/e2e-0.9.19-d078-chromium-after-midnight.txt`). 0.9.18 병렬 실행(`e2e-0.9.18-23bde8d-parallel.txt:73`)에도 같은 webkit 실패 기록 → 기존 webkit 흔들림. 덧붙여 직접 작성 기본 시작 시각이 "지금 − 45분"이라 00:00~00:45 에 쓰면 카드 날짜(전날)와 이름(오늘)이 갈림 — 앱 동작 관찰, 이번 판 범위 밖(INFERRED, 다음 판 후보)
+- **main 에서도 나는 실패 1개 — chromium 0.9.3 서비스 워커 오프라인**: main(edbb468)에서 3/3 실패 (`reports/e2e-0.9.19-main-edbb468-sw-x3.txt`), 12-01 02:23 main 실행에서는 통과. 진단 시험(임시, 지움) 결과 저장본에 첫 화면(`/workout-app/`)·manifest·아이콘이 없고 앱이 만들지 않은 `adguard-sw-cache-state` 캐시가 같은 주소에 있음, 오프라인 새로 고침이 `net::ERR_FAILED` (`reports/e2e-0.9.19-sw-probe.txt`). 이 PC 에 AdGuard 데스크톱(`AdguardSvc.exe`·`Adguard.exe`)이 실행 중이고 빌드 결과(`dist/index.html`·`sw.js`)에는 AdGuard 흔적 없음 → AdGuard 가 로컬 시험 서버 통신에 끼어든 환경 문제로 봄(INFERRED — AdGuard 를 끈 대조 실행은 사용자 보안 설정이라 하지 않음). 이 가지는 `src/sw.template.js`·`tools/sw_build.ts` 무변경
+- 결론: 이번 판이 만든 실패 4건은 고쳐 통과, 남은 2건은 main 에서도 재현되는 기존·환경 실패

@@ -1,0 +1,40 @@
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+Running 4 tests using 1 worker
+
+  ok 1 [iphone-chromium] › e2e\app.spec.ts:124:1 › 핵심 흐름: 플랜 → 루틴 저장 → 홈에서 시작 → 세트 3개 → 종료 (탭 수 12 이하) (5.5s)
+  ok 2 [iphone-chromium] › e2e\app.spec.ts:2354:1 › D-055 2단계 운동 화면: 숫자 3개·세트 표(지난번)·완료 줄 초록·휴식 알약(고리·±15)·기록 갱신 배지·⋯ 메뉴·끝낼 때 갱신 알림 (2.4s)
+  ok 3 [iphone-chromium] › e2e\app.spec.ts:2509:1 › D-055 3단계 운동 화면: 시간 운동 지난번(초), 고친 지난 기록 기준 기록 갱신, 번호 펼침 표시·[끝내기] 보통 버튼 (2.7s)
+  x  4 [iphone-chromium] › e2e\app.spec.ts:2554:1 › 0.9.3 성능 관문: 화면을 나눠 받아도 한 번 연 뒤에는 인터넷 없이 안 열어 본 화면(종목·기록·플랜)까지 열림 (서비스 워커가 모든 묶음을 미리 담음, 오프라인 단계는 Chromium 만) (14.7s)
+
+
+  1) [iphone-chromium] › e2e\app.spec.ts:2554:1 › 0.9.3 성능 관문: 화면을 나눠 받아도 한 번 연 뒤에는 인터넷 없이 안 열어 본 화면(종목·기록·플랜)까지 열림 (서비스 워커가 모든 묶음을 미리 담음, 오프라인 단계는 Chromium 만) 
+
+    Error: expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 21
+    Received:    17
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      2560 |   expect(want).toBeGreaterThanOrEqual(8);
+      2561 |   // 화면을 맡은 뒤 나머지 묶음을 담으므로 다 담길 때까지 기다림
+    > 2562 |   await expect.poll(() => page.evaluate(async () => { let n = 0; for (const k of await caches.keys()) n += (await (await caches.open(k)).keys()).filter((r) => /\/assets\/[^/]+\.js$/.test(r.url)).length; return n; }), { timeout: 15000 }).toBeGreaterThanOrEqual(want);
+           |                                                                                                                                                                                                                                              ^
+      2563 |   // WebKit 은 Playwright 오프라인 상태에서 새로 고침이 내부 오류로 끝남 (도구 한계) → 담긴 묶음 수까지만 확인
+      2564 |   if (browserName === 'webkit') return;
+      2565 |   await context.setOffline(true);
+        at C:\Users\BK KIM\dev\workout-app\e2e\app.spec.ts:2562:238
+
+    Error Context: test-results\app-0-9-3-성능-관문-화면을-나눠-받아도-8e80a--미리-담음-오프라인-단계는-Chromium-만--iphone-chromium\error-context.md
+
+  1 failed
+    [iphone-chromium] › e2e\app.spec.ts:2554:1 › 0.9.3 성능 관문: 화면을 나눠 받아도 한 번 연 뒤에는 인터넷 없이 안 열어 본 화면(종목·기록·플랜)까지 열림 (서비스 워커가 모든 묶음을 미리 담음, 오프라인 단계는 Chromium 만) 
+  3 passed (28.8s)
+exit=1

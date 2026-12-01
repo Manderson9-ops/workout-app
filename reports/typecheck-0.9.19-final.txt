@@ -1,0 +1,5 @@
+
+> workout-app@0.9.19-preview typecheck
+> tsc --noEmit
+
+exit=0

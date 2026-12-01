@@ -194,7 +194,7 @@ test('핵심 흐름: 플랜 → 루틴 저장 → 홈에서 시작 → 세트 3�
   // 다시 시작: 지난번 무게가 미리 채워짐 + 웜업 세트 순서
   await page.getByRole('button', { name: /등\+삼두 45분 시작/ }).click();
   await expect(page.getByLabel('원암 랫풀다운 1세트 무게', { exact: true })).toHaveValue('40');
-  await expect(page.getByLabel(/^원암 랫풀다운 1세트 지난번 40×\d+$/)).toBeVisible(); // 세트 표 지난번 칸 (D-055 2단계)
+  await expect(page.getByLabel(/^원암 랫풀다운 1세트 지난번 40킬로그램 \d+회$/)).toHaveText(/^40×\d+$/); // 세트 표 지난번 칸 (D-055 2단계, 읽기 문구는 I-10)
   await page.getByRole('button', { name: '+ 웜업' }).first().click();
   await expect(page.getByRole('button', { name: '현재 세트 완료' })).toContainText('웜업 완료');
   await page.getByRole('button', { name: '현재 세트 완료' }).click();
@@ -2418,7 +2418,7 @@ test('D-055 2단계 운동 화면: 숫자 3개·세트 표(지난번)·완료 �
   await endWorkout(page);
   // 2회차: 지난번 칸에 20×10, 더 무거운 세트 → ★ 기록 갱신 배지 (앱 기준), 끝낼 때 알림
   await page.getByRole('button', { name: /^다음 운동으로 시작/ }).click();
-  await expect(page.getByLabel(`${name} 1세트 지난번 20×10`)).toBeVisible();
+  await expect(page.getByLabel(`${name} 1세트 지난번 20킬로그램 10회`)).toHaveText('20×10');
   await page.getByLabel(`${name} 1세트 무게`, { exact: true }).fill('25');
   await page.getByLabel(`${name} 1세트 횟수`, { exact: true }).fill('10');
   await page.getByRole('button', { name: '현재 세트 완료' }).click();
@@ -2540,7 +2540,7 @@ test('D-055 3단계 운동 화면: 시간 운동 지난번(초), 고친 지난 �
   await page.getByRole('link', { name: '홈', exact: true }).click();
   // 2회차: 지난번 = 고친 값 60×8, 플랭크 지난번 = 초, 55kg × 8 은 갱신 아님 (고친 60 기준)
   await page.getByRole('button', { name: /^다음 운동으로 시작/ }).click();
-  await expect(page.getByLabel(`${first} 1세트 지난번 60×8`)).toBeVisible();
+  await expect(page.getByLabel(`${first} 1세트 지난번 60킬로그램 8회`)).toHaveText('60×8');
   await page.getByRole('button', { name: /^플랭크 (세트 간|라운드 후) 휴식/ }).first().click();
   await expect(page.getByLabel(`플랭크 1세트 지난번 ${sec}초`)).toBeVisible();
   await page.getByRole('button', { name: new RegExp(`^${first.replace(/[()+]/g, '.')} (세트 간|라운드 후) 휴식`) }).first().click();
