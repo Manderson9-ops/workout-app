@@ -2301,7 +2301,10 @@ test('D-055 홈: 이번 주·다음 운동 [▶ 시작], 루틴 ⋯ 창(편집·
   await page.getByRole('button', { name: '홈', exact: true }).click();
   await checkScreen(page, '69-home');
   await page.getByRole('link', { name: '기록', exact: true }).click();
-  await expect(page.getByRole('button', { name: /^등 30분,/ })).toContainText('세트 1');
+  // 기록 탭은 요약이 처음이고 같은 카드는 [운동 기록] 탭에 있음 (D-079 3분할). 전에는 화면이 바뀌기 전 홈 카드를 잡아 통과하던 확인 (0.9.19)
+  await expect(page.getByRole('heading', { name: '기록', exact: true, level: 1 })).toBeVisible();
+  await page.getByRole('tab', { name: '운동 기록' }).click();
+  await expect(page.getByRole('tabpanel', { name: '운동 기록' }).getByRole('button', { name: /^등 30분,/ }).first()).toContainText('세트 1');
   // 끝낸 운동 수정: 개선 메모는 있고 설정은 없음 (취소/저장으로만 떠남)
   await page.getByRole('link', { name: '홈', exact: true }).click();
   await recentMenu(page.getByRole('group', { name: '최근 운동 등 30분' }), '수정');

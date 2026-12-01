@@ -49,3 +49,19 @@
 - **main 에서도 나는 실패 1개 — chromium 0.9.3 서비스 워커 오프라인**: main(edbb468)에서 3/3 실패 (`reports/e2e-0.9.19-main-edbb468-sw-x3.txt`), 12-01 02:23 main 실행에서는 통과. 진단 시험(임시, 지움) 결과 저장본에 첫 화면(`/workout-app/`)·manifest·아이콘이 없고 앱이 만들지 않은 `adguard-sw-cache-state` 캐시가 같은 주소에 있음, 오프라인 새로 고침이 `net::ERR_FAILED` (`reports/e2e-0.9.19-sw-probe.txt`). 이 PC 에 AdGuard 데스크톱(`AdguardSvc.exe`·`Adguard.exe`)이 실행 중이고 빌드 결과(`dist/index.html`·`sw.js`)에는 AdGuard 흔적 없음 → AdGuard 가 로컬 시험 서버 통신에 끼어든 환경 문제로 봄(INFERRED — AdGuard 를 끈 대조 실행은 사용자 보안 설정이라 하지 않음). 이 가지는 `src/sw.template.js`·`tools/sw_build.ts` 무변경. 실패 모드는 둘: 전체 실행·main x3 은 오프라인 새로 고침 `net::ERR_FAILED`, 이 가지 단독 재실행(`reports/e2e-0.9.19-fix-chromium-4.txt:18-28`)은 그보다 앞 단계에서 담긴 JS 묶음 17 < 21(15초 안). 두 번째 모드는 main 에서 재현한 적 없음(UNCERTAIN — 같은 환경 원인일 가능성은 INFERRED)
 - D-078 시각 근거의 한계: 0.9.19 의 webkit D-078 실패는 모두 00:25~00:35 실행이고, 그 시간대에도 통과가 섞임(이 가지 x3 의 2번째). 과거 순차 실행 9번은 모두 통과. 00:47 뒤 재실행 결과를 아래에 덧붙임
 - 결론: 이번 판이 만든 실패 4건은 고쳐 통과, 남은 2건은 main 에서도 재현되는 기존·환경 실패
+
+## 독립 검토 1차(9.30) 뒤 — ace7376 → 최종
+- 1차 지적 반영 = ace7376 (S1 묶음 배지·M1 시간 세트 표기·M3/N2 휴식 끝 읽기·N1 색 점·M4 CHANGELOG·M5 이 리포트). M2 는 고치지 않음(근거 `G:/내 드라이브/WORK_OUT_APP/docs/reviews/v0.9.19.md`)
+- S1 새 e2e 는 옛 CSS 에서 두 브라우저 모두 실패(`배지 글자가 넘치지 않음` 27 > 1, `reports/e2e-0.9.19-r2-s1-oldcss.txt`), 고친 CSS 에서 통과 — 시험이 결함을 잡음을 확인
+- webkit D-078 원인 확정: 00:47 뒤에도 3/3 실패(`reports/e2e-0.9.19-d078-webkit-after0045-x3.txt`) → 시각 가설 기각. 진단(`reports/e2e-0.9.19-d078-probe.txt`)에서 두 브라우저 모두 [기록]으로 돌아간 뒤 화면에 종목 이름이 없음(요약 탭은 종목 줄 없음, D-079 3분할). 시험의 마지막 확인이 화면이 바뀌기 전 글자를 잡을 때만 통과하던 것 → [운동 기록] 탭 카드 종목 줄로 확인하게 고침, 두 브라우저 2회씩 통과(`reports/e2e-0.9.19-r2-d078-i12.txt`)
+- 바뀐 화면 관련 e2e 42/42(`reports/e2e-0.9.19-r2-targeted.txt`) · uxui 20/20, 감사 PASS 22(`reports/uxui-audit-0.9.19-r2.txt`) · vitest 870/870(`reports/unit-0.9.19-r2.txt`) · typecheck 0
+
+### 전체 e2e — ace7376, `--workers=1`
+| 브라우저 | 결과 | 로그 |
+|---|---|---|
+| iphone-chromium | 189/190, 실패 1 = 0.9.3 서비스 워커 오프라인(위 AdGuard 환경 문제, main 재현) | `reports/e2e-0.9.19-ace7376-chromium-w1.txt` |
+| iphone-webkit | 189/190, 실패 1 = D-055 홈 | `reports/e2e-0.9.19-ace7376-webkit-w1.txt` |
+
+- webkit D-055 홈(`e2e/app.spec.ts:2304`): D-078 과 같은 종류. [기록]을 누른 뒤 `/^등 30분,/` 카드를 찾는데 요약 탭은 이 카드(WorkoutCard)를 그리지 않음 — 같은 카드는 홈 최근 운동(`src/ui/screens/Home.tsx:203`)과 [운동 기록] 탭(`src/ui/screens/Stats.tsx:210`)에만 있음. 통과할 때는 화면이 바뀌기 전 홈 카드를 잡은 것(INFERRED). 0.9.18 webkit 순차 실행(`reports/e2e-0.9.18-2af721a-w1.txt:393`)에도 같은 실패 → 기존 흔들림. [운동 기록] 탭 안의 카드로 확인하게 고침 → 두 브라우저 2회씩 4/4(`reports/e2e-0.9.19-r2-d055home.txt`)
+- 남은 실패 = chromium 서비스 워커 오프라인 1건뿐. main(edbb468)에서도 3/3 실패, AdGuard 데스크톱이 로컬 통신에 끼어든 환경 문제로 봄(INFERRED). AdGuard 없이 대조 실행은 사용자 보안 설정이라 하지 않음 → 관문 1 은 글자 그대로는 이 1건 때문에 미충족. 배포 여부는 사용자 판단(예외 수용 또는 AdGuard 예외 뒤 재실행)
+- 남은 위험: 다른 시험에도 [기록] 링크를 누른 뒤 바로 확인하는 곳이 여럿 있음(`e2e/*.ts` 41곳). 이번 전체 실행에서는 통과했지만 같은 경쟁 상태가 숨어 있을 수 있음(INFERRED) — 다음 판 후보
