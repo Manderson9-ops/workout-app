@@ -308,9 +308,12 @@ test('D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가,
   await expect(page.locator('main')).toContainText('바벨 벤치프레스');
   await checkScreen(page, 'd078-manual-workout-detail');
 
-  // 기록 목록으로 돌아가서 카드 확인
+  // 기록 목록으로 돌아가서 카드 확인. 기록 탭은 요약이 처음이고 요약 카드에는 종목 줄이 없음(D-079 3분할) → [운동 기록] 탭의 카드 종목 줄로 확인
+  // (전에는 화면이 바뀌기 전 상세 화면 글자를 잡아 chromium 에서만 통과하던 확인, 0.9.19 진단 reports/e2e-0.9.19-d078-probe.txt)
   await page.getByRole('button', { name: '기록', exact: true }).click();
-  await expect(page.getByText('바벨 벤치프레스')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '기록', exact: true, level: 1 })).toBeVisible();
+  await page.getByRole('tab', { name: '운동 기록' }).click();
+  await expect(page.getByRole('tabpanel', { name: '운동 기록' }).locator('.wc-ex').filter({ hasText: /^바벨 벤치프레스 · 2세트/ }).first()).toBeVisible();
 });
 
 test('D-078 빈 기록 상태에서 직접 작성 진입 및 취소 확인', async ({ page }) => {

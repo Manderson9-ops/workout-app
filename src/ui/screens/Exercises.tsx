@@ -9,7 +9,7 @@ import { resolveGrade, eligibleParts, patternFor } from '../../core/exercises';
 import { matchesQuery } from '../../core/search';
 import { lastSets } from '../../core/session';
 import { exerciseHistory } from '../../core/stats';
-import { isBodyweight, weightLabel } from '../../core/workoutHistory';
+import { isBodyweight, timedLong, weightLabel } from '../../core/workoutHistory';
 import { LineChart, BarChart } from '../charts';
 import { GRADES } from '../../core/version';
 import type { Grade } from '../../core/version';
@@ -216,7 +216,7 @@ export function ExerciseDetail({ s, id }: { s: AppState; id: string }) {
         </div>
       ))}
       <h2>내 기록</h2>
-      {prev.length ? <p>지난번: {prev.map((p) => (p.reps === undefined && p.seconds !== undefined ? (p.weight ? `${weightLabel(p.weight, isBodyweight(e)).long} · ${p.seconds}초` : `${p.seconds}초`) : `${weightLabel(p.weight, isBodyweight(e)).long} × ${p.reps ?? '-'}`)).join(', ')}</p> : <p class="sub">아직 기록이 없어요</p>}
+      {prev.length ? <p>지난번: {prev.map((p) => (p.reps === undefined && p.seconds !== undefined ? timedLong(p.weight, p.seconds, isBodyweight(e)) : `${weightLabel(p.weight, isBodyweight(e)).long} × ${p.reps ?? '-'}`)).join(', ')}</p> : <p class="sub">아직 기록이 없어요</p>}
       {hist.some((h) => h.best1RM) && (
         <>
           <p class="small">추정 1RM 최고 {best}kg <span class="sub">(Epley 공식 추정)</span></p>

@@ -46,6 +46,12 @@ export function weightLabel(weight: number | undefined, bodyweight: boolean): { 
   return { short: `${weight}`, long: `${weight}kg`, spoken: `${weight}킬로그램` };
 }
 
+/** 시간 세트 상세 글자 (I-10): 맨몸 운동이고 무게가 없거나 0 이면 "30초", 그 밖에는 weightLabel(...).long + " · 30초" ("무게 미기록 · 30초", "0kg · 30초", "10kg · 30초") */
+export function timedLong(weight: number | undefined, seconds: number, bodyweight: boolean): string {
+  if (bodyweight && !weight) return `${seconds}초`;
+  return `${weightLabel(weight, bodyweight).long} · ${seconds}초`;
+}
+
 /** 지난번 칸 글자: "40×8", "30초", "맨몸×12", 무게 없는 기구는 "—×10", 없으면 "-" (I-10: 맨몸 운동이 아니면 "맨몸"이라 쓰지 않음) */
 export function prevText(p: SetLog | undefined, timed: boolean, bodyweight = false): string {
   if (!p) return '-';

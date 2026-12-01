@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ringDash, previousSetsFor, prevFor, prevText, prevSpoken, weightLabel, isBodyweight, isPR, bestsFrom, workoutPRs, prExerciseCount } from '../src/core/workoutHistory';
+import { ringDash, previousSetsFor, prevFor, prevText, prevSpoken, weightLabel, timedLong, isBodyweight, isPR, bestsFrom, workoutPRs, prExerciseCount } from '../src/core/workoutHistory';
 import type { Workout, SetLog } from '../src/core/session';
 
 const S = (weight: number | undefined, reps: number | undefined, o: Partial<SetLog> = {}): SetLog => ({ weight, reps, warmup: false, done: true, ...o });
@@ -49,6 +49,13 @@ describe('I-10 weightLabel 단일 규칙', () => {
       [40, true, '40', '40kg', '40킬로그램'], [42.5, false, '42.5', '42.5kg', '42.5킬로그램'],
     ];
     for (const [w, bw, short, long, spoken] of cases) expect(weightLabel(w, bw), `${w}/${bw}`).toEqual({ short, long, spoken });
+  });
+  it('timedLong: 시간 세트 상세 (맨몸이면 무게 없음·0 은 초만)', () => {
+    const cases: [number | undefined, boolean, string][] = [
+      [undefined, true, '30초'], [0, true, '30초'], [10, true, '10kg · 30초'],
+      [undefined, false, '무게 미기록 · 30초'], [0, false, '0kg · 30초'], [10, false, '10kg · 30초'],
+    ];
+    for (const [w, bw, out] of cases) expect(timedLong(w, 30, bw), `${w}/${bw}`).toBe(out);
   });
   it('prevText·prevSpoken: 무게 0', () => {
     expect(prevText(S(0, 10), false, false)).toBe('0×10');

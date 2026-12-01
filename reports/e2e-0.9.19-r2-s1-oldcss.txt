@@ -1,0 +1,57 @@
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+Running 2 tests using 1 worker
+
+  x  1 [iphone-webkit] › e2e\swap.spec.ts:670:1 › I-12 루틴 편집: 묶음 블록 배지가 넘치지 않고 화살표와 겹치지 않음 (2.1s)
+  x  2 [iphone-chromium] › e2e\swap.spec.ts:670:1 › I-12 루틴 편집: 묶음 블록 배지가 넘치지 않고 화살표와 겹치지 않음 (1.5s)
+
+
+  1) [iphone-webkit] › e2e\swap.spec.ts:670:1 › I-12 루틴 편집: 묶음 블록 배지가 넘치지 않고 화살표와 겹치지 않음 ───────────
+
+    Error: 배지 글자가 넘치지 않음
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    27
+
+      682 |     return { overflow: b.scrollWidth - b.clientWidth, badgeRight: b.getBoundingClientRect().right, chevLeft: c.left, chevTop: c.top, titleTop: r.top };
+      683 |   });
+    > 684 |   expect(m.overflow, '배지 글자가 넘치지 않음').toBeLessThanOrEqual(1);
+          |                                       ^
+      685 |   expect(m.badgeRight, '배지와 화살표가 겹치지 않음').toBeLessThanOrEqual(m.chevLeft);
+      686 |   expect(Math.abs(m.chevTop - m.titleTop), '화살표가 제목 맨 위').toBeLessThanOrEqual(6);
+      687 | });
+        at C:\Users\BK KIM\dev\workout-app\e2e\swap.spec.ts:684:39
+
+    Error Context: test-results\swap-I-12-루틴-편집-묶음-블록-배지가-넘치지-않고-화살표와-겹치지-않음-iphone-webkit\error-context.md
+
+  2) [iphone-chromium] › e2e\swap.spec.ts:670:1 › I-12 루틴 편집: 묶음 블록 배지가 넘치지 않고 화살표와 겹치지 않음 ─────────
+
+    Error: 배지 글자가 넘치지 않음
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    27
+
+      682 |     return { overflow: b.scrollWidth - b.clientWidth, badgeRight: b.getBoundingClientRect().right, chevLeft: c.left, chevTop: c.top, titleTop: r.top };
+      683 |   });
+    > 684 |   expect(m.overflow, '배지 글자가 넘치지 않음').toBeLessThanOrEqual(1);
+          |                                       ^
+      685 |   expect(m.badgeRight, '배지와 화살표가 겹치지 않음').toBeLessThanOrEqual(m.chevLeft);
+      686 |   expect(Math.abs(m.chevTop - m.titleTop), '화살표가 제목 맨 위').toBeLessThanOrEqual(6);
+      687 | });
+        at C:\Users\BK KIM\dev\workout-app\e2e\swap.spec.ts:684:39
+
+    Error Context: test-results\swap-I-12-루틴-편집-묶음-블록-배지가-넘치지-않고-화살표와-겹치지-않음-iphone-chromium\error-context.md
+
+  2 failed
+    [iphone-webkit] › e2e\swap.spec.ts:670:1 › I-12 루틴 편집: 묶음 블록 배지가 넘치지 않고 화살표와 겹치지 않음 ────────────
+    [iphone-chromium] › e2e\swap.spec.ts:670:1 › I-12 루틴 편집: 묶음 블록 배지가 넘치지 않고 화살표와 겹치지 않음 ──────────
+exit=1

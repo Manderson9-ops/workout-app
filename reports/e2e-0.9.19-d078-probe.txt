@@ -1,0 +1,34 @@
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+Running 2 tests using 1 worker
+
+PROBE detail url = "http://127.0.0.1:4321/workout-app/#/stats/new"
+PROBE after 0ms url = "http://127.0.0.1:4321/workout-app/#/stats"
+PROBE after 0ms h1 = ["기록"]
+PROBE after 0ms matches = []
+PROBE after 300ms url = "http://127.0.0.1:4321/workout-app/#/stats"
+PROBE after 300ms h1 = ["기록"]
+PROBE after 300ms matches = []
+PROBE after 1500ms url = "http://127.0.0.1:4321/workout-app/#/stats"
+PROBE after 1500ms h1 = ["기록"]
+PROBE after 1500ms matches = []
+  ok 1 [iphone-webkit] › e2e\zz-probe-d078.spec.ts:10:1 › probe D-078: 기록으로 돌아간 뒤 "바벨 벤치프레스" 가 어디에 있나 (4.4s)
+PROBE detail url = "http://127.0.0.1:4321/workout-app/#/stats/new"
+PROBE after 0ms url = "http://127.0.0.1:4321/workout-app/#/stats"
+PROBE after 0ms h1 = ["기록"]
+PROBE after 0ms matches = []
+PROBE after 300ms url = "http://127.0.0.1:4321/workout-app/#/stats"
+PROBE after 300ms h1 = ["기록"]
+PROBE after 300ms matches = []
+PROBE after 1500ms url = "http://127.0.0.1:4321/workout-app/#/stats"
+PROBE after 1500ms h1 = ["기록"]
+PROBE after 1500ms matches = []
+  ok 2 [iphone-chromium] › e2e\zz-probe-d078.spec.ts:10:1 › probe D-078: 기록으로 돌아간 뒤 "바벨 벤치프레스" 가 어디에 있나 (6.2s)
+
+  2 passed (13.9s)
+exit=0

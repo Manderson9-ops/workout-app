@@ -851,7 +851,7 @@ button.danger:active { background: var(--bad-soft); border-color: transparent; }
 .rt-toggle { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 52px; padding: 6px 8px; background: transparent; border: 0; text-align: left; color: inherit; }
 .rt-title { display: flex; align-items: flex-start; gap: 6px; font-size: 17px; }
 .rt-title > strong { flex: 1 1 auto; min-width: 0; }
-.rt-title > .badge { flex: 0 1 auto; min-width: 0; }
+.rt-title > .badge { flex: 0 0 auto; }
 .rt-sum { display: block; }
 .rt-more { flex: 0 0 auto; min-width: 44px; min-height: 44px; font-size: 22px; line-height: 1; }
 .rt-menu { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 8px; padding: 8px; border-radius: var(--r-btn); background: var(--card2); }

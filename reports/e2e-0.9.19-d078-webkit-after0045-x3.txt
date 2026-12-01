@@ -1,0 +1,95 @@
+Wed, Dec  2, 2026 12:47:10 AM
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+Running 3 tests using 1 worker
+
+  x  1 [iphone-webkit] › e2e\usage2.spec.ts:279:1 › D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가, 세트 입력, 저장 및 상세 확인) (8.1s)
+  x  2 [iphone-webkit] › e2e\usage2.spec.ts:279:1 › D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가, 세트 입력, 저장 및 상세 확인) (7.7s)
+  x  3 [iphone-webkit] › e2e\usage2.spec.ts:279:1 › D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가, 세트 입력, 저장 및 상세 확인) (7.6s)
+
+
+  1) [iphone-webkit] › e2e\usage2.spec.ts:279:1 › D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가, 세트 입력, 저장 및 상세 확인) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('바벨 벤치프레스')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('바벨 벤치프레스') with timeout 5000ms
+      - waiting for getByText('바벨 벤치프레스')
+
+
+      311 |   // 기록 목록으로 돌아가서 카드 확인
+      312 |   await page.getByRole('button', { name: '기록', exact: true }).click();
+    > 313 |   await expect(page.getByText('바벨 벤치프레스')).toBeVisible();
+          |                                            ^
+      314 | });
+      315 |
+      316 | test('D-078 빈 기록 상태에서 직접 작성 진입 및 취소 확인', async ({ page }) => {
+        at C:\Users\BK KIM\dev\workout-app\e2e\usage2.spec.ts:313:44
+
+    Error Context: test-results\usage2-D-078-기록-탭에서-운동-기록-직접-작성-진입-종목-추가-세트-입력-저장-및-상세-확인--iphone-webkit\error-context.md
+
+  2) [iphone-webkit] › e2e\usage2.spec.ts:279:1 › D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가, 세트 입력, 저장 및 상세 확인) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('바벨 벤치프레스')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('바벨 벤치프레스') with timeout 5000ms
+      - waiting for getByText('바벨 벤치프레스')
+
+
+      311 |   // 기록 목록으로 돌아가서 카드 확인
+      312 |   await page.getByRole('button', { name: '기록', exact: true }).click();
+    > 313 |   await expect(page.getByText('바벨 벤치프레스')).toBeVisible();
+          |                                            ^
+      314 | });
+      315 |
+      316 | test('D-078 빈 기록 상태에서 직접 작성 진입 및 취소 확인', async ({ page }) => {
+        at C:\Users\BK KIM\dev\workout-app\e2e\usage2.spec.ts:313:44
+
+    Error Context: test-results\usage2-D-078-기록-탭에서-운동-기록-직접-작성-진입-종목-추가-세트-입력-저장-및-상세-확인--iphone-webkit-repeat1\error-context.md
+
+  3) [iphone-webkit] › e2e\usage2.spec.ts:279:1 › D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가, 세트 입력, 저장 및 상세 확인) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('바벨 벤치프레스')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('바벨 벤치프레스') with timeout 5000ms
+      - waiting for getByText('바벨 벤치프레스')
+
+
+      311 |   // 기록 목록으로 돌아가서 카드 확인
+      312 |   await page.getByRole('button', { name: '기록', exact: true }).click();
+    > 313 |   await expect(page.getByText('바벨 벤치프레스')).toBeVisible();
+          |                                            ^
+      314 | });
+      315 |
+      316 | test('D-078 빈 기록 상태에서 직접 작성 진입 및 취소 확인', async ({ page }) => {
+        at C:\Users\BK KIM\dev\workout-app\e2e\usage2.spec.ts:313:44
+
+    Error Context: test-results\usage2-D-078-기록-탭에서-운동-기록-직접-작성-진입-종목-추가-세트-입력-저장-및-상세-확인--iphone-webkit-repeat2\error-context.md
+
+  3 failed
+    [iphone-webkit] › e2e\usage2.spec.ts:279:1 › D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가, 세트 입력, 저장 및 상세 확인) 
+    [iphone-webkit] › e2e\usage2.spec.ts:279:1 › D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가, 세트 입력, 저장 및 상세 확인) 
+    [iphone-webkit] › e2e\usage2.spec.ts:279:1 › D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가, 세트 입력, 저장 및 상세 확인) 
+exit=1

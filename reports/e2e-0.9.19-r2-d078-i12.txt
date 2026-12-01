@@ -1,0 +1,24 @@
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+Running 12 tests using 1 worker
+
+  ok  1 [iphone-webkit] › e2e\swap.spec.ts:651:1 › I-12 루틴 편집: 이름이 길어 줄이 바뀌어도 화살표(.rt-chev)가 제목 맨 위 오른쪽에 있음 (2.0s)
+  ok  2 [iphone-webkit] › e2e\swap.spec.ts:670:1 › I-12 루틴 편집: 묶음 블록 배지가 넘치지 않고 화살표와 겹치지 않음 (1.8s)
+  ok  3 [iphone-webkit] › e2e\usage2.spec.ts:279:1 › D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가, 세트 입력, 저장 및 상세 확인) (2.8s)
+  ok  4 [iphone-webkit] › e2e\swap.spec.ts:651:1 › I-12 루틴 편집: 이름이 길어 줄이 바뀌어도 화살표(.rt-chev)가 제목 맨 위 오른쪽에 있음 (2.0s)
+  ok  5 [iphone-webkit] › e2e\swap.spec.ts:670:1 › I-12 루틴 편집: 묶음 블록 배지가 넘치지 않고 화살표와 겹치지 않음 (1.8s)
+  ok  6 [iphone-webkit] › e2e\usage2.spec.ts:279:1 › D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가, 세트 입력, 저장 및 상세 확인) (2.5s)
+  ok  7 [iphone-chromium] › e2e\swap.spec.ts:651:1 › I-12 루틴 편집: 이름이 길어 줄이 바뀌어도 화살표(.rt-chev)가 제목 맨 위 오른쪽에 있음 (1.5s)
+  ok  8 [iphone-chromium] › e2e\swap.spec.ts:670:1 › I-12 루틴 편집: 묶음 블록 배지가 넘치지 않고 화살표와 겹치지 않음 (1.5s)
+  ok  9 [iphone-chromium] › e2e\usage2.spec.ts:279:1 › D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가, 세트 입력, 저장 및 상세 확인) (1.4s)
+  ok 10 [iphone-chromium] › e2e\swap.spec.ts:651:1 › I-12 루틴 편집: 이름이 길어 줄이 바뀌어도 화살표(.rt-chev)가 제목 맨 위 오른쪽에 있음 (1.2s)
+  ok 11 [iphone-chromium] › e2e\swap.spec.ts:670:1 › I-12 루틴 편집: 묶음 블록 배지가 넘치지 않고 화살표와 겹치지 않음 (1.2s)
+  ok 12 [iphone-chromium] › e2e\usage2.spec.ts:279:1 › D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가, 세트 입력, 저장 및 상세 확인) (1.4s)
+
+  12 passed (26.3s)
+exit=0

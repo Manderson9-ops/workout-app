@@ -667,6 +667,25 @@ test('I-12 루틴 편집: 이름이 길어 줄이 바뀌어도 화살표(.rt-che
   expect(m.titleRight - m.chevRight, '오른쪽 끝에 붙음').toBeLessThanOrEqual(6);
 });
 
+test('I-12 루틴 편집: 묶음 블록 배지가 넘치지 않고 화살표와 겹치지 않음', async ({ page }) => {
+  await idbPut(page, 'routines', [routine('r12b', '긴 묶음', [pair('kelso_shrug', 'long_rope_pushdown', 3)])]);
+  await page.goto('./#/routines');
+  await page.reload();
+  await page.getByRole('group', { name: '루틴 긴 묶음' }).getByRole('button', { name: '긴 묶음 메뉴' }).click();
+  await page.getByRole('button', { name: '긴 묶음 편집' }).click();
+  const title = page.locator('.rt-title').first();
+  await expect(title.locator('.badge')).toBeVisible();
+  const m = await title.evaluate((t) => {
+    const b = t.querySelector('.badge')!;
+    const c = t.querySelector('.rt-chev')!.getBoundingClientRect();
+    const r = t.getBoundingClientRect();
+    return { overflow: b.scrollWidth - b.clientWidth, badgeRight: b.getBoundingClientRect().right, chevLeft: c.left, chevTop: c.top, titleTop: r.top };
+  });
+  expect(m.overflow, '배지 글자가 넘치지 않음').toBeLessThanOrEqual(1);
+  expect(m.badgeRight, '배지와 화살표가 겹치지 않음').toBeLessThanOrEqual(m.chevLeft);
+  expect(Math.abs(m.chevTop - m.titleTop), '화살표가 제목 맨 위').toBeLessThanOrEqual(6);
+});
+
 test('I-10 무게 없는 세트: 기록 상세·지난번 칸·교체 창이 같은 규칙 (기구 = 무게 미기록/—, 맨몸 = 맨몸)', async ({ page }) => {
   const start = Date.now() - 3 * DAY;
   const noW = (exerciseId: string, reps: number) => ({ exerciseId, target: { sets: 1, reps }, sets: [{ warmup: false, done: true, reps, doneAt: iso(start + 5 * MIN) }] });
