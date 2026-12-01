@@ -28,3 +28,8 @@
 - I-01: 완료 조건 = e2e "I-01 휴식 넘김"(값 연속·1분/2분 문구·−15 없음·보통 클릭·모든 세트 끝). 효과 판단 = 사용자 개선 메모 + 재측정 스크립트의 "휴식 끝 → 돌아옴" 지연(POST 기준 190초)을 공동 효과로 비교. 넘긴 초 진단(새 계측)은 다음 판으로 미룸 — 대가: 넘긴 시간 표시 자체의 효과를 따로 잴 기준값이 없음
 - I-10: 완료 조건 = `weightLabel` 단위 표 + e2e I-10(기록 상세·지난번 칸·교체 창). 사용 지표 없음
 - I-08 · I-12 · I-16: 완료 조건 = 각 e2e. 효과 판단 = 사용자 개선 메모
+
+## 패널 뒤 조치 ccc007a 확인 (메인 실행)
+- typecheck exit 0 · vitest 869/869(+ 플랜 72, 줄 커버리지 99.52% — `reports/unit-0.9.19-wip.txt`) · decisions 0(`reports/typecheck-0.9.19-wip.txt`)
+- 바뀐·관련 e2e 6개 `--workers=1`: chromium 6/6(`reports/e2e-0.9.19-wip-chromium-targeted-rerun.txt`), webkit 6/6(`reports/e2e-0.9.19-wip-webkit-targeted-rerun.txt`). 에이전트 묶음 실행에서는 webkit D-056 1개 실패(`...-webkit-targeted.txt`) — 0.9.18 순차 실행에도 있던 기존 흔들림
+- 전체 e2e 는 여전히 미완 — 배포 전 두 브라우저 재실행 필요
