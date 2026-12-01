@@ -13,7 +13,7 @@ import { GradeBadge, Stepper, NumInput, ExercisePicker, MemoSheet, MenuSheet, Me
 import type { MenuItem } from '../components';
 import { Icon } from '../icons';
 import { summarize } from '../../core/stats';
-import { previousSetsFor, prevFor, prevText, isBodyweight, workoutPRs, ringDash } from '../../core/workoutHistory';
+import { previousSetsFor, prevFor, prevText, prevSpoken,isBodyweight, workoutPRs, ringDash } from '../../core/workoutHistory';
 import type { PrKind, PrevSets } from '../../core/workoutHistory';
 import { ScreenHeader } from '../header';
 import { resolveGrade } from '../../core/exercises';
@@ -209,7 +209,7 @@ export function WorkoutScreen({ s }: { s: AppState }) {
       <div key={`${i}-${k}`} class="set-wrap">
         <div class={`set-row ${x.done ? 'done' : ''} ${isCur ? 'current' : ''} ${x.warmup ? 'warm' : ''}`}>
           <button class="set-idx" aria-label={`${label} 자세히 (RIR·메모)`} aria-expanded={expanded} title="누르면 RIR·메모" onClick={() => { if (!isCur) setDetailKey(detail === key ? null : key); }}><span class="idx-n">{letter && <span class={`grp-dot g${letter.charCodeAt(0) - 65}`} aria-hidden="true" />}{letter}{x.warmup ? 'W' : workNo}</span><Icon name="chevron" size={12} class={`idx-chev${expanded ? ' open' : ''}`} /></button>
-          <span class="set-prev" aria-label={`${label} 지난번 ${prevTxt === '-' ? '없음' : prevTxt.startsWith('—×') ? `무게 없음 ${prevTxt.slice(2)}회` : prevTxt}`}>{prevTxt}</span>
+          <span class="set-prev" aria-label={`${label} 지난번 ${prevTxt === '-' ? '없음' : prevSpoken(prevSet, timeEx, isBodyweight(byId.get(it.exerciseId)))}`}>{prevTxt}</span>
           <NumInput pendingKey={`${b}-${i}-${k}-w`} label={`${label} 무게`} value={x.weight} suffix="" onChange={(v) => upd((cw) => updateSet(cw, st, { weight: v }))} />
           {timeEx
             ? <NumInput integer pendingKey={`${b}-${i}-${k}-s`} label={`${label} 초`} value={x.seconds} suffix="" onChange={(v) => upd((cw) => updateSet(cw, st, { seconds: v }))} />
@@ -454,7 +454,7 @@ export function WorkoutScreen({ s }: { s: AppState }) {
               <circle cx="22" cy="22" r={R} class="ring-fg" stroke-dasharray={`${ring.dasharray}`} stroke-dashoffset={`${ring.dashoffset}`} transform="rotate(-90 22 22)" />
             </svg>
             <div class="rp-mid grow">
-              <div class="rp-num" aria-hidden={rem === 0 ? 'true' : undefined} aria-label={rem > 0 ? `휴식 남은 시간 ${rem}초` : `휴식 끝, ${over}초 지남`}>{rem > 0 ? mmss(rem) : `+${mmss(over)}`}</div>
+              <div class="rp-num" aria-hidden={rem === 0 ? 'true' : undefined} aria-label={rem > 0 ? `휴식 남은 시간 ${rem}초` : `휴식 끝, ${over}초 지남`}>{rem > 0 ? mmss(rem) : overView.capped ? '1시간+' : `+${mmss(over)}`}</div>
               {/* 화면에는 짧게 "다음: …", 화면 읽기·시험에는 휴식 이름 전체 */}
               <div class="rp-label" aria-hidden="true">{rem > 0 ? (curSetLabel ? `다음 ${nextShort}` : '휴식') : overView.label}</div>
               <span class="sr-only">{rem > 0 ? w.timer.label : `${overView.label}${over >= REST_OVER_MIN_SEC ? ',' : ''} 다음 세트`}{nextText ? ` · 다음 ${nextText}` : ''}</span>

@@ -1,0 +1,13 @@
+===== npm run typecheck =====
+
+> workout-app@0.9.19-preview typecheck
+> tsc --noEmit
+
+exit 0
+===== npm run decisions:check =====
+
+> workout-app@0.9.19-preview decisions:check
+> node tools/check_decisions.ts
+
+M 결정 33개 검사, 불일치 0건
+exit 0

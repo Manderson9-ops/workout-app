@@ -317,7 +317,7 @@ test('D-080 검토 2차: 고르기 창 줄의 읽는 이름에 지난 기록, Ta
   await pv.getByRole('button', { name: '바벨 벤치프레스 바로 교체', exact: true }).click();
   const dlg = page.getByRole('dialog', { name: '운동 교체' });
   const sim = dlg.getByRole('group', { name: '비슷한 운동' });
-  await expect(sim.getByRole('button', { name: /^스미스머신 벤치프레스 · 지난번 70kg×6/ })).toBeVisible();
+  await expect(sim.getByRole('button', { name: /^스미스머신 벤치프레스 · 지난번 70킬로그램 6회/ })).toBeVisible();
   await expect(sim.getByRole('button', { name: /^덤벨 벤치프레스 · 아직 안 해 봄/ })).toBeVisible();
   const close = dlg.getByRole('button', { name: '닫기' });
   await close.focus();
@@ -665,4 +665,30 @@ test('I-12 루틴 편집: 이름이 길어 줄이 바뀌어도 화살표(.rt-che
   expect(m.strongH, '이름이 두 줄 이상으로 줄바꿈되는 폭인지').toBeGreaterThan(30);
   expect(Math.abs(m.chevTop - m.titleTop)).toBeLessThanOrEqual(6);
   expect(m.titleRight - m.chevRight, '오른쪽 끝에 붙음').toBeLessThanOrEqual(6);
+});
+
+test('I-10 무게 없는 세트: 기록 상세·지난번 칸·교체 창이 같은 규칙 (기구 = 무게 미기록/—, 맨몸 = 맨몸)', async ({ page }) => {
+  const start = Date.now() - 3 * DAY;
+  const noW = (exerciseId: string, reps: number) => ({ exerciseId, target: { sets: 1, reps }, sets: [{ warmup: false, done: true, reps, doneAt: iso(start + 5 * MIN) }] });
+  await idbPut(page, 'workouts', [{ id: 'i10w', name: '무게 없는 기록', startedAt: iso(start), endedAt: iso(start + 40 * MIN), timer: null,
+    blocks: [{ kind: 'single', restSec: 90, roundRestSec: 120, transitionSec: 10, items: [noW('lat_pulldown', 10), noW('pull_up', 8)] }] }]);
+  await idbPut(page, 'routines', [routine('r10', '당기기 테스트', [one('lat_pulldown', 2)])]);
+  await page.reload();
+  // 기록 상세
+  await page.getByRole('group', { name: /^최근 운동 / }).first().locator('button.wcard').click(); // 홈의 최근 운동 카드로 상세
+  await expect(page).toHaveURL(/#\/stats\/w\/i10w$/);
+  await expect(page.getByText('무게 미기록 × 10회')).toBeVisible();
+  await expect(page.getByText('맨몸 × 8회')).toBeVisible();
+  // 지난번 칸
+  await page.evaluate(() => { location.hash = '#/routines'; });
+  await page.getByRole('button', { name: '당기기 테스트 시작', exact: true }).first().click();
+  const prev = page.locator('.set-prev').first();
+  await expect(prev).toHaveText('—×10');
+  await expect(prev).toHaveAttribute('aria-label', /무게 없음 10회/);
+  // 교체 창: 풀업은 맨몸 운동이라 맨몸×8
+  await page.getByRole('button', { name: '랫풀다운 바로 교체', exact: true }).click();
+  const sim = page.getByRole('dialog', { name: '운동 교체' }).getByRole('group', { name: '비슷한 운동' });
+  const row = sim.getByRole('button', { name: /^풀업 · / });
+  await expect(row).toContainText('지난번 맨몸×8');
+  await expect(row).toHaveAttribute('aria-label', /지난번 맨몸 8회/);
 });

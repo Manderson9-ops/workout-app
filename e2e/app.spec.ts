@@ -2717,6 +2717,9 @@ test.describe('D-056 휴식 끝 진동', () => {
     await expect(pill.locator('.rp-label')).toHaveText('휴식 끝 · 2분 넘김');
     await expect(pill).toHaveClass(/(^| )over( |$)/);
     // (d) 남은 세트를 모두 끝냄 → 알약 사라지고 끝내기 버튼
+    // 먼저 over 상태에서 보통 클릭 1회: 다음 휴식이 시작돼야 함 (알약이 안정 대기에 걸려 못 누르는 문제가 없는지)
+    await page.getByRole('button', { name: '현재 세트 완료' }).click();
+    await expect(page.getByLabel(/휴식 남은 시간 \d+초/)).toBeVisible();
     for (let i = 0; i < 30 && !(await page.getByRole('button', { name: '모든 세트 완료 · 운동 끝내기' }).isVisible()); i++) {
       // 연달아 누르면 알약이 다시 그려지는 사이 Playwright '안정' 대기에 걸려 click 이벤트를 직접 보냄 (끝·over 알약의 보통 클릭 한 번은 두 브라우저에서 통과 확인)
       await page.getByRole('button', { name: '현재 세트 완료' }).evaluate((el) => (el as HTMLButtonElement).click());

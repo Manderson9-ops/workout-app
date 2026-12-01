@@ -5,6 +5,7 @@
 import type { Exercise } from './types';
 import type { SetLog, Workout } from './session';
 import { sinceText } from './routineList';
+import { weightLabel } from './workoutHistory';
 
 /** 운동 하나의 마지막 기록: 가장 최근에 한 날의 가장 무거운 완료 작업 세트 */
 export interface LastRecord { at: string; endedAt: string; wid: string; set: SetLog }
@@ -31,12 +32,24 @@ export function lastRecordMap(history: readonly Workout[]): Map<string, LastReco
 /** "60kg×8", 시간 운동 "30초", 맨몸 운동 "맨몸×12", 무게 없는 기구 "—×12" (I-10: 맨몸 운동이 아니면 "맨몸"이라 쓰지 않음) */
 export function setBrief(s: SetLog, bodyweight = false): string {
   if (s.seconds !== undefined) return `${s.seconds}초`;
-  if (!s.weight) { const kg = bodyweight ? '맨몸' : '—'; return s.reps !== undefined ? `${kg}×${s.reps}` : kg; }
-  return s.reps !== undefined ? `${s.weight}kg×${s.reps}` : `${s.weight}kg`;
+  const w = weightLabel(s.weight, bodyweight);
+  const unrecorded = s.weight === undefined || (s.weight === 0 && bodyweight);
+  const kg = unrecorded ? w.short : w.long;
+  return s.reps !== undefined ? `${kg}×${s.reps}` : kg;
+}
+/** setBrief 의 소리 내어 읽는 판: "무게 없음 10회", "맨몸 12회", "60킬로그램 8회" (스크린리더 aria-label 용) */
+export function setSpoken(s: SetLog, bodyweight = false): string {
+  if (s.seconds !== undefined) return `${s.seconds}초`;
+  const w = weightLabel(s.weight, bodyweight).spoken;
+  return s.reps !== undefined ? `${w} ${s.reps}회` : w;
 }
 /** 교체 창 줄: "지난번 60kg×8 · 3일 전", 없으면 "아직 안 해 봄" */
 export function lastLineText(rec: LastRecord | undefined, now: number, bodyweight = false): string {
   return rec ? `지난번 ${setBrief(rec.set, bodyweight)} · ${sinceText(rec.at, now)}` : '아직 안 해 봄';
+}
+/** lastLineText 의 소리 내어 읽는 판 (aria-label 용) */
+export function lastLineSpoken(rec: LastRecord | undefined, now: number, bodyweight = false): string {
+  return rec ? `지난번 ${setSpoken(rec.set, bodyweight)} · ${sinceText(rec.at, now)}` : '아직 안 해 봄';
 }
 /** 미리보기 줄: "지난 120kg×10", 없으면 "처음" */
 export function lastShortText(rec: LastRecord | undefined, bodyweight = false): string {

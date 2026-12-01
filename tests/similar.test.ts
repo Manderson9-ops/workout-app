@@ -50,7 +50,7 @@ describe('I-10 setBrief: 맨몸 운동만 "맨몸"', () => {
     expect(setBrief(set({ reps: 10 }))).toBe('—×10');
     expect(setBrief(set({ weight: 60, reps: 8 }), false)).toBe('60kg×8');
     expect(setBrief(set({ weight: 60, reps: 8 }), true)).toBe('60kg×8');
-    expect(setBrief(set({ weight: 0, reps: 10 }), false)).toBe('—×10');
+    expect(setBrief(set({ weight: 0, reps: 10 }), false)).toBe('0kg×10'); // 기구의 0 은 기록된 0kg
     expect(setBrief(set({ weight: 0, reps: 10 }), true)).toBe('맨몸×10');
     expect(setBrief(set({}), true)).toBe('맨몸');
     expect(setBrief(set({}), false)).toBe('—');

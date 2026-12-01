@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto';
 import { toChosung, matchesQuery } from '../src/core/search';
 import {
   planToRoutine, startWorkout, steps, currentStep, restAfter, completeSet, undoSet, addSet, removeSet, skipItem, replaceItem,
-  appendExercise, adjustTimer, clearTimer, timerRemaining, restOverSec, restOverView, finishWorkout, progress, lastSets, updateSet, epley1RM,
+  appendExercise, adjustTimer, clearTimer, timerRemaining, restOverSec, restOverView, REST_OVER_CAP_SEC, finishWorkout, progress, lastSets, updateSet, epley1RM,
   emptyRoutine, routineEstimate, mergeWithNext, splitBlock, applyRestToAll, stepSet, setItemMemo, setWorkoutMemo,
 } from '../src/core/session';
 import { patternFor } from '../src/core/exercises';
@@ -97,6 +97,11 @@ describe('운동 세션', () => {
       [120, '휴식 끝 · 2분 넘김', true, 2], [179, '휴식 끝 · 2분 넘김', true, 2], [180, '휴식 끝 · 3분 넘김', true, 3],
     ];
     for (const [sec, label, warn, minutes] of cases) expect(restOverView(sec), `${sec}s`).toEqual({ minutes, label, warn });
+  });
+  it('I-01 restOverView: 1시간 상한(3599초까지 분, 3600초부터 1시간 넘게·capped)', () => {
+    expect(restOverView(REST_OVER_CAP_SEC - 1)).toEqual({ minutes: 59, label: '휴식 끝 · 59분 넘김', warn: true });
+    expect(restOverView(REST_OVER_CAP_SEC)).toEqual({ minutes: 60, label: '휴식 끝 · 1시간 넘게', warn: true, capped: true });
+    expect(restOverView(REST_OVER_CAP_SEC * 5).capped).toBe(true);
   });
   it('세트 완료 시 뒤 세트의 빈 무게를 채움 (웜업·이미 입력한 값은 그대로)', () => {
     let x = updateSet(w, { block: 0, item: 0, set: 0 }, { weight: 70 });

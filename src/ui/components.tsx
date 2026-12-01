@@ -8,7 +8,7 @@ import { PARTS, EQUIPMENT_LABEL } from '../core/types';
 import type { ResolvedGrade } from '../core/exercises';
 import { resolveGrade, eligibleParts, equipmentAvailable } from '../core/exercises';
 import { matchesQuery } from '../core/search';
-import { lastRecordMap, lastLineText, similarExercises } from '../core/similar';
+import { lastRecordMap, lastLineText, lastLineSpoken, similarExercises } from '../core/similar';
 import { GRADES } from '../core/version';
 import { isBodyweight } from '../core/workoutHistory';
 import type { AppState } from './store';
@@ -279,7 +279,7 @@ export function ExercisePicker({ s, all, part, startPart, exclude, ctxParts: ctx
   const rest = list.filter(({ e }) => !simIds.has(e.id));
   const nowMs = Date.now();
   const row = (e: BuiltExercise, g: Pick<ResolvedGrade, 'value' | 'source' | 'estimated'>) => (
-    <div class="list-item" key={e.id} onClick={() => onPick(e)} role="button" tabIndex={0} aria-label={`${e.name_ko} · ${lastLineText(last.get(e.id), nowMs, isBodyweight(e))}`}
+    <div class="list-item" key={e.id} onClick={() => onPick(e)} role="button" tabIndex={0} aria-label={`${e.name_ko} · ${lastLineSpoken(last.get(e.id), nowMs, isBodyweight(e))}`}
       onKeyDown={(ev) => { if (ev.target !== ev.currentTarget || (ev.key !== 'Enter' && ev.key !== ' ')) return; ev.preventDefault(); onPick(e); }}>
       <GradeBadge g={g} />
       <div class="grow"><div>{e.name_ko}</div><div class="pill">{e.part} · {e.equipment.map((q2) => EQUIPMENT_LABEL[q2]).join(', ')}</div><div class="pill last-line">{lastLineText(last.get(e.id), nowMs, isBodyweight(e))}</div></div>

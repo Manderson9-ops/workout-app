@@ -1,0 +1,17 @@
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+Running 6 tests using 1 worker
+
+  ok 1 [iphone-chromium] › e2e\app.spec.ts:730:1 › I-16 바꾼 것 지우고 다시 추천: 교체·삭제한 뒤 누르면 같은 입력으로 처음 추천과 같은 운동 목록 (1.4s)
+  ok 2 [iphone-chromium] › e2e\app.spec.ts:2645:3 › D-056 휴식 끝 진동 › 휴식: 첫 휴식에 안내 한 줄(닫기), 10초 전 짧게 1번·끝에 3번 진동(한 번만), 늦게 돌아오면 진동 안 함 (4.2s)
+  ok 3 [iphone-chromium] › e2e\app.spec.ts:2682:3 › D-056 휴식 끝 진동 › I-01 휴식 넘김: 끝나면 +m:ss, 홈에 갔다 와도 그대로, 1분 넘으면 분 표시, 2분 넘으면 over, 모든 세트 끝내면 사라짐 (3.5s)
+  ok 4 [iphone-chromium] › e2e\swap.spec.ts:634:1 › I-08 운동 중 묶음: 세트 번호 앞 색 점 A·B 가 서로 다른 색이고, 글자 A·B 도 그대로 (899ms)
+  ok 5 [iphone-chromium] › e2e\swap.spec.ts:651:1 › I-12 루틴 편집: 이름이 길어 줄이 바뀌어도 화살표(.rt-chev)가 제목 맨 위 오른쪽에 있음 (909ms)
+  ok 6 [iphone-chromium] › e2e\swap.spec.ts:670:1 › I-10 무게 없는 세트: 기록 상세·지난번 칸·교체 창이 같은 규칙 (기구 = 무게 미기록/—, 맨몸 = 맨몸) (1.2s)
+
+  6 passed (15.2s)

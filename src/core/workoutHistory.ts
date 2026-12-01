@@ -35,12 +35,29 @@ export function isBodyweight(ex: Pick<Exercise, 'equipment'> | undefined): boole
   return !!ex && ex.equipment.includes('bodyweight');
 }
 
+/**
+ * 무게 글자의 단일 규칙 (I-10): 화면마다 따로 쓰면 어긋나므로 한곳에서 정한다.
+ * 무게 없음(또는 맨몸 운동의 0) = 맨몸/미기록, 맨몸이 아닌 운동의 0 = 기록된 0kg, 양수 = 그대로
+ */
+export function weightLabel(weight: number | undefined, bodyweight: boolean): { short: string; long: string; spoken: string } {
+  if (weight === undefined || (weight === 0 && bodyweight)) {
+    return bodyweight ? { short: '맨몸', long: '맨몸', spoken: '맨몸' } : { short: '—', long: '무게 미기록', spoken: '무게 없음' };
+  }
+  return { short: `${weight}`, long: `${weight}kg`, spoken: `${weight}킬로그램` };
+}
+
 /** 지난번 칸 글자: "40×8", "30초", "맨몸×12", 무게 없는 기구는 "—×10", 없으면 "-" (I-10: 맨몸 운동이 아니면 "맨몸"이라 쓰지 않음) */
 export function prevText(p: SetLog | undefined, timed: boolean, bodyweight = false): string {
   if (!p) return '-';
   if (timed) return p.seconds ? `${p.seconds}초` : '-';
-  const kg = p.weight !== undefined ? String(p.weight) : bodyweight ? '맨몸' : '—';
-  return p.reps !== undefined ? `${kg}×${p.reps}` : p.weight !== undefined ? `${kg}kg` : '-';
+  const w = weightLabel(p.weight, bodyweight);
+  return p.reps !== undefined ? `${w.short}×${p.reps}` : p.weight !== undefined ? w.long : '-';
+}
+
+/** 지난번 칸을 소리 내어 읽을 글자: "무게 없음 10회", "맨몸 12회", "40킬로그램 8회" (시간·빈 칸은 prevText 그대로) */
+export function prevSpoken(p: SetLog | undefined, timed: boolean, bodyweight = false): string {
+  if (!p || timed || p.reps === undefined) return prevText(p, timed, bodyweight);
+  return `${weightLabel(p.weight, bodyweight).spoken} ${p.reps}회`;
 }
 
 /** 기록 갱신 판정에 쓰는 지난 최고 (무게가 있고 횟수가 있는 완료 작업 세트만) */

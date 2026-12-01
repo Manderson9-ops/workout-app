@@ -349,9 +349,13 @@ export const REST_OVER_MIN_SEC = 60;
 // ASSUMED(앱 판단, 연구 근거 없음 — 사용자 개선 메모로 조정)
 export const REST_OVER_WARN_SEC = 120;
 
-/** 휴식 끝난 뒤 보여 줄 글자 (I-01): 1분 전 "휴식 끝!", 1분부터 "휴식 끝 · N분 넘김", 2분부터 강조(warn) */
-export function restOverView(overSec: number): { minutes: number; label: string; warn: boolean } {
+// ASSUMED(앱 판단, 연구 근거 없음 — 사용자 개선 메모로 조정)
+export const REST_OVER_CAP_SEC = 3600;
+
+/** 휴식 끝난 뒤 보여 줄 글자 (I-01): 1분 전 "휴식 끝!", 1분부터 "휴식 끝 · N분 넘김", 2분부터 강조(warn), 1시간부터 "1시간 넘게"(capped) */
+export function restOverView(overSec: number): { minutes: number; label: string; warn: boolean; capped?: true } {
   const minutes = Math.floor(overSec / 60);
+  if (overSec >= REST_OVER_CAP_SEC) return { minutes, label: '휴식 끝 · 1시간 넘게', warn: true, capped: true };
   return { minutes, label: overSec >= REST_OVER_MIN_SEC ? `휴식 끝 · ${minutes}분 넘김` : '휴식 끝!', warn: overSec >= REST_OVER_WARN_SEC };
 }
 

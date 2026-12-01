@@ -1,0 +1,45 @@
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+Running 6 tests using 1 worker
+
+  ok 1 [iphone-webkit] › e2e\app.spec.ts:730:1 › I-16 바꾼 것 지우고 다시 추천: 교체·삭제한 뒤 누르면 같은 입력으로 처음 추천과 같은 운동 목록 (4.0s)
+  x  2 [iphone-webkit] › e2e\app.spec.ts:2645:3 › D-056 휴식 끝 진동 › 휴식: 첫 휴식에 안내 한 줄(닫기), 10초 전 짧게 1번·끝에 3번 진동(한 번만), 늦게 돌아오면 진동 안 함 (23.4s)
+  ok 3 [iphone-webkit] › e2e\app.spec.ts:2682:3 › D-056 휴식 끝 진동 › I-01 휴식 넘김: 끝나면 +m:ss, 홈에 갔다 와도 그대로, 1분 넘으면 분 표시, 2분 넘으면 over, 모든 세트 끝내면 사라짐 (7.3s)
+  ok 4 [iphone-webkit] › e2e\swap.spec.ts:634:1 › I-08 운동 중 묶음: 세트 번호 앞 색 점 A·B 가 서로 다른 색이고, 글자 A·B 도 그대로 (1.7s)
+  ok 5 [iphone-webkit] › e2e\swap.spec.ts:651:1 › I-12 루틴 편집: 이름이 길어 줄이 바뀌어도 화살표(.rt-chev)가 제목 맨 위 오른쪽에 있음 (1.7s)
+  ok 6 [iphone-webkit] › e2e\swap.spec.ts:670:1 › I-10 무게 없는 세트: 기록 상세·지난번 칸·교체 창이 같은 규칙 (기구 = 무게 미기록/—, 맨몸 = 맨몸) (2.6s)
+
+
+  1) [iphone-webkit] › e2e\app.spec.ts:2645:3 › D-056 휴식 끝 진동 › 휴식: 첫 휴식에 안내 한 줄(닫기), 10초 전 짧게 1번·끝에 3번 진동(한 번만), 늦게 돌아오면 진동 안 함 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.rest-pill.end')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.rest-pill.end') with timeout 15000ms
+      - waiting for locator('.rest-pill.end')
+
+
+      2675 |     const t2 = Number((await page.getByLabel(/휴식 남은 시간/).getAttribute('aria-label'))!.match(/\d+/)![0]);
+      2676 |     await shift((t2 + 30) * 1000);
+    > 2677 |     await expect(page.locator('.rest-pill.end')).toBeVisible({ timeout: 15000 });
+           |                                                  ^
+      2678 |     await page.waitForTimeout(500);
+      2679 |     expect((await calls()).filter((p) => p === 3)).toEqual([]);
+      2680 |   });
+        at C:\Users\BK KIM\dev\workout-app\e2e\app.spec.ts:2677:50
+
+    Error Context: test-results\app-D-056-휴식-끝-진동-휴식-첫-휴식에-65d22-에-3번-진동-한-번만-늦게-돌아오면-진동-안-함-iphone-webkit\error-context.md
+
+  1 failed
+    [iphone-webkit] › e2e\app.spec.ts:2645:3 › D-056 휴식 끝 진동 › 휴식: 첫 휴식에 안내 한 줄(닫기), 10초 전 짧게 1번·끝에 3번 진동(한 번만), 늦게 돌아오면 진동 안 함 
+  5 passed (44.0s)

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ringDash, previousSetsFor, prevFor, prevText, isBodyweight, isPR, bestsFrom, workoutPRs, prExerciseCount } from '../src/core/workoutHistory';
+import { ringDash, previousSetsFor, prevFor, prevText, prevSpoken, weightLabel, isBodyweight, isPR, bestsFrom, workoutPRs, prExerciseCount } from '../src/core/workoutHistory';
 import type { Workout, SetLog } from '../src/core/session';
 
 const S = (weight: number | undefined, reps: number | undefined, o: Partial<SetLog> = {}): SetLog => ({ weight, reps, warmup: false, done: true, ...o });
@@ -38,6 +38,24 @@ describe('D-055 2단계: 지난번 (previousSetsFor)', () => {
     expect(isBodyweight({ equipment: ['bodyweight'] })).toBe(true);
     expect(isBodyweight({ equipment: ['machine'] })).toBe(false);
     expect(isBodyweight(undefined)).toBe(false);
+  });
+});
+
+describe('I-10 weightLabel 단일 규칙', () => {
+  it('무게 없음/0/양수 × 맨몸 여부 표', () => {
+    const cases: [number | undefined, boolean, string, string, string][] = [
+      [undefined, true, '맨몸', '맨몸', '맨몸'], [undefined, false, '—', '무게 미기록', '무게 없음'],
+      [0, true, '맨몸', '맨몸', '맨몸'], [0, false, '0', '0kg', '0킬로그램'],
+      [40, true, '40', '40kg', '40킬로그램'], [42.5, false, '42.5', '42.5kg', '42.5킬로그램'],
+    ];
+    for (const [w, bw, short, long, spoken] of cases) expect(weightLabel(w, bw), `${w}/${bw}`).toEqual({ short, long, spoken });
+  });
+  it('prevText·prevSpoken: 무게 0', () => {
+    expect(prevText(S(0, 10), false, false)).toBe('0×10');
+    expect(prevText(S(0, 12), false, true)).toBe('맨몸×12');
+    expect(prevSpoken(S(undefined, 10), false, false)).toBe('무게 없음 10회');
+    expect(prevSpoken(S(0, 12), false, true)).toBe('맨몸 12회');
+    expect(prevSpoken(S(40, 8), false, false)).toBe('40킬로그램 8회');
   });
 });
 
