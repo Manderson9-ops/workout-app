@@ -325,6 +325,8 @@ export function appendExercise(w: Workout, exerciseId: string, sets: number, rep
 
 export function adjustTimer(w: Workout, deltaSec: number, nowMs: number): Workout {
   if (!w.timer) return w;
+  // I-01: 이미 끝난 휴식의 −15는 아무 일도 하지 않음 (endsAt 을 지금으로 당기면 넘김 시간이 +0:00 으로 뛰고, 알림 키가 endsAt 이라 끝 알림이 다시 울림)
+  if (deltaSec < 0 && nowMs >= w.timer.endsAt) return w;
   // 휴식이 이미 끝난 뒤 +15는 지금부터 15초
   const endsAt = Math.max(nowMs, Math.max(nowMs, w.timer.endsAt) + deltaSec * 1000);
   return { ...w, timer: { ...w.timer, endsAt } };
@@ -340,6 +342,17 @@ export function timerRemaining(t: Timer | null, nowMs: number): number {
 /** 휴식이 끝난 뒤 지난 초 (I-01). 끝나기 전·타이머 없음은 0. 앱을 다시 열어도 endsAt 기준이라 정확 */
 export function restOverSec(t: Timer | null, nowMs: number): number {
   return t && nowMs >= t.endsAt ? Math.floor((nowMs - t.endsAt) / 1000) : 0;
+}
+
+// ASSUMED(앱 판단, 연구 근거 없음 — 사용자 개선 메모로 조정)
+export const REST_OVER_MIN_SEC = 60;
+// ASSUMED(앱 판단, 연구 근거 없음 — 사용자 개선 메모로 조정)
+export const REST_OVER_WARN_SEC = 120;
+
+/** 휴식 끝난 뒤 보여 줄 글자 (I-01): 1분 전 "휴식 끝!", 1분부터 "휴식 끝 · N분 넘김", 2분부터 강조(warn) */
+export function restOverView(overSec: number): { minutes: number; label: string; warn: boolean } {
+  const minutes = Math.floor(overSec / 60);
+  return { minutes, label: overSec >= REST_OVER_MIN_SEC ? `휴식 끝 · ${minutes}분 넘김` : '휴식 끝!', warn: overSec >= REST_OVER_WARN_SEC };
 }
 
 export function finishWorkout(w: Workout, now: string): Workout { return { ...w, endedAt: now, timer: null }; }

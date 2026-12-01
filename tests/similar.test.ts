@@ -35,11 +35,32 @@ describe('D-080 지난 기록 한 줄', () => {
   });
   it('형식: 무게×횟수 · 맨몸×횟수 · 시간 초', () => {
     expect(setBrief(set({ weight: 60, reps: 8 }))).toBe('60kg×8');
-    expect(setBrief(set({ reps: 12 }))).toBe('맨몸×12');
-    expect(setBrief(set({ weight: 0, reps: 12 }))).toBe('맨몸×12');
+    expect(setBrief(set({ reps: 12 }), true)).toBe('맨몸×12');
+    expect(setBrief(set({ weight: 0, reps: 12 }), true)).toBe('맨몸×12');
     expect(setBrief(set({ seconds: 30 }))).toBe('30초');
     const m = lastRecordMap([wk('t', 0, [['plank', [set({ seconds: 30 })]]])]);
     expect(lastLineText(m.get('plank'), NOW)).toBe('지난번 30초 · 오늘');
+  });
+});
+
+describe('I-10 setBrief: 맨몸 운동만 "맨몸"', () => {
+  it('맨몸 운동 · 무게 없는 기구 · 무게 있는 운동 · 무게 0', () => {
+    expect(setBrief(set({ reps: 12 }), true)).toBe('맨몸×12');
+    expect(setBrief(set({ reps: 10 }), false)).toBe('—×10');
+    expect(setBrief(set({ reps: 10 }))).toBe('—×10');
+    expect(setBrief(set({ weight: 60, reps: 8 }), false)).toBe('60kg×8');
+    expect(setBrief(set({ weight: 60, reps: 8 }), true)).toBe('60kg×8');
+    expect(setBrief(set({ weight: 0, reps: 10 }), false)).toBe('—×10');
+    expect(setBrief(set({ weight: 0, reps: 10 }), true)).toBe('맨몸×10');
+    expect(setBrief(set({}), true)).toBe('맨몸');
+    expect(setBrief(set({}), false)).toBe('—');
+  });
+  it('lastLineText·lastShortText 도 같은 규칙', () => {
+    const m = lastRecordMap([wk('w', 1, [['m', [set({ reps: 10 })]]])]);
+    expect(lastLineText(m.get('m'), NOW)).toBe('지난번 —×10 · 어제');
+    expect(lastLineText(m.get('m'), NOW, true)).toBe('지난번 맨몸×10 · 어제');
+    expect(lastShortText(m.get('m'))).toBe('지난 —×10');
+    expect(lastShortText(m.get('m'), true)).toBe('지난 맨몸×10');
   });
 });
 

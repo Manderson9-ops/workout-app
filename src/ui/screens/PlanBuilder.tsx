@@ -541,7 +541,7 @@ export function PlanBuilder({ s }: { s: AppState }) {
 
               <div class="row gap4" style={{ margin: '8px 0' }}>
                 <button class="grow" data-opener="add" onClick={(e) => { rememberOpener('add', e); setAdding(true); }}>+ 운동 추가</button>
-                <button class="grow" onClick={() => generate(false)}>처음 추천으로 되돌리기</button>
+                <button class="grow" onClick={() => generate(false)}>바꾼 것 지우고 다시 추천</button>
               </div>
 
               {/* 구체적인 플랜 만들기 유도 CTA */}

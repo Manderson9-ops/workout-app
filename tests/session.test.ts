@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto';
 import { toChosung, matchesQuery } from '../src/core/search';
 import {
   planToRoutine, startWorkout, steps, currentStep, restAfter, completeSet, undoSet, addSet, removeSet, skipItem, replaceItem,
-  appendExercise, adjustTimer, clearTimer, timerRemaining, restOverSec, finishWorkout, progress, lastSets, updateSet, epley1RM,
+  appendExercise, adjustTimer, clearTimer, timerRemaining, restOverSec, restOverView, finishWorkout, progress, lastSets, updateSet, epley1RM,
   emptyRoutine, routineEstimate, mergeWithNext, splitBlock, applyRestToAll, stepSet, setItemMemo, setWorkoutMemo,
 } from '../src/core/session';
 import { patternFor } from '../src/core/exercises';
@@ -78,12 +78,25 @@ describe('운동 세션', () => {
     expect(restOverSec(tm, t0 + 1000)).toBe(0);
     expect(restOverSec(tm, t0 + 1000 + 75_900)).toBe(75);
     expect(restOverSec(null, t0 + 99_999)).toBe(0);
+    // I-01: 끝난 휴식의 −15는 그대로 (endsAt 이 지금으로 당겨지면 넘김이 +0:00 으로 뛰고 끝 알림이 다시 울림)
+    const ended = { ...w, timer: tm };
+    expect(adjustTimer(ended, -15, t0 + 5000)).toBe(ended);
+    expect(adjustTimer(ended, -15, t0 + 1000)).toBe(ended);
+    expect(adjustTimer(ended, 15, t0 + 5000).timer!.endsAt).toBe(t0 + 20_000);
+    expect(adjustTimer(ended, -15, t0 + 500).timer!.endsAt).toBe(t0 + 500); // 아직 안 끝났으면 기존대로
     expect(currentStep(x)).toEqual({ block: 0, item: 0, set: 1 });
     const u = undoSet(x, s0);
     expect(u.blocks[0]!.items[0]!.sets[0]!.done).toBe(false);
     expect(u.timer).toBeNull();
     const last = completeSet(w, { block: 2, item: 0, set: 1 }, t0);
     expect(last.timer).toBeNull();
+  });
+  it('I-01 restOverView: 60초 전 "휴식 끝!", 60초부터 N분 넘김, 120초부터 warn', () => {
+    const cases: [number, string, boolean, number][] = [
+      [0, '휴식 끝!', false, 0], [59, '휴식 끝!', false, 0], [60, '휴식 끝 · 1분 넘김', false, 1], [119, '휴식 끝 · 1분 넘김', false, 1],
+      [120, '휴식 끝 · 2분 넘김', true, 2], [179, '휴식 끝 · 2분 넘김', true, 2], [180, '휴식 끝 · 3분 넘김', true, 3],
+    ];
+    for (const [sec, label, warn, minutes] of cases) expect(restOverView(sec), `${sec}s`).toEqual({ minutes, label, warn });
   });
   it('세트 완료 시 뒤 세트의 빈 무게를 채움 (웜업·이미 입력한 값은 그대로)', () => {
     let x = updateSet(w, { block: 0, item: 0, set: 0 }, { weight: 70 });

@@ -727,6 +727,27 @@ test('내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 
   await page.getByRole('link', { name: '기록' }).click();
   await expect(page.getByText('하체 45분').first()).toBeVisible();
 });
+test('I-16 바꾼 것 지우고 다시 추천: 교체·삭제한 뒤 누르면 같은 입력으로 처음 추천과 같은 운동 목록', async ({ page }) => {
+  await page.getByRole('link', { name: '플랜' }).click();
+  await pickPart(page, '이두');
+  await page.getByRole('button', { name: '60분' }).click();
+  await page.getByRole('button', { name: '플랜 만들기', exact: true }).click();
+  const planSec = page.getByRole('region', { name: '생성된 플랜' });
+  const names = () => planSec.locator('.plan-item strong').allTextContents();
+  const original = await names();
+  expect(original.length).toBeGreaterThan(2);
+  // 첫 운동은 코어(플랭크)로 교체, 마지막 운동은 삭제
+  await planSec.getByRole('button', { name: '교체' }).first().click();
+  const dlg = page.getByRole('dialog');
+  await dlg.getByLabel('운동 검색').fill('플랭크');
+  await dlg.getByRole('button', { name: /^플랭크 · / }).click();
+  await planSec.getByRole('button', { name: `${original[original.length - 1]} 삭제` }).click();
+  const edited = await names();
+  expect(edited).not.toEqual(original);
+  await planSec.getByRole('button', { name: '바꾼 것 지우고 다시 추천' }).click();
+  await expect.poll(names).toEqual(original);
+});
+
 test('직접 추가한 운동을 플랜에서 최고 등급 S(D-074)로 반영 및 교체 쓰기, 설정의 기본 휴식', async ({ page }) => {
   await page.getByRole('link', { name: '종목' }).click();
   await page.getByRole('button', { name: '운동 직접 추가' }).click(); // 제목 줄 원형 + 버튼 (0.9.3 검토)
@@ -2672,18 +2693,28 @@ test.describe('D-056 휴식 끝 진동', () => {
     await expect(pill).toHaveClass(/(^| )end( |$)/,{ timeout: 15000 });
     await expect(pill.locator('.rp-num')).toHaveText(/^\+0:0\d$/);
     await expect(pill.locator('.rp-label')).toHaveText('휴식 끝!');
-    // (b) 홈에 갔다 와도 (다시 그려도) 그대로
+    // 끝난 뒤에는 −15 가 없음 (눌러도 넘김이 +0:00 으로 돌아가던 문제), +15 는 그대로
+    await expect(page.getByRole('button', { name: '15초 줄이기' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: '15초 늘리기' })).toBeVisible();
+    // (b) 홈에 갔다 와도 (다시 그려도) 그대로: 넘긴 초가 줄지 않고(≥), 오래 뛰지도 않음(≤ +5초)
+    const overSec = async () => { const m = (await pill.locator('.rp-num').textContent())!.match(/^\+(\d+):(\d\d)$/)!; return Number(m[1]) * 60 + Number(m[2]); };
+    const before = await overSec();
     await page.evaluate(() => { location.hash = '#/'; });
     await expect(page.getByRole('heading', { name: '오늘' })).toBeVisible();
     await page.evaluate(() => { location.hash = '#/workout'; });
     await expect(pill).toBeVisible();
     await expect(pill.locator('.rp-num')).toHaveText(/^\+/);
     await expect(pill.locator('.rp-label')).toContainText('휴식 끝');
-    // (c) 1분 넘김 → 분 표시, 2분 넘김 → over
+    const after = await overSec();
+    expect(after).toBeGreaterThanOrEqual(before);
+    expect(after).toBeLessThanOrEqual(before + 5);
+    // (c) 1분 넘김 → "휴식 끝 · 1분 넘김", 2분 넘김 → "휴식 끝 · 2분 넘김" + over (−15 는 계속 없음)
     await shift((total + 70) * 1000);
-    await expect(pill.locator('.rp-label')).toContainText('분 넘김');
+    await expect(pill.locator('.rp-label')).toHaveText('휴식 끝 · 1분 넘김');
     await expect(pill).not.toHaveClass(/(^| )over( |$)/);
+    await expect(page.getByRole('button', { name: '15초 줄이기' })).toHaveCount(0);
     await shift((total + 130) * 1000);
+    await expect(pill.locator('.rp-label')).toHaveText('휴식 끝 · 2분 넘김');
     await expect(pill).toHaveClass(/(^| )over( |$)/);
     // (d) 남은 세트를 모두 끝냄 → 알약 사라지고 끝내기 버튼
     for (let i = 0; i < 30 && !(await page.getByRole('button', { name: '모든 세트 완료 · 운동 끝내기' }).isVisible()); i++) {

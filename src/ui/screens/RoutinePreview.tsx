@@ -10,6 +10,7 @@ import type { Routine } from '../../core/session';
 import { routineEstimate } from '../../core/session';
 import { swapRoutineItem } from '../../core/routineEdit';
 import { lastRecordMap, lastShortText } from '../../core/similar';
+import { isBodyweight } from '../../core/workoutHistory';
 import { nextSwapWindow } from '../../core/undoWindow';
 import type { SwapWindow } from '../../core/undoWindow';
 import { useToastHold } from '../toastHold';
@@ -38,7 +39,7 @@ export function RoutineLines({ s, r, ctx, onSwap }: { s: AppState; r: Routine; c
                 <div class="pv-row" key={ii}>
                   <div class="grow pv-main">
                     <div class="pv-name">{group && <span class="grp-letter">{String.fromCharCode(65 + ii)}. </span>}{name}</div>
-                    <div class="pill">{scheme} · {lastShortText(last.get(it.exerciseId))}</div>
+                    <div class="pill">{scheme} · {lastShortText(last.get(it.exerciseId), isBodyweight(byId.get(it.exerciseId)))}</div>
                   </div>
                   <button class="icon-btn round pv-swap" aria-label={`${name} 바로 교체`} aria-haspopup="dialog" onClick={() => onSwap(bi, ii)}><Icon name="swap" size={20} /></button>
                 </div>

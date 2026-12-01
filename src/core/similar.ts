@@ -28,19 +28,19 @@ export function lastRecordMap(history: readonly Workout[]): Map<string, LastReco
   return out;
 }
 
-/** "60kg×8", 시간 운동 "30초", 맨몸 "맨몸×12" */
-export function setBrief(s: SetLog): string {
+/** "60kg×8", 시간 운동 "30초", 맨몸 운동 "맨몸×12", 무게 없는 기구 "—×12" (I-10: 맨몸 운동이 아니면 "맨몸"이라 쓰지 않음) */
+export function setBrief(s: SetLog, bodyweight = false): string {
   if (s.seconds !== undefined) return `${s.seconds}초`;
-  if (!s.weight) return s.reps !== undefined ? `맨몸×${s.reps}` : '맨몸';
+  if (!s.weight) { const kg = bodyweight ? '맨몸' : '—'; return s.reps !== undefined ? `${kg}×${s.reps}` : kg; }
   return s.reps !== undefined ? `${s.weight}kg×${s.reps}` : `${s.weight}kg`;
 }
 /** 교체 창 줄: "지난번 60kg×8 · 3일 전", 없으면 "아직 안 해 봄" */
-export function lastLineText(rec: LastRecord | undefined, now: number): string {
-  return rec ? `지난번 ${setBrief(rec.set)} · ${sinceText(rec.at, now)}` : '아직 안 해 봄';
+export function lastLineText(rec: LastRecord | undefined, now: number, bodyweight = false): string {
+  return rec ? `지난번 ${setBrief(rec.set, bodyweight)} · ${sinceText(rec.at, now)}` : '아직 안 해 봄';
 }
 /** 미리보기 줄: "지난 120kg×10", 없으면 "처음" */
-export function lastShortText(rec: LastRecord | undefined): string {
-  return rec ? `지난 ${setBrief(rec.set)}` : '처음';
+export function lastShortText(rec: LastRecord | undefined, bodyweight = false): string {
+  return rec ? `지난 ${setBrief(rec.set, bodyweight)}` : '처음';
 }
 
 /** 닮은 정도: 1 = 같은 family, 2 = 같은 pattern + 첫 주동근, 3 = 같은 pattern + 같은 부위, 0 = 닮지 않음 */

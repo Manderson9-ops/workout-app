@@ -17,8 +17,8 @@
   /* 어두운 버튼 위 빨간 글자 (지우기 등): card2 위 5.51:1 (--bad 는 4.05:1) */
   --bad-fg: #f87171;
   --video: #a78bfa; --on-video: #1b1033; --est: #64748b; --on-warn: #2b1a00;
-  /* I-08: 묶음 글자 점 (ok·warn·bad·acc 와 겹치지 않는 차분한 4색) */
-  --grp-0: #a78bfa; --grp-1: #22d3ee; --grp-2: #f472b6; --grp-3: #a3e635;
+  /* I-08: 묶음 글자 점 (ok·warn·bad·acc·video·pr 와 겹치지 않는 차분한 4색) */
+  --grp-0: #f472b6; --grp-1: #22d3ee; --grp-2: #a3e635; --grp-3: #94a3b8;
   /* 모서리 */
   --r-in: 8px; --r-btn: 12px; --r-card: 20px; --r-sheet: 24px; --r-pill: 999px;
   /* 그림자: 떠 있는 것(탭 바·시트·알림)에만 */

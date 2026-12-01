@@ -5,7 +5,7 @@ import { catalog } from '../catalog';
 import type { Workout, Step, SetLog } from '../../core/session';
 import {
   currentStep, completeSet, undoSet, updateSet, stepSet, setItemMemo, setWorkoutMemo, addSet, removeSet, skipItem, swapItem, swapSplitsGroup, appendExercise, moveWorkoutBlock,
-  adjustTimer, clearTimer, timerRemaining, restOverSec, progress, restAfter, completeRound, roundSteps, isGroup, roundOf,
+  adjustTimer, clearTimer, timerRemaining, restOverSec, restOverView, REST_OVER_MIN_SEC, progress, restAfter, completeRound, roundSteps, isGroup, roundOf,
 } from '../../core/session';
 import { isAutoWarmup, WARMUP_RULE } from '../../core/warmupGuess';
 import { setTime, targetReps } from '../../core/time';
@@ -45,7 +45,6 @@ export function WorkoutScreen({ s }: { s: AppState }) {
   const [now, setNow] = useState(Date.now());
   const [open, setOpen] = useState<number | null>(null);
   const [picker, setPicker] = useState<{ mode: 'swap'; b: number; i: number } | { mode: 'add' } | null>(null);
-  const [ended, setEnded] = useState(false);
   /** 교체 뒤 한 줄 알림 (묶음 다음에 따로 해요), 6초 뒤 사라짐 */
   const [swapNote, setSwapNote] = useState<string | null>(null);
   useEffect(() => { if (!swapNote) return; const t = setTimeout(() => setSwapNote(null), 6000); return () => clearTimeout(t); }, [swapNote]);
@@ -105,12 +104,12 @@ export function WorkoutScreen({ s }: { s: AppState }) {
     if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }, [curKey]);
   useEffect(() => {
-    if (!w?.timer) { setEnded(false); return; }
+    if (!w?.timer) return;
     const key = w.timer.endsAt;
     // 10초 전: (소리 켬) 알림음 한 번, (진동 켬) 짧게 한 번. 소리와 진동은 따로 (D-056 검토 R3)
     if (rem <= 10 && rem > 0 && warned.current !== key) { warned.current = key; if (s.settings.soundOn) playWarnSound(); if (hapticOn()) haptic(1); }
     if (rem === 0 && !wasAlerted(key)) {
-      markAlerted(key); setEnded(true);
+      markAlerted(key);
       diagTimerEnd(key, s.settings.soundOn, audioState(), shownAt.current);
       if (s.settings.soundOn) playEndSound();
       // 휴식 끝 진동 3번 (D-056). 다른 앱에 있다가 늦게 돌아왔으면(끝난 지 5초 넘음) 진동하지 않음
@@ -143,9 +142,9 @@ export function WorkoutScreen({ s }: { s: AppState }) {
   const history = histMemo;
   const prog = progress(w, nowMs, (id, reps) => { const e = byId.get(id); return e ? setTime(e, reps) : 40; });
   const nameOf = (id: string) => byId.get(id)?.name_ko ?? id;
-  const complete = (st: Step) => { unlockAudio(); setEnded(false); void upd((cw) => completeSet(cw, st, Date.now())); setOpen(null); };
+  const complete = (st: Step) => { unlockAudio(); void upd((cw) => completeSet(cw, st, Date.now())); setOpen(null); };
   /** 큰 ✓(아래 도크)만: 묶음이면 이 라운드 남은 세트를 한 번에 (D-066). 저장된 최신 기록으로 라운드를 다시 고름 */
-  const completeMain = (st: Step) => { unlockAudio(); setEnded(false); void upd((cw) => completeRound(cw, st, Date.now())); setOpen(null); };
+  const completeMain = (st: Step) => { unlockAudio(); void upd((cw) => completeRound(cw, st, Date.now())); setOpen(null); };
   const curItem = cur ? w.blocks[cur.block]!.items[cur.item]! : undefined;
   const nextRest = cur ? restAfter(w, cur) : null;
   // D-055 2단계: 볼륨(완료 작업 세트), 기록 갱신(앱 기준)
@@ -210,7 +209,7 @@ export function WorkoutScreen({ s }: { s: AppState }) {
       <div key={`${i}-${k}`} class="set-wrap">
         <div class={`set-row ${x.done ? 'done' : ''} ${isCur ? 'current' : ''} ${x.warmup ? 'warm' : ''}`}>
           <button class="set-idx" aria-label={`${label} 자세히 (RIR·메모)`} aria-expanded={expanded} title="누르면 RIR·메모" onClick={() => { if (!isCur) setDetailKey(detail === key ? null : key); }}><span class="idx-n">{letter && <span class={`grp-dot g${letter.charCodeAt(0) - 65}`} aria-hidden="true" />}{letter}{x.warmup ? 'W' : workNo}</span><Icon name="chevron" size={12} class={`idx-chev${expanded ? ' open' : ''}`} /></button>
-          <span class="set-prev" aria-label={`${label} 지난번 ${prevTxt === '-' ? '없음' : prevTxt}`}>{prevTxt}</span>
+          <span class="set-prev" aria-label={`${label} 지난번 ${prevTxt === '-' ? '없음' : prevTxt.startsWith('—×') ? `무게 없음 ${prevTxt.slice(2)}회` : prevTxt}`}>{prevTxt}</span>
           <NumInput pendingKey={`${b}-${i}-${k}-w`} label={`${label} 무게`} value={x.weight} suffix="" onChange={(v) => upd((cw) => updateSet(cw, st, { weight: v }))} />
           {timeEx
             ? <NumInput integer pendingKey={`${b}-${i}-${k}-s`} label={`${label} 초`} value={x.seconds} suffix="" onChange={(v) => upd((cw) => updateSet(cw, st, { seconds: v }))} />
@@ -336,8 +335,8 @@ export function WorkoutScreen({ s }: { s: AppState }) {
   const delta = prog.deltaSec;
   // I-01: 끝난 휴식은 저장된 endsAt 기준으로 계속 보임 (탭을 나갔다 와도). 모든 세트를 끝냈으면(cur 없음) 숨겨 '운동 끝내기'가 보이게
   const over = restOverSec(w.timer, nowMs);
-  const overMin = Math.floor(over / 60);
-  const timerOn = !!w.timer && (rem > 0 || ended || !!cur);
+  const overView = restOverView(over);
+  const timerOn = !!w.timer && (rem > 0 || !!cur);
   const total = w.timer ? Math.max(1, Math.round((w.timer.endsAt - w.timer.startedAt) / 1000)) : 1;
   const R = 18; const ring = ringDash(rem, total, 2 * Math.PI * R); // 남은 비율만큼 칠함 → 줄어듦
   // 다음 세트 요약 (도크 한 줄, 캡션)
@@ -449,20 +448,20 @@ export function WorkoutScreen({ s }: { s: AppState }) {
           </div>
         )}
         {timerOn && w.timer ? (
-          <div class={`rest-pill${rem === 0 ? ' end' : ''}${rem === 0 && over >= 120 ? ' over' : ''}`}>
+          <div class={`rest-pill${rem === 0 ? ' end' : ''}${rem === 0 && overView.warn ? ' over' : ''}`}>
             <svg class="ring" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" data-fraction={ring.fraction.toFixed(3)}>
               <circle cx="22" cy="22" r={R} class="ring-bg" />
               <circle cx="22" cy="22" r={R} class="ring-fg" stroke-dasharray={`${ring.dasharray}`} stroke-dashoffset={`${ring.dashoffset}`} transform="rotate(-90 22 22)" />
             </svg>
             <div class="rp-mid grow">
-              <div class="rp-num" aria-label={rem > 0 ? `휴식 남은 시간 ${rem}초` : `휴식 끝, ${over}초 지남`}>{rem > 0 ? mmss(rem) : `+${mmss(over)}`}</div>
+              <div class="rp-num" aria-hidden={rem === 0 ? 'true' : undefined} aria-label={rem > 0 ? `휴식 남은 시간 ${rem}초` : `휴식 끝, ${over}초 지남`}>{rem > 0 ? mmss(rem) : `+${mmss(over)}`}</div>
               {/* 화면에는 짧게 "다음: …", 화면 읽기·시험에는 휴식 이름 전체 */}
-              <div class="rp-label" aria-hidden="true">{rem > 0 ? (curSetLabel ? `다음 ${nextShort}` : '휴식') : over >= 60 ? `휴식 끝 · ${overMin}분 넘김` : '휴식 끝!'}</div>
-              <span class="sr-only">{rem > 0 ? w.timer.label : over >= 60 ? `휴식 끝 · ${overMin}분 넘김, 다음 세트` : '휴식 끝! 다음 세트'}{nextText ? ` · 다음 ${nextText}` : ''}</span>
+              <div class="rp-label" aria-hidden="true">{rem > 0 ? (curSetLabel ? `다음 ${nextShort}` : '휴식') : overView.label}</div>
+              <span class="sr-only">{rem > 0 ? w.timer.label : `${overView.label}${over >= REST_OVER_MIN_SEC ? ',' : ''} 다음 세트`}{nextText ? ` · 다음 ${nextText}` : ''}</span>
             </div>
-            <button class="rp-btn" aria-label="15초 줄이기" onClick={() => upd((cw) => adjustTimer(cw, -15, Date.now()))}>−15</button>
+            {rem > 0 && <button class="rp-btn" aria-label="15초 줄이기" onClick={() => upd((cw) => adjustTimer(cw, -15, Date.now()))}>−15</button>}
             <button class="rp-btn" aria-label="15초 늘리기" onClick={() => upd((cw) => adjustTimer(cw, 15, Date.now()))}>+15</button>
-            <button class="rp-btn" aria-label="휴식 건너뛰기" onClick={() => { setEnded(false); void upd((cw) => clearTimer(cw)); }}><Icon name="skip" size={20} /></button>
+            <button class="rp-btn" aria-label="휴식 건너뛰기" onClick={() => void upd((cw) => clearTimer(cw))}><Icon name="skip" size={20} /></button>
             {cur && curItem && (
               <button class="rp-done" onClick={() => completeMain(cur)} aria-label={mainAria} title={`${nextText} 완료`}>
                 <Icon name="check" size={22} /><span class="sr-only">{nextText} 완료</span>

@@ -630,3 +630,39 @@ test('D-080 7차: 시간 운동(플랭크 60초) → 횟수 운동 → 플랭크
   await expect.poll(async () => content((await routines(page)).find((r) => r.id === 'r17'))).toEqual(content(before));
   expect((await routines(page)).find((r) => r.id === 'r17')!.blocks[1]!.items[0]).toMatchObject({ exerciseId: 'plank', seconds: 60 });
 });
+
+test('I-08 운동 중 묶음: 세트 번호 앞 색 점 A·B 가 서로 다른 색이고, 글자 A·B 도 그대로', async ({ page }) => {
+  await idbPut(page, 'routines', [routine('r8', '점 테스트', [pair('incline_db_press', 'chin_up', 3)])]);
+  await page.reload();
+  await page.getByRole('button', { name: '점 테스트 시작', exact: true }).first().click();
+  const g0 = page.locator('.set-idx .grp-dot.g0').first();
+  const g1 = page.locator('.set-idx .grp-dot.g1').first();
+  await expect(g0).toBeVisible();
+  await expect(g1).toBeVisible();
+  const bg = (l: ReturnType<Page['locator']>) => l.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const [c0, c1] = [await bg(g0), await bg(g1)];
+  expect(c0).not.toBe('rgba(0, 0, 0, 0)');
+  expect(c0).not.toBe(c1);
+  // 글자(A1·B1)가 점 옆에 그대로 있음 (색만으로 구분하지 않음)
+  await expect(page.locator('.set-idx .idx-n').filter({ hasText: /^A1$/ }).first()).toBeVisible();
+  await expect(page.locator('.set-idx .idx-n').filter({ hasText: /^B1$/ }).first()).toBeVisible();
+});
+
+test('I-12 루틴 편집: 이름이 길어 줄이 바뀌어도 화살표(.rt-chev)가 제목 맨 위 오른쪽에 있음', async ({ page }) => {
+  await idbPut(page, 'routines', [routine('r12', '긴 이름', [one('kelso_shrug', 3)])]);
+  await page.goto('./#/routines');
+  await page.reload();
+  await page.getByRole('group', { name: '루틴 긴 이름' }).getByRole('button', { name: '긴 이름 메뉴' }).click();
+  await page.getByRole('button', { name: '긴 이름 편집' }).click();
+  const title = page.locator('.rt-title').first();
+  await expect(title).toBeVisible();
+  const m = await page.evaluate(() => {
+    const t = document.querySelector('.rt-title')!.getBoundingClientRect();
+    const s = document.querySelector('.rt-title > strong')!.getBoundingClientRect();
+    const c = document.querySelector('.rt-chev')!.getBoundingClientRect();
+    return { titleTop: t.top, chevTop: c.top, strongH: s.height, chevRight: c.right, titleRight: t.right };
+  });
+  expect(m.strongH, '이름이 두 줄 이상으로 줄바꿈되는 폭인지').toBeGreaterThan(30);
+  expect(Math.abs(m.chevTop - m.titleTop)).toBeLessThanOrEqual(6);
+  expect(m.titleRight - m.chevRight, '오른쪽 끝에 붙음').toBeLessThanOrEqual(6);
+});
