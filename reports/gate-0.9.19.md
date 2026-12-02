@@ -79,3 +79,21 @@
 
 - webkit D-038: 같은 시험 단독 5회 = **5/5 통과** (`reports/e2e-0.9.19-7ba1e7c-d038-webkit-x5.txt`). 앞 전체 실행 392131b·ace7376 에서도 통과. ace7376 → 7ba1e7c 사이 `src/` 변경 0(`e2e/app.spec.ts` 5줄만) → 이번 판 결함이 아니라 webkit 새로 고침이 한 번 멈춘 흔들림(INFERRED)
 - 판정: 관문 1 충족 — 남은 실패 0(흔들림 1건은 단독 5/5 로 해소). 미리 보기 판 배포로 진행
+
+## 미리 보기 판 자동 수락 시험 (2026-12-03, /ogf, 배포본 1ab5b1c)
+사용자 지시 "사용자가 일일이 확인하는 방법이 아닌, claude 가 수행하고 확인하는 구조". 배포된 미리 보기 판(`https://manderson9-ops.github.io/workout-app-next/`)을 직접 여는 Playwright 묶음 = `playwright.preview.config.ts` + `e2e-preview/`(사용법·다음 버전 절차 = `e2e-preview/README.md`), `npm run accept:preview`. 기본 `e2e/` 190개와 분리, 앱 코드 변경 없음.
+
+| 실행 | 결과 | 로그 |
+|---|---|---|
+| 미리 보기 판 chromium | **18/18** (BUILD=0.9.19-preview+99b644b5) | `reports/accept-preview-0.9.19-iphone-chromium.txt` |
+| 미리 보기 판 webkit | **18/18** | `reports/accept-preview-0.9.19-iphone-webkit.txt` |
+| 같은 묶음 3회 반복, 두 브라우저 | **108/108** | `reports/accept-preview-0.9.19-repeat3.txt` |
+| 음성 대조: 0.9.18 본판(BUILD=0.9.18-preview+be79c459) | chromium 18 failed · webkit 18 failed, 시험마다 0.9.19 고유 사유 | `reports/accept-preview-0.9.19-vs-prod-0.9.18-iphone-{chromium,webkit}.txt` |
+| 기본 e2e 목록 · typecheck | 190 그대로 · 0 | — |
+
+- 변경 기록 10줄 → 시험: 00-version(버전·판 칩·10줄 문구) · I-01-1~4(+m:ss·이동 뒤 유지 / −15 없음·끝 알림 1번 / 1분·2분·노랑 계산 색 / 1시간 상한) · I-01-5 회귀(모든 세트 완료 뒤 알약 사라짐) · I-10-a~c·교체 창·미리보기·종목 상세(무게 미기록/—/맨몸) · 시간 세트 2개 · I-08 · I-12 2개 · I-16. 줄마다 0.9.18 에서 자기 확인 줄로 실패(첫 실패 줄 표 = 로그)
+- 0.9.18 과 가르지 못하는 확인(README 「가르지 못하는 확인」): 맨몸 쪽 절반들, 장비 시간 세트 `20kg · 33초`, I-12 배지 넘침(0.9.18 에선 화살표 줄로만 실패), "끝 알림 1번"(옛 결함은 −15 를 눌러야 나서 원리상 못 가름), 각 시험의 첫 실패 줄 뒤 확인들(0.9.18 에서 실행 안 됨)
+- 이 묶음이 대신하지 못하는 것(사람 확인 남김): 실제 iOS 사파리, 홈 화면 앱(PWA) 모드, 실제 백그라운드 전환·타이머 멈춤, 소리·진동, 실제 터치
+- 캡처 36장 = `G:/내 드라이브/WORK_OUT_APP/docs/reviews/preview-0.9.19-shots/`(공개 저장소 밖)
+- 독립 패널(유형 B, ML Engineer·Skeptic·Replication, Opus, 게이트 평균 9.25·최저 8.0): 1차 **7.75**(8·7·8) → 조치(I-01 줄별 분리·webkit 음성 대조·출처 줄·README) → 새 패널 재판정 **7.50**(7·8·8) **BELOW_GATE, 재판정 1회 상한 도달**. CRITICAL·BLOCKER 0(두 번 모두). 재판정 뒤 조치(미검토): 가짜 통과였던 화면 숨김 시험 삭제, 변경 기록 4번째 줄(지난번 칸 —×10) 독립 시험, 출처 줄에 dirty·묶음 해시·배포본 BUILD/ETag, README 기록 절차·PowerShell·음성 대조 범위
+- 남은 약점: 각 시험의 첫 실패 줄 뒤 확인은 0.9.18 에서 판별력이 관측되지 않음(코드 차이로만 추정, INFERRED) · 출처 줄의 repo HEAD 는 이 묶음을 커밋하기 전 값(1ab5b1c, dirty) — 묶음 해시 c88c7336db 로 식별

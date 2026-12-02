@@ -8,6 +8,7 @@ feedback/
 .env*
 
 test-results/
+preview-shots/
 playwright-report/
 reports/screens/
 sync/

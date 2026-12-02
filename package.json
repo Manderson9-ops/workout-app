@@ -21,7 +21,8 @@
     "samples": "vitest run tools/sample_plans.gen.ts",
     "test:e2e": "playwright test",
     "uxui:audit": "node tools/uxui_audit.ts",
-    "test:uxui": "playwright test e2e/uxui.spec.ts && node tools/uxui_audit.ts --gate"
+    "test:uxui": "playwright test e2e/uxui.spec.ts && node tools/uxui_audit.ts --gate",
+    "accept:preview": "playwright test -c playwright.preview.config.ts"
   },
   "dependencies": {
     "dexie": "^4.4.6",
