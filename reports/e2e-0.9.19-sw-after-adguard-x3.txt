@@ -1,0 +1,14 @@
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+Running 3 tests using 1 worker
+
+  ok 1 [iphone-chromium] › e2e\app.spec.ts:2557:1 › 0.9.3 성능 관문: 화면을 나눠 받아도 한 번 연 뒤에는 인터넷 없이 안 열어 본 화면(종목·기록·플랜)까지 열림 (서비스 워커가 모든 묶음을 미리 담음, 오프라인 단계는 Chromium 만) (5.0s)
+  ok 2 [iphone-chromium] › e2e\app.spec.ts:2557:1 › 0.9.3 성능 관문: 화면을 나눠 받아도 한 번 연 뒤에는 인터넷 없이 안 열어 본 화면(종목·기록·플랜)까지 열림 (서비스 워커가 모든 묶음을 미리 담음, 오프라인 단계는 Chromium 만) (1.4s)
+  ok 3 [iphone-chromium] › e2e\app.spec.ts:2557:1 › 0.9.3 성능 관문: 화면을 나눠 받아도 한 번 연 뒤에는 인터넷 없이 안 열어 본 화면(종목·기록·플랜)까지 열림 (서비스 워커가 모든 묶음을 미리 담음, 오프라인 단계는 Chromium 만) (1.4s)
+
+  3 passed (16.4s)

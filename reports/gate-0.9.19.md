@@ -65,3 +65,17 @@
 - webkit D-055 홈(`e2e/app.spec.ts:2304`): D-078 과 같은 종류. [기록]을 누른 뒤 `/^등 30분,/` 카드를 찾는데 요약 탭은 이 카드(WorkoutCard)를 그리지 않음 — 같은 카드는 홈 최근 운동(`src/ui/screens/Home.tsx:203`)과 [운동 기록] 탭(`src/ui/screens/Stats.tsx:210`)에만 있음. 통과할 때는 화면이 바뀌기 전 홈 카드를 잡은 것(INFERRED). 0.9.18 webkit 순차 실행(`reports/e2e-0.9.18-2af721a-w1.txt:393`)에도 같은 실패 → 기존 흔들림. [운동 기록] 탭 안의 카드로 확인하게 고침 → 두 브라우저 2회씩 4/4(`reports/e2e-0.9.19-r2-d055home.txt`)
 - 남은 실패 = chromium 서비스 워커 오프라인 1건뿐. main(edbb468)에서도 3/3 실패, AdGuard 데스크톱이 로컬 통신에 끼어든 환경 문제로 봄(INFERRED). AdGuard 없이 대조 실행은 사용자 보안 설정이라 하지 않음 → 관문 1 은 글자 그대로는 이 1건 때문에 미충족. 배포 여부는 사용자 판단(예외 수용 또는 AdGuard 예외 뒤 재실행)
 - 남은 위험: 다른 시험에도 [기록] 링크를 누른 뒤 바로 확인하는 곳이 여럿 있음(`e2e/*.ts` 41곳). 이번 전체 실행에서는 통과했지만 같은 경쟁 상태가 숨어 있을 수 있음(INFERRED) — 다음 판 후보
+
+## 관문 1 마감 — AdGuard 예외 뒤 (2026-12-02 밤, HEAD 7ba1e7c)
+- 사용자 선택 (b): 사용자가 AdGuard 데스크톱 [필터 편집기 → 사용자 규칙]에 `@@||127.0.0.1^$document`, `@@||localhost^$document` 두 줄을 넣음(화면 캡처로 "2개의 규칙" 확인). 자동 조작은 안 됨 — AdGuard 창이 백그라운드 조작 도구에 잡히지 않고 `C:\ProgramData\Adguard\adguard.db` 는 읽기 권한 없음. 되돌리기 = 그 두 줄 삭제
+- 근거 보강: AdGuard 서비스 로그(`C:\ProgramData\Adguard\Logs\service\service_2026-12-01-22_00_37.589.log`)에 `Start monitoring path: ...\ms-playwright\chromium_headless_shell-1243\...`·`...\ms-playwright\webkit-2359` — 시험 브라우저 둘 다 AdGuard 감시 대상이었음
+- 0.9.3 서비스 워커 오프라인(`e2e/app.spec.ts:2557`) chromium 3회 = **3/3 통과** (`reports/e2e-0.9.19-sw-after-adguard-x3.txt`). 예외 전 main 3/3 실패 → 예외 뒤 3/3 통과. 원인 = AdGuard 의 로컬 통신 개입(전후 비교로 확인, 규칙을 다시 끈 역대조는 안 함)
+
+### 전체 e2e — 7ba1e7c, `--workers=1`, AdGuard 예외 뒤
+| 브라우저 | 결과 | 로그 |
+|---|---|---|
+| iphone-chromium | **190/190** (7.1m) | `reports/e2e-0.9.19-7ba1e7c-chromium-w1.txt` |
+| iphone-webkit | 189/190 (23.7m), 실패 1 = D-038 운동 끝내기 `page.reload` 60초 초과(`e2e/app.spec.ts:268`) | `reports/e2e-0.9.19-7ba1e7c-webkit-w1.txt` |
+
+- webkit D-038: 같은 시험 단독 5회 = **5/5 통과** (`reports/e2e-0.9.19-7ba1e7c-d038-webkit-x5.txt`). 앞 전체 실행 392131b·ace7376 에서도 통과. ace7376 → 7ba1e7c 사이 `src/` 변경 0(`e2e/app.spec.ts` 5줄만) → 이번 판 결함이 아니라 webkit 새로 고침이 한 번 멈춘 흔들림(INFERRED)
+- 판정: 관문 1 충족 — 남은 실패 0(흔들림 1건은 단독 5/5 로 해소). 미리 보기 판 배포로 진행
