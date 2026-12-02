@@ -97,3 +97,8 @@
 - 캡처 36장 = `G:/내 드라이브/WORK_OUT_APP/docs/reviews/preview-0.9.19-shots/`(공개 저장소 밖)
 - 독립 패널(유형 B, ML Engineer·Skeptic·Replication, Opus, 게이트 평균 9.25·최저 8.0): 1차 **7.75**(8·7·8) → 조치(I-01 줄별 분리·webkit 음성 대조·출처 줄·README) → 새 패널 재판정 **7.50**(7·8·8) **BELOW_GATE, 재판정 1회 상한 도달**. CRITICAL·BLOCKER 0(두 번 모두). 재판정 뒤 조치(미검토): 가짜 통과였던 화면 숨김 시험 삭제, 변경 기록 4번째 줄(지난번 칸 —×10) 독립 시험, 출처 줄에 dirty·묶음 해시·배포본 BUILD/ETag, README 기록 절차·PowerShell·음성 대조 범위
 - 남은 약점: 각 시험의 첫 실패 줄 뒤 확인은 0.9.18 에서 판별력이 관측되지 않음(코드 차이로만 추정, INFERRED) · 출처 줄의 repo HEAD 는 이 묶음을 커밋하기 전 값(1ab5b1c, dirty) — 묶음 해시 c88c7336db 로 식별
+
+## 본판 배포 뒤 확인 (2026-12-03, 사용자 "메인 배포")
+- origin main edbb468→2f9889a 빨리감기, deploy run 46922966804 success
+- `PREVIEW_URL=https://manderson9-ops.github.io/workout-app/ npx playwright test -c playwright.preview.config.ts --project=<p>` → chromium **18 passed (27.4s)** · webkit **18 passed (48.5s)**, BUILD=0.9.19-preview+0f7f267e, last-modified Wed, 02 Dec 2026 16:11:08 GMT (`reports/accept-prod-0.9.19-iphone-{chromium,webkit}.txt`)
+- 이 기록 커밋은 w-compare 에만 push(문서만 — main 재배포 안 함)

@@ -1,0 +1,25 @@
+[accept:preview] baseURL=https://manderson9-ops.github.io/workout-app/ · repo HEAD=2f9889a dirty=4 · suite sha256=c88c7336db · 2026-12-02T16:17:18.005Z · playwright 1.63.0 · project=iphone-chromium
+[accept:preview] 배포본: index 200 etag=W/"6b10431c-448" last-modified=Wed, 02 Dec 2026 16:11:08 GMT | sw.js 200 etag=W/"6b10431c-1b24" last-modified=Wed, 02 Dec 2026 16:11:08 GMT BUILD=0.9.19-preview+0f7f267e
+
+Running 18 tests using 1 worker
+
+  ok  1 [iphone-chromium] › e2e-preview\00-version.spec.ts:17:1 › 버전 0.9.19: 설정 앱 정보 줄에 버전, 판 칩(본판/β 미리 보기), 업데이트 내역에 바뀐 점 10줄 모두 (5.0s)
+  ok  2 [iphone-chromium] › e2e-preview\accept-0.9.19.spec.ts:65:1 › I-01-1 휴식 끝: +m:ss 로 세어 보여 주고, 홈에 갔다 와도 그대로 이어서 셈 (1.9s)
+  ok  3 [iphone-chromium] › e2e-preview\accept-0.9.19.spec.ts:88:1 › I-01-2 휴식 끝 뒤 −15 없음: 쉬는 중에는 −15·+15 둘 다, 끝나면 +15 만, 끝 알림(진동 3번)은 한 번만 (2.6s)
+  ok  4 [iphone-chromium] › e2e-preview\accept-0.9.19.spec.ts:105:1 › I-01-3 1분·2분 넘김: "1분 넘김" 글자, 2분부터 over 와 노랑(--warn), 그 전에는 초록(--ok) (2.1s)
+  ok  5 [iphone-chromium] › e2e-preview\accept-0.9.19.spec.ts:126:1 › I-01-4 1시간 넘으면 "1시간 넘게" 로 멈춤: 더 시간이 지나도 글자가 그대로 (3.1s)
+  ok  6 [iphone-chromium] › e2e-preview\accept-0.9.19.spec.ts:140:1 › I-01-5 (회귀) 넘김 상태에서 현재 세트 완료: 다음 휴식이 시작되고, 남은 세트를 모두 끝내면 알약이 사라지고 끝내기 버튼 (2.8s)
+  ok  7 [iphone-chromium] › e2e-preview\accept-0.9.19.spec.ts:157:1 › I-16 바꾼 것 지우고 다시 추천: 교체·삭제한 뒤 누르면 같은 입력으로 처음 추천과 같은 운동 목록 (1.3s)
+  ok  8 [iphone-chromium] › e2e-preview\accept-0.9.19.spec.ts:179:1 › I-08 운동 중 묶음: 세트 번호 앞 색 점 A·B 가 서로 다른 색이고, 글자 A·B 도 그대로 (635ms)
+  ok  9 [iphone-chromium] › e2e-preview\accept-0.9.19.spec.ts:197:1 › I-12 루틴 편집: 이름이 길어 줄이 바뀌어도 화살표(.rt-chev)가 제목 맨 위 오른쪽에 있음 (640ms)
+  ok 10 [iphone-chromium] › e2e-preview\accept-0.9.19.spec.ts:217:1 › I-12 루틴 편집: 묶음 블록 배지가 넘치지 않고 화살표와 겹치지 않음 (639ms)
+  ok 11 [iphone-chromium] › e2e-preview\accept-0.9.19.spec.ts:245:1 › I-10-a 기록 상세: 무게 없는 기구는 "무게 미기록 × 10회", 맨몸 운동은 "맨몸 × 8회" (489ms)
+  ok 12 [iphone-chromium] › e2e-preview\accept-0.9.19.spec.ts:255:1 › I-10-b 운동 중 지난번 칸: 무게 없는 기구는 "—×10" (읽기 "무게 없음 10회") (557ms)
+  ok 13 [iphone-chromium] › e2e-preview\accept-0.9.19.spec.ts:267:1 › I-10-c 교체 창(랫풀다운 교체): 풀업은 맨몸 운동이라 "지난번 맨몸×8" (읽기 "맨몸 8회") (891ms)
+  ok 14 [iphone-chromium] › e2e-preview\accept-0.9.19.spec.ts:281:1 › I-10 교체 창: 무게 없는 기구(랫풀다운)는 "지난번 —×10" (읽기 "무게 없음 10회") (882ms)
+  ok 15 [iphone-chromium] › e2e-preview\accept-0.9.19.spec.ts:296:1 › I-10 루틴 미리보기: 지난번이 맨몸 운동은 "지난 맨몸×8", 무게 없는 기구는 "지난 —×10" (483ms)
+  ok 16 [iphone-chromium] › e2e-preview\accept-0.9.19.spec.ts:309:1 › I-10 종목 상세: 무게 없는 기구(랫풀다운)는 "무게 미기록 × 10", 맨몸 운동(풀업)은 "맨몸 × 8" (708ms)
+  ok 17 [iphone-chromium] › e2e-preview\accept-0.9.19.spec.ts:332:1 › 시간 세트(기록 상세): 맨몸 플랭크는 "47초", 기구 파머스 워크는 "20kg · 33초" (503ms)
+  ok 18 [iphone-chromium] › e2e-preview\accept-0.9.19.spec.ts:342:1 › 시간 세트(종목 상세): 플랭크 지난번은 "47초", 파머스 워크 지난번은 "20kg · 33초" (504ms)
+
+  18 passed (27.4s)
