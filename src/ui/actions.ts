@@ -28,12 +28,13 @@ export async function saveWorkout(w: Workout) { await mutate((d) => d.workouts.p
  */
 export async function setRating(id: string, rating: Rating): Promise<boolean> {
   let ok = false;
-  await mutate(async (d) => {
+  // 읽기·쓰기를 한 쓰기 트랜잭션으로 (그 사이 동기화가 받은 같은 기록을 옛 내용으로 덮지 않게 — updateWorkout 과 같은 규칙)
+  await mutate((d) => d.transaction('rw', d.workouts, async () => {
     const cur = await d.workouts.get(id);
     if (!cur?.endedAt || cur.pendingMerge) return;
     ok = true;
     if (cur.rating !== rating) await d.workouts.put({ ...cur, rating });
-  });
+  }));
   return ok;
 }
 

@@ -2,7 +2,7 @@
  * 운동 기록 세션 (BLUEPRINT 4.3, 4.4). 화면과 분리된 순수 함수. 모든 변경은 새 객체를 돌려준다.
  */
 import type { PlanBlock } from './planner';
-import type { Exercise } from './types';
+import type { Exercise, Rating } from './types';
 import { blockTime, DEFAULT_TIME, targetReps } from './time';
 import type { TimedBlock } from './time';
 import { moveItem } from './reorder';
@@ -46,6 +46,8 @@ export interface Workout {
   plannedSec?: number;
   /** 끝낸 뒤 고친 시각 (D-035). 상세 화면에 "고침" 표시 */
   editedAt?: string;
+  /** 별점 1~5 (D-085, 모션 목업 C27). 매겨도 "고침"(editedAt)은 남기지 않음. 없으면 안 매김 */
+  rating?: Rating;
 }
 
 export const REST_DEFAULTS = { betweenSec: 60, warmupSec: 60 };

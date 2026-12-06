@@ -150,6 +150,9 @@ test('C10 숫자 배지: 설정의 앱 정보 줄', async ({ page }) => {
   expect(await anim(page, '[data-motion="C10"]')).not.toBe('none');
   expect(await badge.evaluate((e) => getComputedStyle(e).animationTimingFunction)).toContain('cubic-bezier(0.2, 1.6, 0.4, 1)');
   expect(await badge.evaluate((e) => parseFloat(getComputedStyle(e).animationDuration))).toBeCloseTo(0.45, 2);
+  // 색: 목업 254줄 배경 var(--bad), 글자 #fff, 굵기 800
+  const bad = await page.evaluate(() => { const d = document.createElement('i'); d.style.color = 'var(--bad)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; });
+  expect(await badge.evaluate((e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.color, c.fontWeight]; })).toEqual([bad, 'rgb(255, 255, 255)', '800']);
 });
 
 test('C17 읽은 만큼 차는 막대: 앱 정보 화면', async ({ page }) => {
@@ -162,6 +165,29 @@ test('C17 읽은 만큼 차는 막대: 앱 정보 화면', async ({ page }) => {
   expect(await trans(page, '[data-motion="C17"] i')).toBeGreaterThan(0);
   await expect.poll(scale).toBeLessThan(0.05);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(scale).toBeGreaterThan(0.95);
+});
+
+test('C17 새 기능 안내의 긴 글(모두 보기)에도 읽기 막대', async ({ page }) => {
+  await start(page);
+  await seedNextLoad(page, { 'app.lastSeenVersion': '0.8.13-preview', 'app.newDots': null });
+  await page.reload();
+  const sheet = page.getByRole('dialog', { name: '새로 바뀐 점' });
+  await expect(sheet).toBeVisible();
+  await expect(page.locator('.wn-read')).toHaveCount(0); // 짧게 보는 동안은 없음
+  await sheet.getByRole('button', { name: '모두 보기', exact: false }).or(sheet.getByRole('button', { name: '자세히 보기' })).click();
+  const bar = page.locator('.wn-read[data-motion="C17"]');
+  await expect(bar).toHaveCount(1);
+  await expect(bar).toHaveAttribute('aria-hidden', 'true');
+  // 맨 위는 홈 화면 앱 상태 표시줄을 피함: top = var(--safe-t) (이 시험 화면에는 0px)
+  expect(await bar.evaluate((e) => [getComputedStyle(e).position, getComputedStyle(e).top])).toEqual(['fixed', '0px']);
+  const scale = () => bar.locator('i').evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).a);
+  await sheet.evaluate((e) => { e.scrollTop = 0; }); // [모두 보기] 를 누르면 시트가 버튼 쪽으로 스크롤돼 있을 수 있음
+  await expect.poll(scale).toBeLessThan(0.05);
+  await sheet.evaluate((e) => { e.scrollTop = (e.scrollHeight - e.clientHeight) / 2; });
+  await expect.poll(scale).toBeGreaterThan(0.3); // 도중: 처음도 끝도 아님
+  expect(await scale()).toBeLessThan(0.7);
+  await sheet.evaluate((e) => { e.scrollTop = e.scrollHeight; });
   await expect.poll(scale).toBeGreaterThan(0.95);
 });
 
@@ -196,7 +222,12 @@ test('C31 스위치: 칩과 체크 상자가 스위치로', async ({ page }) => 
   for (const name of ['휴식 끝 진동', '운동 중 화면 켜 두기']) await expect(grp.getByRole('switch', { name: new RegExp(`^${name}`) })).toBeVisible();
   const tx = (i: number) => grp.locator('button.sw .sw-track > i').nth(i).evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).e);
   const on0 = (await grp.locator('button.sw').nth(0).getAttribute('aria-checked')) === 'true';
-  await expect.poll(() => tx(0)).toBeCloseTo(on0 ? 18 : 0, 0);
+  await expect.poll(() => tx(0)).toBeCloseTo(on0 ? 20 : 0, 0); // 목업 320줄 translateX(20px)
+  // 켠 색 = 목업 var(--ok), 크기 50×30 / 알 24 (목업 115·116줄)
+  const sz = await grp.locator('button.sw .sw-track').nth(0).evaluate((e) => { const c = getComputedStyle(e), k = getComputedStyle(e.querySelector('i')!); return { w: c.width, h: c.height, kw: k.width, bg: c.backgroundColor }; });
+  expect([sz.w, sz.h, sz.kw]).toEqual(['50px', '30px', '24px']);
+  const okRgb = await page.evaluate(() => { const d = document.createElement('i'); d.style.color = 'var(--ok)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; });
+  if (on0) expect(sz.bg).toBe(okRgb);
   // 체크 상자 스위치: 폰 화면으로 보기
   const pv = grp.getByRole('switch', { name: '폰 화면으로 보기' });
   await expect(pv).not.toBeChecked(); // 진짜 체크 상자라 aria-checked 대신 checked 상태로 읽힘
@@ -222,6 +253,11 @@ test('C33 라디오: 운동 수준을 화살표로 옮긴다', async ({ page }) 
   await expect(grp.getByRole('radio')).toHaveCount(3);
   await expect(grp.locator('[data-motion="C33"]').first()).toBeVisible();
   expect(await trans(page, '.rd-circle > i')).toBeCloseTo(0.25, 2);
+  expect(await grp.locator('.rd-circle > i').first().evaluate((e) => getComputedStyle(e).transitionTimingFunction)).toContain('cubic-bezier(0.2, 1.4, 0.4, 1)');
+  const picked = grp.getByRole('radio', { checked: true });
+  const pk = await picked.evaluate((e) => { const c = getComputedStyle(e); const dot = getComputedStyle(e.querySelector('.rd-circle')!); return { bg: c.backgroundColor, color: c.color, border: dot.borderTopColor }; });
+  const tok = await page.evaluate(() => { const r = (v: string) => { const d = document.createElement('i'); d.style.color = `var(--${v})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }; return { card2: r('card2'), text: r('text'), acc: r('acc') }; });
+  expect(pk).toEqual({ bg: tok.card2, color: tok.text, border: tok.acc }); // 목업 330·331줄: 고른 칸 배경 card2, 글자 text, 동그라미 테두리 acc
   await grp.getByRole('radio', { name: '중급' }).click();
   await expect(grp.getByRole('radio', { name: '중급' })).toHaveAttribute('aria-checked', 'true');
   await expect.poll(() => grp.getByRole('radio', { name: '중급' }).locator('.rd-circle > i').evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).a)).toBeCloseTo(1, 1);

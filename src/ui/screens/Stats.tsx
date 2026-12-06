@@ -24,7 +24,7 @@ import { NumInput, Empty, Sheet } from '../components';
 import { ScreenHeader } from '../header';
 import { WorkoutCard, shortPart } from './WorkoutCard';
 import { startRoutine, setHomeHidden, setRating } from '../actions';
-import { syncEnabled, syncNow } from '../sync';
+import { getSyncStatus, syncEnabled, syncNow } from '../sync';
 import { RATINGS } from '../../core/types';
 import type { Rating } from '../../core/types';
 import '../motion/records.css'; // 모션 목업 v1 C27·C05·C06
@@ -169,15 +169,25 @@ function RatingStars({ w }: { w: Workout }) {
   // 누를 때마다 튐을 다시 시작: 같은 모양 키프레임 a·b 를 번갈아 써서 애니메이션 이름이 바뀌게 함.
   // 별 아이콘(svg)은 그대로 두어야 채움 전환(80ms 간격)이 실제로 돎
   const [tick, setTick] = useState(0);
-  useEffect(() => setPick(undefined), [w.rating]);
+  useEffect(() => setPick((p) => (p === w.rating ? undefined : p)), [w.rating]); // 마지막으로 누른 값이 저장된 뒤에만 지움 (빠르게 연달아 눌러도 앞 값으로 깜빡이지 않게)
   const value = pick ?? w.rating;
   const fail = () => { setPick(undefined); showToast('별점을 저장하지 못했어요. 다시 눌러 주세요'); };
   const choose = (n: Rating) => { setPick(n); setTick((t) => t + 1); setRating(w.id, n).then((ok) => { if (!ok) fail(); }, fail); };
+  /** 하나만 고르기: 방향키로 옮기면 바로 그 별점 (초점도 따라감) */
+  const keys = (e: KeyboardEvent) => {
+    const k = e.key, d = k === 'ArrowRight' || k === 'ArrowUp' ? 1 : k === 'ArrowLeft' || k === 'ArrowDown' ? -1 : 0;
+    if (!d && k !== 'Home' && k !== 'End') return;
+    e.preventDefault();
+    const i = value ?? 0;
+    const n = (k === 'Home' ? 1 : k === 'End' ? 5 : Math.min(5, Math.max(1, i + d))) as Rating;
+    choose(n);
+    (e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="radio"]')[n - 1]?.focus();
+  };
   return (
-    <div class={`rate-row${tick ? (tick % 2 ? ' rate-anim-a' : ' rate-anim-b') : ''}`} role="group" aria-label="별점" data-motion="C27">
+    <div class={`rate-row${tick ? (tick % 2 ? ' rate-anim-a' : ' rate-anim-b') : ''}`} role="radiogroup" aria-label="별점" data-motion="C27" onKeyDown={keys}>
       {RATINGS.map((n) => (
         <button key={n} class={`rate-star${value !== undefined && n <= value ? ' on' : ''}`} style={{ '--i': String(n - 1) }}
-          aria-label={`별 ${n}개`} aria-pressed={value === n} onClick={() => choose(n)}>
+          role="radio" aria-label={`별 ${n}개`} aria-checked={value === n} tabIndex={(value ?? 1) === n ? 0 : -1} onClick={() => choose(n)}>
           <span class="rate-ico"><Icon name="star" size={28} /></span>
         </button>
       ))}
@@ -186,10 +196,14 @@ function RatingStars({ w }: { w: Workout }) {
 }
 
 /* C05 끌어서 다시 읽기: 동기화가 켜져 있으면 지금 동기화, 아니면 저장소에서 다시 읽기 */
-const refreshLog = () => (syncEnabled() ? syncNow('manual') : load());
-const PULL_GO = 60; // 이만큼 당기면 놓을 때 다시 읽음
-const PULL_MAX = 96;
-const SPIN_MIN = 600; // 돌기 최소 시간 (너무 빨리 끝나 깜빡이지 않게)
+const refreshLog = async (): Promise<boolean> => {
+  if (syncEnabled()) await syncNow('manual');
+  await load(); // 동기화가 받은 것이 없거나 실패해도 저장소는 다시 읽음 (다른 탭에서 바뀐 것 포함)
+  return !syncEnabled() || getSyncStatus().phase !== 'error';
+};
+const PULL_GO = 50; // 이만큼 당기면 놓을 때 다시 읽음 (목업 652줄)
+const PULL_MAX = 70; // 당김 최대 (목업 651줄: 손가락 이동의 절반, 70 까지)
+const SPIN_MIN = 900; // 다시 읽는 표시 최소 시간 (목업 648줄 motionOn()?900)
 /** 맨 위에서 아래로 당기기 (모션 목업 v1 C05). 터치 듣기는 passive 라 보통 스크롤은 막지 않음.
  * 당기는 동안은 화면을 다시 그리지 않고 고리 칸(ptr)의 높이·회전만 직접 바꿈 (기록 1,000회 화면이 손가락 이벤트마다 다시 그려지지 않게) */
 function usePullRefresh(on: boolean) {
@@ -222,7 +236,7 @@ function usePullRefresh(on: boolean) {
       }
     };
     const reset = () => { y0 = null; if (cur) { cur = 0; paint(0); } };
-    const start = (e: TouchEvent) => { cur = 0; y0 = !spinning && atTop() && e.touches.length === 1 ? e.touches[0]!.clientY : null; };
+    const start = (e: TouchEvent) => { if (cur) paint(0); cur = 0; y0 = !spinning && atTop() && e.touches.length === 1 ? e.touches[0]!.clientY : null; };
     const move = (e: TouchEvent) => {
       if (y0 === null || !e.touches[0]) return;
       const dy = e.touches[0].clientY - y0;
@@ -237,12 +251,13 @@ function usePullRefresh(on: boolean) {
       if (!go) return;
       spinning = true; setBusy(true); setMsg('');
       const t0 = Date.now();
-      try { await refreshLog(); } catch { /* 실패는 동기화 상태 줄이 알림 */ }
+      let ok = true;
+      try { ok = await refreshLog(); } catch { ok = false; }
       const left = SPIN_MIN - (Date.now() - t0);
       if (left > 0) await new Promise((r) => setTimeout(r, left));
       spinning = false;
       if (!alive) return;
-      setBusy(false); setMsg('새로 읽었어요');
+      setBusy(false); setMsg(ok ? '새로 읽었어요' : '동기화하지 못했어요. 이 기기 기록을 다시 읽었어요');
       clear = setTimeout(() => { if (alive) setMsg(''); }, 3000); // 다음 당기기도 다시 읽어 주게 비움
     };
     const opt = { passive: true };
@@ -259,7 +274,7 @@ function usePullRefresh(on: boolean) {
 }
 
 const PAGE = 20; // 모션 목업 v1 C06: 처음 20장, 끝에 닿을 때마다 20장 더
-const AUTO_MAX = 60; // C06: 끝에 닿아 저절로 더하는 건 60장까지. 그 뒤는 [더 보기]로만 (아래 달력에 닿을 수 있게, 1초마다 다시 그리는 카드 수도 묶음)
+const AUTO_MAX = 40; // C06: 끝에 닿아 저절로 더하는 건 40장까지. 그 뒤는 [더 보기]로만 (아래 달력에 닿을 수 있게, 1초마다 다시 그리는 카드 수도 묶음)
 
 type StatsTab = 'summary' | 'log' | 'analysis';
 const STATS_TABS: { id: StatsTab; label: string; q: string }[] = [{ id: 'summary', label: '요약', q: 'summary' }, { id: 'log', label: '운동 기록', q: 'log' }, { id: 'analysis', label: '분석', q: 'analysis' }];

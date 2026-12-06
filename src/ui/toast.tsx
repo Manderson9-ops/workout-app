@@ -4,7 +4,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Icon } from './icons';
 import type { IconName } from './icons';
-import './motion/workout.css'; // 모션 목업 v1 (그룹 W: C13·C19·C20·C21·C22·C24·C25·C28) — 모든 화면에서 로드
 
 type T = { text: string; icon?: IconName };
 let push: ((t: T) => void) | null = null;

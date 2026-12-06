@@ -74,6 +74,25 @@ export function ChangeLines({ lines, full }: { lines: string[]; full?: boolean }
   );
 }
 
+/** 모션 목업 v1 C17: [모두 보기]로 펼친 긴 글을 읽은 만큼 차는 막대 (시트가 스크롤되는 만큼). 맨 위는 홈 화면 앱 상태 표시줄을 피함(css top = var(--safe-t)) */
+function SheetReadBar({ host }: { host: { current: HTMLElement | null } }) {
+  const fill = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const sh = host.current?.closest<HTMLElement>('.sheet');
+    if (!sh) return;
+    const upd = () => {
+      const max = sh.scrollHeight - sh.clientHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, sh.scrollTop / max)) : 0;
+      if (fill.current) fill.current.style.transform = `scaleX(${p})`;
+    };
+    upd();
+    sh.addEventListener('scroll', upd, { passive: true });
+    window.addEventListener('resize', upd);
+    return () => { sh.removeEventListener('scroll', upd); window.removeEventListener('resize', upd); };
+  }, []);
+  return <div class="read-bar wn-read" data-motion="C17" aria-hidden="true"><i ref={fill} /></div>;
+}
+
 export function WhatsNewSheet({ list, onClose }: { list: ChangelogEntry[]; onClose: () => void }) {
   const [all, setAll] = useState(false);
   // 보여 줄 버전·줄 수는 모션 이전과 같음 (처음엔 8줄 안에 드는 버전만, 모두 보기 = 전부)
@@ -98,6 +117,7 @@ export function WhatsNewSheet({ list, onClose }: { list: ChangelogEntry[]; onClo
   }, [at]);
   return (
     <Sheet title="새로 바뀐 점" onClose={onClose} trap cls="wn-sheet">
+      {all && <SheetReadBar host={row} />}
       <div class="wn-list" ref={row} onScroll={onScroll}>
         {entries.map(({ e, lines }) => (
           <section class="wn-entry" key={e.version} aria-label={`${displayVersion(e.version)} 바뀐 점`}>

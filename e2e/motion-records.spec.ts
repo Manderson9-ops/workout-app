@@ -45,7 +45,7 @@ async function boot(page: Page) {
 }
 
 const rateCard = (page: Page) => page.getByTestId('rate-today');
-const star = (scope: ReturnType<Page['getByTestId']>, n: number) => scope.getByRole('button', { name: `별 ${n}개`, exact: true });
+const star = (scope: ReturnType<Page['getByTestId']>, n: number) => scope.getByRole('radio', { name: `별 ${n}개`, exact: true });
 /** 별 버튼마다: 채워짐, 아이콘 애니메이션 이름·지연, 버튼 전환 시간, 별 그림(svg) 채움 전환 지연·채움색·글자색 */
 const starStyles = (scope: ReturnType<Page['getByTestId']>) => scope.locator('[data-motion="C27"] button.rate-star').evaluateAll((els) => els.map((b) => {
   const ico = getComputedStyle(b.querySelector('.rate-ico')!);
@@ -94,13 +94,15 @@ test('C27 별점: 고른 별까지 80ms 간격으로 차례로 채워지며 톡 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await boot(page);
   const card = rateCard(page);
+  await expect(card.getByRole('radiogroup', { name: '별점' })).toBeVisible(); // 하나만 고르기: 라디오 5개
+  await expect(card.getByRole('radio')).toHaveCount(5);
   await expect(card).toContainText('오늘 운동 어땠나요');
   await expect(card).toContainText('오늘 등 운동');
   expect(await starStyles(card)).toEqual(Array.from({ length: 5 }, () => expect.objectContaining({ on: false, anim: 'none' }))); // 처음엔 튐 없음
   const svg4 = await svgOf(card, 4);
   await star(card, 4).click();
-  await expect(star(card, 4)).toHaveAttribute('aria-pressed', 'true');
-  await expect(star(card, 3)).toHaveAttribute('aria-pressed', 'false');
+  await expect(star(card, 4)).toHaveAttribute('aria-checked', 'true');
+  await expect(star(card, 3)).toHaveAttribute('aria-checked', 'false');
   const m = await starStyles(card);
   expect(m.map((x) => x.on)).toEqual([true, true, true, true, false]);
   expect(m.slice(0, 4).map((x) => x.anim)).toEqual(['rate-pop-a', 'rate-pop-a', 'rate-pop-a', 'rate-pop-a']);
@@ -122,7 +124,7 @@ test('C27 별점: 고른 별까지 80ms 간격으로 차례로 채워지며 톡 
   // 상세 화면에도 같은 별 줄
   await page.evaluate(() => { location.hash = '#/stats/w/today1'; });
   const d = page.getByTestId('rate-detail');
-  await expect(star(d, 4)).toHaveAttribute('aria-pressed', 'true');
+  await expect(star(d, 4)).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByText(/에 고침$/)).toHaveCount(0);
   await star(d, 2).click();
   await expect.poll(async () => (await idbGet(page, 'today1'))?.rating).toBe(2);
@@ -130,6 +132,13 @@ test('C27 별점: 고른 별까지 80ms 간격으로 차례로 채워지며 톡 
   await star(d, 3).click(); // 다시 누르면 같은 모양 키프레임 b 로 바뀌어 튐이 다시 시작
   await expect.poll(async () => (await idbGet(page, 'today1'))?.rating).toBe(3);
   expect((await starStyles(d)).slice(0, 3).map((x) => x.anim)).toEqual(['rate-pop-b', 'rate-pop-b', 'rate-pop-b']);
+  // 방향키 한 번: 오른쪽 = 한 칸 더 (3 → 4), 초점도 따라감
+  await star(d, 3).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(async () => (await idbGet(page, 'today1'))?.rating).toBe(4);
+  await expect(star(d, 4)).toHaveAttribute('aria-checked', 'true');
+  await expect(star(d, 3)).toHaveAttribute('aria-checked', 'false');
+  await expect(star(d, 4)).toBeFocused();
 });
 
 test('C05 끌어서 다시 읽기: 당긴 만큼 고리가 돌고, 놓으면 돌며 다시 읽고 알린다', async ({ page }) => {
@@ -150,19 +159,21 @@ test('C05 끌어서 다시 읽기: 당긴 만큼 고리가 돌고, 놓으면 돌
   const ob = await page.evaluate(() => ({ on: document.documentElement.classList.contains('ptr-on'), sup: CSS.supports('overscroll-behavior-y', 'contain'), v: getComputedStyle(document.documentElement).getPropertyValue('overscroll-behavior-y') }));
   expect(ob.on).toBe(true);
   if (ob.sup) expect(ob.v).toBe('contain');
-  await touch(page, 'touchmove', 260); // 80px: 문턱(60) 넘음
+  await touch(page, 'touchmove', 260); // 손가락 160px → 80px 이지만 최대 70px 에서 멈춤 (목업 651줄)
+  expect(Math.round((await ptrStyle(page)).h)).toBe(70);
   const t0 = Date.now();
   await touch(page, 'touchend', null);
   await expect(page.getByTestId('ptr')).toHaveClass(/busy/);
   const spin = await ptrStyle(page);
   expect(spin.anim).toBe('ptr-spin');
   expect(parseFloat(spin.tdur)).toBeGreaterThan(0); // 놓은 뒤 높이는 부드럽게
+  await expect.poll(async () => Math.round((await ptrStyle(page)).h)).toBe(34); // 다시 읽는 동안 고리 칸 높이 34px (목업 647줄)
   await expect(page.getByTestId('ptr-live')).toHaveText('새로 읽었어요');
   await expect(page.getByTestId('ptr')).not.toHaveClass(/busy/);
-  expect(Date.now() - t0).toBeGreaterThanOrEqual(550); // 최소 600ms 돎 (측정 여유 50ms)
+  expect(Date.now() - t0).toBeGreaterThanOrEqual(850); // 최소 900ms 돎 (측정 여유 50ms, 목업 648줄)
   await expect(page.getByRole('button', { name: /^나중에 넣은 운동,/ })).toBeVisible();
   // 문턱 못 넘기면 다시 읽지 않음
-  await touch(page, 'touchstart', 100); await touch(page, 'touchmove', 140); await touch(page, 'touchend', null);
+  await touch(page, 'touchstart', 100); await touch(page, 'touchmove', 190); await touch(page, 'touchend', null); // 45px < 문턱 50px
   await expect(page.getByTestId('ptr')).not.toHaveClass(/busy/);
 });
 
@@ -178,24 +189,24 @@ test('C06 끝에 닿으면 더 나타남: 20장씩, 새로 붙은 카드는 0.35
   await expect(fresh).toHaveAttribute('data-motion', 'C06');
   expect(await fresh.evaluate((el) => [getComputedStyle(el).animationName, getComputedStyle(el).animationDuration])).toEqual(['wc-fade-up', '0.35s']);
   expect(await cards(page).first().evaluate((el) => getComputedStyle(el).animationName)).toBe('none'); // 처음 20장은 다시 떠오르지 않음
-  await more.scrollIntoViewIfNeeded(); // 끝 표시가 보이면 관찰자가 20장 더 (남은 5장)
+  await pressMore(page); // 40장부터는 저절로 더하지 않음 → [더 보기]로 남은 5장
   await expect(cards(page)).toHaveCount(45);
   await expect(more).toHaveCount(0);
   await expect(fresh).toHaveCSS('opacity', '1');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  // 저절로 더하기는 60장까지: 그 뒤는 [더 보기]로만 (아래 달력에 닿을 수 있게)
+  // 저절로 더하기는 40장까지: 그 뒤는 [더 보기]로만 (아래 달력에 닿을 수 있게)
   await idbPut(page, 'workouts', Array.from({ length: 40 }, (_, i) => done(`q${i + 1}`, `예전 운동 ${i + 1}`, 2026, 9, 30 - i)));
   await page.reload();
   await expect(cards(page)).toHaveCount(20);
-  await expect(async () => { await more.scrollIntoViewIfNeeded(); expect(await cards(page).count()).toBe(60); }).toPass(); // 20 → 40 → 60
+  await expect(async () => { await more.scrollIntoViewIfNeeded(); expect(await cards(page).count()).toBe(40); }).toPass(); // 20 → 40 (여기서 멈춤)
   await expect(more).toContainText('[더 보기]를 누르면');
   await more.scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
-  await expect(cards(page)).toHaveCount(60);
+  await expect(cards(page)).toHaveCount(40);
   await pressMore(page);
-  await expect(cards(page)).toHaveCount(80);
-  expect(await cards(page).nth(40).evaluate((el) => getComputedStyle(el).animationName)).toBe('none'); // 앞서 붙은 카드는 다시 떠오르지 않음
-  expect(await cards(page).nth(60).evaluate((el) => getComputedStyle(el).animationName)).toBe('wc-fade-up');
+  await expect(cards(page)).toHaveCount(60);
+  expect(await cards(page).nth(20).evaluate((el) => getComputedStyle(el).animationName)).toBe('none'); // 앞서 붙은 카드는 다시 떠오르지 않음
+  expect(await cards(page).nth(40).evaluate((el) => getComputedStyle(el).animationName)).toBe('wc-fade-up');
 });
 
 test('C03 빛줄기 불러오기 틀: 뼈대 막대 위로 빛 띠가 1.3초마다 지나간다', async ({ page }) => {
@@ -213,7 +224,7 @@ test('C27·C05·C06·C03 줄이기 설정: 움직임 없이 끝 상태가 바로
   // C27
   const card = rateCard(page);
   await star(card, 5).click();
-  await expect(star(card, 5)).toHaveAttribute('aria-pressed', 'true');
+  await expect(star(card, 5)).toHaveAttribute('aria-checked', 'true');
   const m = await starStyles(card);
   expect(m.map((x) => x.on)).toEqual([true, true, true, true, true]);
   expect(m.map((x) => x.anim)).toEqual(['none', 'none', 'none', 'none', 'none']);

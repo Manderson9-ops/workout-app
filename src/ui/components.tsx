@@ -47,6 +47,16 @@ export function Stepper({ value, step, min = 0, onChange, onStep, label, suffix,
  * 숫자 입력 (탭하면 숫자 키패드). 입력하는 대로 저장하되 0.3초 늦춰 모아서 저장한다(디바운스).
  * 세트 완료를 누르면 늦춘 저장을 먼저 끝낸다(flushPending). 아이폰 사파리는 버튼을 눌러도 입력칸 포커스가 안 빠지기 때문.
  */
+/** 모션 목업 v1 C24: 잘못된 값이 들어오면 그 칸을 0.3초 흔듦 (.shake 는 formError.ts focusField 와 같은 클래스·표식, 움직임은 css 가 모션 줄이기가 아닐 때만). 연달아 와도 클래스를 뗐다 붙여 매번 다시 흔들림 */
+const numShake = new WeakMap<HTMLElement, number>();
+function shakeNum(el: HTMLElement): void {
+  clearTimeout(numShake.get(el));
+  el.setAttribute('data-motion', 'C24');
+  el.classList.remove('shake');
+  void el.offsetWidth;
+  el.classList.add('shake');
+  numShake.set(el, window.setTimeout(() => { el.classList.remove('shake'); el.removeAttribute('data-motion'); }, 400));
+}
 export function NumInput({ value, onChange, label, suffix, integer, pendingKey }: { value: number | undefined; onChange: (v: number | undefined) => void; label: string; suffix: string; integer?: boolean; pendingKey?: string }) {
   const key = pendingKey ?? label;
   const [text, setText] = useState<string | null>(null);
@@ -83,7 +93,7 @@ export function NumInput({ value, onChange, label, suffix, integer, pendingKey }
           const n = integer ? parseInt(t, 10) : parseFloat(t);
           if (t.trim() === '') latest.current = undefined;
           else if (Number.isFinite(n) && n >= 0) latest.current = n;
-          else return;
+          else { shakeNum(e.target as HTMLElement); return; }
           if (timer.current) clearTimeout(timer.current);
           timer.current = setTimeout(() => { flush().catch(() => undefined); }, 300);
           registerPending(key, flush);
@@ -172,7 +182,7 @@ export function Card({ title, href, label, children, testid, class: cls }: { tit
 
 export type Tone = 'ok' | 'pr' | 'warn' | 'bad' | 'acc' | 'sub';
 /** 큰 숫자 + 작은 단위 + 아래 상태 한 마디 (색 + 기호, 색만으로 전달하지 않음). value 가 없으면 "--" */
-/** 모션 목업 v1 C28: 숫자 한 칸을 0~9 줄에서 위로 굴려 새 값 자리로 (모션 줄이기면 css 가 바로 이동). 화면 읽기는 겉 칸의 aria-label 로 전체 값 한 번 */
+/** 모션 목업 v1 C28: 숫자 한 칸을 0~9 줄에서 위로 굴려 새 값 자리로 (모션 줄이기면 css 가 바로 이동). 화면 읽기는 굴리는 칸을 숨기고 옆 sr-only 글로 전체 값을 한 번 읽음 */
 function RollNum({ text }: { text: string }) {
   // 자리가 늘면 새 자리는 0 에서 시작해 다음 프레임에 새 값으로 굴림 (처음 그릴 때는 굴리지 않음)
   const [shown, setShown] = useState(text);

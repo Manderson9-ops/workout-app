@@ -44,6 +44,22 @@ test('C13 진행 막대가 차오른다', async ({ page }) => {
 test('C19 C20 C25 세트 완료 때만 체크가 그려지고 초록이 퍼지고 튄다', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await startWorkout(page);
+  // 움직이는 도중 값도 확인: 클릭 전에 프레임마다 값을 잼 (C20 초록 원 ::before 크기, C25 버튼 크기, C19 체크 선 dashoffset)
+  await page.evaluate(() => {
+    const w = window as unknown as { __rec: { fill: number[]; pop: number[]; dash: number[] } };
+    w.__rec = { fill: [], pop: [], dash: [] };
+    const t0 = performance.now();
+    const tick = () => {
+      const el = document.querySelector('.check.done.just-done');
+      if (el) {
+        w.__rec.fill.push(new DOMMatrix(getComputedStyle(el, '::before').transform).a);
+        w.__rec.pop.push(new DOMMatrix(getComputedStyle(el).transform).a);
+        w.__rec.dash.push(parseFloat(getComputedStyle(el.querySelector('path')!).strokeDashoffset));
+      }
+      if (performance.now() - t0 < 3000) requestAnimationFrame(tick);
+    };
+    tick();
+  });
   await page.getByRole('button', { name: '현재 세트 완료', exact: true }).click();
   const done = page.locator('.check.done.just-done');
   await expect(done).toHaveCount(1);
@@ -61,6 +77,13 @@ test('C19 C20 C25 세트 완료 때만 체크가 그려지고 초록이 퍼지�
   expect(r.dash).not.toBe('none');
   // 잠깐 뒤 just-done 이 떨어지고 완료 상태는 그대로
   await expect(done).toHaveCount(0, { timeout: 3000 });
+  const rec = await page.evaluate(() => (window as unknown as { __rec: { fill: number[]; pop: number[]; dash: number[] } }).__rec);
+  expect(rec.fill.some((v) => v > 0.1 && v < 1.4)).toBe(true); // C20 도중: 0 도 1.5 도 아닌 크기
+  expect(Math.max(...rec.fill)).toBeGreaterThan(1.4); // 끝: scale(1.5)
+  expect(rec.pop.some((v) => v > 1.02 && v < 1.15)).toBe(true); // C25 도중: 1 과 1.15 사이
+  expect(Math.max(...rec.pop)).toBeGreaterThan(1.05); // 최대 1.15 배 (프레임 간격 때문에 꼭대기를 못 잡을 수 있어 여유)
+  expect(Math.max(...rec.pop)).toBeLessThan(1.16);
+  expect(rec.dash.some((v) => v > 1 && v < 21)).toBe(true); // C19 도중: 선이 반쯤 그려짐 (22 → 0)
   await expect(page.locator('.check.done')).toHaveCount(1);
   // 이미 완료인 세트는 다시 그릴 때 움직이지 않음
   await page.reload();
@@ -72,18 +95,48 @@ test('C21 운동을 끝내면 색종이가 떨어졌다 사라진다', async ({ 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await startWorkout(page);
   await page.getByRole('button', { name: '현재 세트 완료', exact: true }).click();
-  await page.locator('.wk-finish-bottom').click();
+  const fin = page.locator('.wk-finish-bottom');
+  const finBox = (await fin.boundingBox())!;
+  await fin.click();
+  // 조각은 마지막으로 누른 [끝내기] 버튼 가운데에서 출발: 확인 창의 [끝내기] 가 있으면 그 버튼, 아니면 위의 끝내기 버튼
+  let from = { x: finBox.x + finBox.width / 2, y: finBox.y + finBox.height / 2 };
   const dlg = page.getByRole('dialog');
-  if (await dlg.count()) await dlg.getByRole('button', { name: /^(끝내기|지금)/ }).first().click();
+  if (await dlg.count()) {
+    const b = dlg.getByRole('button', { name: /^(끝내기|지금)/ }).first();
+    const bb = (await b.boundingBox())!;
+    if (/끝내기/.test((await b.textContent()) ?? '')) from = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 };
+    await b.click();
+  }
   const burst = page.locator('[data-motion="C21"]');
   await expect(burst).toHaveCount(1);
-  expect(await burst.locator('i').count()).toBe(24);
+  expect(await burst.locator('i').count()).toBe(28); // 목업 613줄: 28조각
   expect(await burst.getAttribute('aria-hidden')).toBe('true');
+  // 출발 자리와 조각마다 난수 범위 (목업 613줄: dx ±160px, dy -(0~200+70)px, 회전 ±360deg)
+  const ps = await burst.locator('i').evaluateAll((els) => els.map((e) => { const s = (e as HTMLElement).style; return { left: parseFloat(s.left), top: parseFloat(s.top), dx: parseFloat(s.getPropertyValue('--dx')), dy: parseFloat(s.getPropertyValue('--dy')), rot: parseFloat(s.getPropertyValue('--rot')) }; }));
+  for (const p of ps) {
+    expect(Math.abs(p.left - from.x)).toBeLessThan(1.5);
+    expect(Math.abs(p.top - from.y)).toBeLessThan(1.5);
+    expect(Math.abs(p.dx)).toBeLessThanOrEqual(160);
+    expect(p.dy).toBeLessThanOrEqual(-70);
+    expect(p.dy).toBeGreaterThanOrEqual(-270);
+    expect(Math.abs(p.rot)).toBeLessThanOrEqual(360);
+  }
+  expect(new Set(ps.map((p) => p.dx)).size).toBeGreaterThan(10); // 조각마다 다름
   const r = await burst.evaluate((el) => ({ pe: getComputedStyle(el).pointerEvents, pos: getComputedStyle(el).position, an: getComputedStyle(el.querySelector('i')!).animationName }));
   expect(r.pe).toBe('none');
   expect(r.pos).toBe('fixed');
   expect(r.an).not.toBe('none');
-  await expect(burst).toHaveCount(0, { timeout: 3000 });
+  // 움직이는 도중: 한 조각이 먼저 위로 솟았다가(처음보다 위) 끝 쪽에서는 처음 자리보다 아래로 떨어짐
+  const ys = await burst.locator('i').first().evaluate((el) => new Promise<number[]>((res) => {
+    const out: number[] = [];
+    const t0 = performance.now();
+    const tick = () => { if (!el.isConnected) { res(out); return; } out.push(el.getBoundingClientRect().y); if (performance.now() - t0 < 1400) requestAnimationFrame(tick); else res(out); };
+    tick();
+  }));
+  const top0 = ps[0]!.top;
+  expect(Math.min(...ys)).toBeLessThan(top0 - 40);
+  expect(ys[ys.length - 1]!).toBeGreaterThan(top0);
+  await expect(burst).toHaveCount(0, { timeout: 3000 }); // 1.3초 뒤 지움
   await expect(page).toHaveURL(/#\/$/);
 });
 
@@ -112,6 +165,30 @@ test('C24 잘못된 값이면 칸이 흔들리고 빨간 테두리·이유 줄�
   expect(await box.evaluate((el) => getComputedStyle(el).animationName)).not.toBe('none');
   await expect(box).not.toHaveClass(/shake/, { timeout: 2000 });
   await expect(box).toBeFocused();
+});
+
+test('C24 운동 화면 무게 칸에 잘못된 값을 넣으면 그 칸이 흔들린다', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await startWorkout(page);
+  const w = page.getByLabel('바벨 벤치프레스 1세트 무게', { exact: true });
+  await w.click();
+  await w.pressSequentially('-'); // 숫자가 아님
+  await expect(w).toHaveAttribute('data-motion', 'C24');
+  await expect(w).toHaveClass(/shake/);
+  expect(await w.evaluate((el) => [getComputedStyle(el).animationName, getComputedStyle(el).animationDuration])).toEqual(['wk-c24-shake', '0.3s']);
+  // 도중 값: 흔들리는 동안 가로 이동이 0 이 아닌 때가 있음
+  const tx = await w.evaluate((el) => new Promise<number[]>((res) => { const out: number[] = []; const t0 = performance.now(); const tick = () => { out.push(new DOMMatrix(getComputedStyle(el).transform).e); if (performance.now() - t0 < 300) requestAnimationFrame(tick); else res(out); }; tick(); }));
+  expect(tx.some((v) => Math.abs(v) > 0.5)).toBe(true);
+  await expect(w).not.toHaveClass(/shake/, { timeout: 2000 });
+  // 연달아 잘못된 값이 와도 다시 흔들림
+  await w.pressSequentially('x');
+  await expect(w).toHaveClass(/shake/);
+  await w.pressSequentially('y');
+  await expect(w).toHaveClass(/shake/);
+  // 맞는 값이면 흔들리지 않음
+  await w.fill('50');
+  await expect(w).toHaveValue('50');
+  await expect(w).not.toHaveClass(/shake/);
 });
 
 test('C28 볼륨 숫자가 위로 굴러가고 화면 읽기는 전체 값을 한 번', async ({ page }) => {
@@ -148,6 +225,11 @@ test('W 모션 줄이기: 같은 요소는 animation-name none, 기능은 그대
   expect(await anim(page, '.check.done path')).toBe('none');
   expect(await page.locator('.progress > div[data-motion="C13"]').evaluate((el) => getComputedStyle(el).transitionDuration)).toBe('0s');
   expect(await page.locator('[data-motion="C28"] .roll-strip').first().evaluate((el) => getComputedStyle(el).transitionDuration)).toBe('0s');
+  // C24: 줄이기 설정에서도 잘못된 값 반응(클래스)은 같되 움직임은 없음
+  const wt = page.getByLabel('바벨 벤치프레스 2세트 무게', { exact: true });
+  await wt.click();
+  await wt.pressSequentially('x');
+  expect(await wt.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   // 색종이는 만들지 않음
   await page.locator('.wk-finish-bottom').click();
   const dlg = page.getByRole('dialog');

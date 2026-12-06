@@ -1,3 +1,29 @@
+# 실행 기록 — 기준 커밋 40fb42b + 2회차 고침(아래 작업 트리 변경, 커밋 전), 실행 2026-12-07 03:1x~03:3x KST
+# git status --short (실행 시점):
+#    M e2e/app.spec.ts
+#    M e2e/motion-nav.spec.ts
+#    M e2e/motion-records.spec.ts
+#    M e2e/motion-settings.spec.ts
+#    M e2e/motion-workout.spec.ts
+#    M src/core/session.ts
+#    M src/core/types.ts
+#    M src/ui/App.tsx
+#    M src/ui/actions.ts
+#    M src/ui/components.tsx
+#    M src/ui/finishFlow.ts
+#    M src/ui/motion/nav.css
+#    M src/ui/motion/records.css
+#    M src/ui/motion/settings.css
+#    M src/ui/motion/workout.css
+#    M src/ui/screens/Settings.tsx
+#    M src/ui/screens/Stats.tsx
+#    M src/ui/toast.tsx
+#    M src/ui/whatsNew.tsx
+#   ?? reports/e2e-0.9.19-full-rerun.txt
+#   ?? reports/e2e-0.9.20-compare.txt
+#   ?? reports/uxui-runtime-iphone-webkit.json
+#   ?? reports/uxui-runtime.json
+
 
 > workout-app@0.9.20-preview test
 > vitest run --coverage && vitest run tests/planner.test.ts
@@ -9,25 +35,25 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
  RUN  v5.0.2 ~/dev/workout-app
       Coverage enabled with v8
 
-(node:44428) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:46316) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:46944) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:22368) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:18384) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:47856) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:45964) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:12260) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:8324) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:8528) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:29340) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:44096) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:5968) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:44160) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
  Test Files  53 passed (53)
       Tests  876 passed (876)
-   Start at  02:28:31
-   Duration  33.88s (tests 83%, transform 10%, import 6%, worker 2%)
+   Start at  03:19:35
+   Duration  33.73s (tests 83%, transform 9%, import 6%, worker 2%)
 
  % Coverage report from v8
 -------------------|---------|----------|---------|---------|------------------------------------------------------------------
@@ -53,7 +79,7 @@ All files          |   97.77 |    91.95 |    98.7 |   99.52 |
  routineDiff.ts    |   97.36 |    89.87 |     100 |     100 | 90,105-106,125,138,142-146                                       
  routineFit.ts     |   97.97 |     85.6 |     100 |   99.15 | 248                                                              
  routineList.ts    |   98.38 |    66.17 |   96.15 |     100 | 26,28,30,32,60,64,67                                             
- session.ts        |   98.94 |    95.66 |   99.15 |     100 | 55,66,155,208-214,271,289,392,425,466,472                        
+ session.ts        |   98.94 |    95.66 |   99.15 |     100 | 57,68,157,210-216,273,291,394,427,468,474                        
  similar.ts        |   88.23 |    80.72 |   86.66 |   89.18 | 42-44,52                                                         
  stats.ts          |     100 |    94.32 |     100 |     100 | 53,91,180-184,194,234-237,418                                    
  syncMerge.ts      |   97.32 |    88.19 |     100 |     100 | 44,61,99,117-122,138,153,157,171,178,182,187-190,206-207,242,248 
@@ -83,6 +109,6 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  Test Files  1 passed (1)
       Tests  72 passed (72)
-   Start at  02:29:06
-   Duration  16.70s (tests 99%, transform 1%)
+   Start at  03:20:09
+   Duration  15.68s (tests 98%, transform 1%)
 

@@ -35,15 +35,39 @@ test('C35 아래 메뉴 선택 표시가 미끄러진다', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const ind = page.locator('[data-motion="C35"]');
   await expect(ind).toHaveCount(1);
-  expect(durSec((await style(page, '[data-motion="C35"]')).tdur)).toBeCloseTo(0.25, 2);
+  expect(durSec((await style(page, '[data-motion="C35"]')).tdur)).toBeCloseTo(0.3, 2); // 목업 transform .3s, opacity .2s
+  expect(parseFloat((await style(page, '[data-motion="C35"]')).tdur.split(',').pop()!)).toBeCloseTo(0.2, 2);
   const nav = page.getByRole('navigation', { name: '주 메뉴' });
+  // 누르는 중 표시: 배경(알약)은 없고 옅은 투명도만 (선택 표시와 겹쳐 두 탭이 켜져 보이지 않음). 누른 채 밖으로 옮겨 놓으면 눌림 취소
+  const recBox = (await nav.getByRole('link', { name: '기록' }).boundingBox())!;
+  await page.mouse.move(recBox.x + recBox.width / 2, recBox.y + recBox.height / 2);
+  await page.mouse.down();
+  const pressed = await nav.getByRole('link', { name: '기록' }).evaluate((a) => ({ active: a.matches(':active'), bg: getComputedStyle(a).backgroundColor, op: parseFloat(getComputedStyle(a).opacity) }));
+  await page.mouse.move(5, 5);
+  await page.mouse.up();
+  expect(pressed.active).toBe(true);
+  expect(pressed.bg === 'rgba(0, 0, 0, 0)' || pressed.bg === 'transparent').toBe(true);
+  expect(pressed.op).toBeLessThan(1);
+  expect(pressed.op).toBeGreaterThan(0.3);
+  // 움직이는 도중(프레임마다 잼): 처음·끝 사이 값이 실제로 지나감
+  const startX = (await ind.boundingBox())!.x;
+  await page.evaluate(() => {
+    const el = document.querySelector('[data-motion="C35"]')!;
+    const w = window as unknown as { __xs: number[] };
+    w.__xs = [];
+    const t0 = performance.now();
+    const tick = () => { w.__xs.push(el.getBoundingClientRect().x); if (performance.now() - t0 < 700) requestAnimationFrame(tick); };
+    tick();
+  });
   await nav.getByRole('link', { name: '기록' }).click();
   // 움직이는 동안에도 탭 자체의 배경은 없음 (켜진 칸이 둘로 보이지 않음)
   const bgs = await nav.locator('a').evaluateAll((as) => as.map((a) => getComputedStyle(a).backgroundColor));
   expect(bgs.every((b) => b === 'rgba(0, 0, 0, 0)' || b === 'transparent')).toBe(true);
-  await page.waitForTimeout(450);
+  await page.waitForTimeout(750);
   const [ib, lb] = await Promise.all([ind.boundingBox(), nav.getByRole('link', { name: '기록' }).boundingBox()]);
   expect(Math.abs((ib!.x + ib!.width / 2) - (lb!.x + lb!.width / 2))).toBeLessThan(2);
+  const xs = await page.evaluate(() => (window as unknown as { __xs: number[] }).__xs);
+  expect(xs.some((x) => x > startX + 4 && x < ib!.x - 4)).toBe(true); // 도중 값 (시작도 끝도 아님)
   await expect(nav.getByRole('link', { name: '기록' })).toHaveAttribute('aria-current', 'page');
 });
 

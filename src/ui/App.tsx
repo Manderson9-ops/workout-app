@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 
-let lastNavIdx = 0; // 아래 메뉴 선택 표시의 마지막 자리 (모션 목업 v1 C35)
 import './styles.css';
 import './motion/nav.css'; // 모션 목업 v1 C35·C11
+import './motion/workout.css'; // 모션 목업 v1 (그룹 W: C13·C19·C20·C21·C22·C24·C25·C28) — 알림·입력 흔들림·종이 조각이 모든 화면에서 쓰여 앱 전체에서 로드
 import { useAppState, activeOf } from './store';
 import { Home } from './screens/Home';
 import { RoutinesScreen } from './screens/MyRoutines';
@@ -21,6 +21,8 @@ import { EndAskBanner } from './EndAskBanner';
 import { useWhatsNew, WhatsNewSheet, newDotTargets, clearDotIfVisited } from './whatsNew';
 import { displayVersion } from '../core/changelog';
 import type { TabId } from '../core/changelog';
+
+let lastNavIdx = 0; // 아래 메뉴 선택 표시의 마지막 자리 (모션 목업 v1 C35)
 
 /** 홈 말고 다른 화면은 처음 열 때 받음 (0.9.3 성능 관문). 운동 목록을 쓰는 화면은 자세 포인트까지 든 전체 목록도 함께 기다림 */
 const withFull = <T,>(p: Promise<T>) => Promise.all([p, ensureFullCatalog()]).then(([m]) => m);

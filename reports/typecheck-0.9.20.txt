@@ -1,0 +1,64 @@
+# 실행 기록 — 기준 커밋 40fb42b + 2회차 고침(아래 작업 트리 변경, 커밋 전), 실행 2026-12-07 03:1x~03:3x KST
+# git status --short (실행 시점):
+#    M e2e/app.spec.ts
+#    M e2e/motion-nav.spec.ts
+#    M e2e/motion-records.spec.ts
+#    M e2e/motion-settings.spec.ts
+#    M e2e/motion-workout.spec.ts
+#    M src/core/session.ts
+#    M src/core/types.ts
+#    M src/ui/App.tsx
+#    M src/ui/actions.ts
+#    M src/ui/components.tsx
+#    M src/ui/finishFlow.ts
+#    M src/ui/motion/nav.css
+#    M src/ui/motion/records.css
+#    M src/ui/motion/settings.css
+#    M src/ui/motion/workout.css
+#    M src/ui/screens/Settings.tsx
+#    M src/ui/screens/Stats.tsx
+#    M src/ui/toast.tsx
+#    M src/ui/whatsNew.tsx
+#   ?? reports/e2e-0.9.19-full-rerun.txt
+#   ?? reports/e2e-0.9.20-compare.txt
+#   ?? reports/uxui-runtime-iphone-webkit.json
+#   ?? reports/uxui-runtime.json
+
+$ npm run typecheck
+> workout-app@0.9.20-preview typecheck
+> tsc --noEmit
+
+$ npm run decisions:check
+> workout-app@0.9.20-preview decisions:check
+> node tools/check_decisions.ts
+
+M 결정 33개 검사, 불일치 0건
+
+$ py -3.14 check_applied.py (G 폴더 목업 옆 점검기)
+C01 css=OK ts=OK e2e=OK values=OK
+C03 css=OK ts=OK e2e=OK values=OK
+C05 css=OK ts=OK e2e=OK values=OK
+C06 css=OK ts=OK e2e=OK values=OK
+C08 css=OK ts=OK e2e=OK values=OK
+C09 css=OK ts=OK e2e=OK values=OK
+C10 css=OK ts=OK e2e=OK values=OK
+C11 css=OK ts=OK e2e=OK values=OK
+C13 css=OK ts=OK e2e=OK values=OK
+C14 css=OK ts=OK e2e=OK values=OK
+C15 css=OK ts=OK e2e=OK values=OK
+C17 css=OK ts=OK e2e=OK values=OK
+C18 css=OK ts=OK e2e=OK values=OK
+C19 css=OK ts=OK e2e=OK values=OK
+C20 css=OK ts=OK e2e=OK values=OK
+C21 css=OK ts=OK e2e=OK values=OK
+C22 css=OK ts=OK e2e=OK values=OK
+C24 css=OK ts=OK e2e=OK values=OK
+C25 css=OK ts=OK e2e=OK values=OK
+C27 css=OK ts=OK e2e=OK values=OK
+C28 css=OK ts=OK e2e=OK values=OK
+C30 css=OK ts=OK e2e=OK values=OK
+C31 css=OK ts=OK e2e=OK values=OK
+C32 css=OK ts=OK e2e=OK values=OK
+C33 css=OK ts=OK e2e=OK values=OK
+C35 css=OK ts=OK e2e=OK values=OK
+PASS 26/26

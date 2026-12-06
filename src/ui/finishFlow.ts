@@ -20,25 +20,40 @@ import { syncNow } from './sync';
 
 let busy = false;
 
-/** 모션 목업 v1 C21: 운동을 끝낸 뒤 색종이 24개가 1초 떨어짐 (눌러도 안 막힘, 화면 읽기에서 숨김, 1.2초 뒤 지움). 모션 줄이기면 아예 만들지 않음 */
-const PAPER = ['var(--acc)', 'var(--ok)', 'var(--pr)', 'var(--bad)', 'var(--warn)'];
+/** 모션 목업 v1 C21 (목업 608~616줄): 운동을 끝낸 뒤 색종이 28조각이 마지막으로 누른 끝내기 버튼 가운데에서 솟았다 떨어짐 (눌러도 안 막힘, 화면 읽기에서 숨김, 1.3초 뒤 지움). 모션 줄이기면 아예 만들지 않음 */
+const PAPER = ['#3b82f6', '#22c55e', '#f5b83d', '#f472b6', '#a78bfa', '#22d3ee'];
+/** 마지막으로 누른 [끝내기] 버튼 가운데 (누르는 순간 기억: 확인 창은 finishAndAfter 가 불릴 때 이미 닫혔을 수 있음) */
+let lastFinishAt: { x: number; y: number; t: number } | null = null;
+if (typeof document !== 'undefined') {
+  document.addEventListener('click', (e) => {
+    const b = e.target instanceof Element ? e.target.closest('button') : null;
+    if (!b || !/끝내기/.test(b.textContent ?? '')) return;
+    const r = b.getBoundingClientRect();
+    lastFinishAt = { x: r.left + r.width / 2, y: r.top + r.height / 2, t: Date.now() };
+  }, true);
+}
+/** 출발 자리: 마지막으로 누른 끝내기 버튼(2분 안) → 화면 위쪽 [끝내기] 버튼 → 화면 아래 가운데 */
+function burstOrigin(): { x: number; y: number } {
+  if (lastFinishAt && Date.now() - lastFinishAt.t < 120_000) return lastFinishAt;
+  const top = [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === '끝내기');
+  if (top) { const r = top.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  return { x: window.innerWidth / 2, y: window.innerHeight - 80 };
+}
 function paperBurst(): void {
-  if (typeof document === 'undefined' || typeof matchMedia !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (typeof document === 'undefined' || typeof matchMedia !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) { lastFinishAt = null; return; }
+  const o = burstOrigin();
+  lastFinishAt = null;
   const box = document.createElement('div');
   box.className = 'paper-burst';
   box.setAttribute('data-motion', 'C21');
   box.setAttribute('aria-hidden', 'true');
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 28; i++) {
     const p = document.createElement('i');
-    p.style.setProperty('--x', `${(i * 37 + 7) % 100}%`);
-    p.style.setProperty('--dx', `${((i * 53) % 90) - 45}px`);
-    p.style.setProperty('--r', `${180 + ((i * 71) % 360)}deg`);
-    p.style.setProperty('--d', `${(i % 6) * 0.04}s`);
-    p.style.setProperty('--c', PAPER[i % PAPER.length]!);
+    p.style.cssText = `left:${o.x.toFixed(0)}px;top:${o.y.toFixed(0)}px;background:${PAPER[i % PAPER.length]};--dx:${(Math.random() * 320 - 160).toFixed(0)}px;--dy:${(-(Math.random() * 200 + 70)).toFixed(0)}px;--rot:${(Math.random() * 720 - 360).toFixed(0)}deg;animation-delay:${(Math.random() * 0.1).toFixed(2)}s`;
     box.appendChild(p);
   }
   document.body.appendChild(box);
-  setTimeout(() => box.remove(), 1200);
+  setTimeout(() => box.remove(), 1300);
 }
 
 /** 끝내기 저장 → 홈, 자동 보내기·동기화·단축어, 기록 갱신 알림. 두 번 눌러도 한 번만 */

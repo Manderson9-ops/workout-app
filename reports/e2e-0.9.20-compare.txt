@@ -1,0 +1,544 @@
+# 0.9.20 관문 대조 실행 기록 (2026-12-07, 이 PC)
+
+0.9.19 = e078985 를 별도 작업 폴더(git worktree)에 꺼내 같은 시험을 돌린 출력, 0.9.20 = w-motion 작업 트리(코드 = 40fb42b 이전 상태, 아래 각 절에 표시). 출력은 Playwright line/list 리포터 원문(사용자 폴더 경로만 ~ 로 바꿈).
+
+## A. D-048 — 0.9.19(e078985), 탭 누름 없음, 두 브라우저 × 2회(4 workers)
+명령: npx playwright test e2e/app.spec.ts -g "D-048" --repeat-each=2
+
+```
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+
+Running 4 tests using 4 workers
+
+[1/4] [iphone-webkit] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+[2/4] [iphone-chromium] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+[3/4] [iphone-chromium] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+[4/4] [iphone-webkit] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+  1) [iphone-chromium] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('하체 45분').first()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('하체 45분').first() with timeout 5000ms
+      - waiting for getByText('하체 45분').first()
+
+
+      726 |   // 기록은 남음: 지운 루틴으로 한 운동도 기록 탭에 그대로
+      727 |   await page.getByRole('link', { name: '기록' }).click();
+    > 728 |   await expect(page.getByText('하체 45분').first()).toBeVisible();
+          |                                                  ^
+      729 | });
+      730 | test('I-16 바꾼 것 지우고 다시 추천: 교체·삭제한 뒤 누르면 같은 입력으로 처음 추천과 같은 운동 목록', async ({ page }) => {
+      731 |   await page.getByRole('link', { name: '플랜' }).click();
+        at ~\AppData\Local\Temp\claude\s\746879467271\scratchpad\base0919\e2e\app.spec.ts:728:50
+
+    Error Context: test-results\app-내-루틴-D-048-홈은-최근-한-순-3-583b7--다시-보이기-완전-삭제-운동-탭에서-바로-고르기-iphone-chromium-repeat1\error-context.md
+
+
+  2) [iphone-chromium] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('하체 45분').first()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('하체 45분').first() with timeout 5000ms
+      - waiting for getByText('하체 45분').first()
+
+
+      726 |   // 기록은 남음: 지운 루틴으로 한 운동도 기록 탭에 그대로
+      727 |   await page.getByRole('link', { name: '기록' }).click();
+    > 728 |   await expect(page.getByText('하체 45분').first()).toBeVisible();
+          |                                                  ^
+      729 | });
+      730 | test('I-16 바꾼 것 지우고 다시 추천: 교체·삭제한 뒤 누르면 같은 입력으로 처음 추천과 같은 운동 목록', async ({ page }) => {
+      731 |   await page.getByRole('link', { name: '플랜' }).click();
+        at ~\AppData\Local\Temp\claude\s\746879467271\scratchpad\base0919\e2e\app.spec.ts:728:50
+
+    Error Context: test-results\app-내-루틴-D-048-홈은-최근-한-순-3-583b7--다시-보이기-완전-삭제-운동-탭에서-바로-고르기-iphone-chromium\error-context.md
+
+
+  3) [iphone-webkit] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('하체 45분').first()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('하체 45분').first() with timeout 5000ms
+      - waiting for getByText('하체 45분').first()
+
+
+      726 |   // 기록은 남음: 지운 루틴으로 한 운동도 기록 탭에 그대로
+      727 |   await page.getByRole('link', { name: '기록' }).click();
+    > 728 |   await expect(page.getByText('하체 45분').first()).toBeVisible();
+          |                                                  ^
+      729 | });
+      730 | test('I-16 바꾼 것 지우고 다시 추천: 교체·삭제한 뒤 누르면 같은 입력으로 처음 추천과 같은 운동 목록', async ({ page }) => {
+      731 |   await page.getByRole('link', { name: '플랜' }).click();
+        at ~\AppData\Local\Temp\claude\s\746879467271\scratchpad\base0919\e2e\app.spec.ts:728:50
+
+    Error Context: test-results\app-내-루틴-D-048-홈은-최근-한-순-3-583b7--다시-보이기-완전-삭제-운동-탭에서-바로-고르기-iphone-webkit-repeat1\error-context.md
+
+
+  4) [iphone-webkit] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('하체 45분').first()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('하체 45분').first() with timeout 5000ms
+      - waiting for getByText('하체 45분').first()
+
+
+      726 |   // 기록은 남음: 지운 루틴으로 한 운동도 기록 탭에 그대로
+      727 |   await page.getByRole('link', { name: '기록' }).click();
+    > 728 |   await expect(page.getByText('하체 45분').first()).toBeVisible();
+          |                                                  ^
+      729 | });
+      730 | test('I-16 바꾼 것 지우고 다시 추천: 교체·삭제한 뒤 누르면 같은 입력으로 처음 추천과 같은 운동 목록', async ({ page }) => {
+      731 |   await page.getByRole('link', { name: '플랜' }).click();
+        at ~\AppData\Local\Temp\claude\s\746879467271\scratchpad\base0919\e2e\app.spec.ts:728:50
+
+    Error Context: test-results\app-내-루틴-D-048-홈은-최근-한-순-3-583b7--다시-보이기-완전-삭제-운동-탭에서-바로-고르기-iphone-webkit\error-context.md
+
+
+  4 failed
+    [iphone-webkit] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기 
+    [iphone-webkit] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기 
+    [iphone-chromium] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기 
+    [iphone-chromium] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+```
+
+## B. D-048 — 0.9.20 작업 트리, 탭 누름 넣기 전, 두 브라우저 × 2회
+명령: npx playwright test e2e/app.spec.ts -g "D-048" --repeat-each=2
+
+```
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+
+Running 4 tests using 4 workers
+
+[1/4] [iphone-chromium] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+[2/4] [iphone-chromium] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+[3/4] [iphone-webkit] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+[4/4] [iphone-webkit] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+  1) [iphone-chromium] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('하체 45분').first()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('하체 45분').first() with timeout 5000ms
+      - waiting for getByText('하체 45분').first()
+
+
+      726 |   // 기록은 남음: 지운 루틴으로 한 운동도 기록 탭에 그대로
+      727 |   await page.getByRole('link', { name: '기록' }).click();
+    > 728 |   await expect(page.getByText('하체 45분').first()).toBeVisible();
+          |                                                  ^
+      729 | });
+      730 | test('I-16 바꾼 것 지우고 다시 추천: 교체·삭제한 뒤 누르면 같은 입력으로 처음 추천과 같은 운동 목록', async ({ page }) => {
+      731 |   await page.getByRole('link', { name: '플랜' }).click();
+        at ~\dev\workout-app\e2e\app.spec.ts:728:50
+
+    Error Context: test-results\app-내-루틴-D-048-홈은-최근-한-순-3-583b7--다시-보이기-완전-삭제-운동-탭에서-바로-고르기-iphone-chromium-repeat1\error-context.md
+
+
+  2) [iphone-chromium] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('하체 45분').first()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('하체 45분').first() with timeout 5000ms
+      - waiting for getByText('하체 45분').first()
+
+
+      726 |   // 기록은 남음: 지운 루틴으로 한 운동도 기록 탭에 그대로
+      727 |   await page.getByRole('link', { name: '기록' }).click();
+    > 728 |   await expect(page.getByText('하체 45분').first()).toBeVisible();
+          |                                                  ^
+      729 | });
+      730 | test('I-16 바꾼 것 지우고 다시 추천: 교체·삭제한 뒤 누르면 같은 입력으로 처음 추천과 같은 운동 목록', async ({ page }) => {
+      731 |   await page.getByRole('link', { name: '플랜' }).click();
+        at ~\dev\workout-app\e2e\app.spec.ts:728:50
+
+    Error Context: test-results\app-내-루틴-D-048-홈은-최근-한-순-3-583b7--다시-보이기-완전-삭제-운동-탭에서-바로-고르기-iphone-chromium\error-context.md
+
+
+  3) [iphone-webkit] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('하체 45분').first()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('하체 45분').first() with timeout 5000ms
+      - waiting for getByText('하체 45분').first()
+
+
+      726 |   // 기록은 남음: 지운 루틴으로 한 운동도 기록 탭에 그대로
+      727 |   await page.getByRole('link', { name: '기록' }).click();
+    > 728 |   await expect(page.getByText('하체 45분').first()).toBeVisible();
+          |                                                  ^
+      729 | });
+      730 | test('I-16 바꾼 것 지우고 다시 추천: 교체·삭제한 뒤 누르면 같은 입력으로 처음 추천과 같은 운동 목록', async ({ page }) => {
+      731 |   await page.getByRole('link', { name: '플랜' }).click();
+        at ~\dev\workout-app\e2e\app.spec.ts:728:50
+
+    Error Context: test-results\app-내-루틴-D-048-홈은-최근-한-순-3-583b7--다시-보이기-완전-삭제-운동-탭에서-바로-고르기-iphone-webkit-repeat1\error-context.md
+
+
+  4) [iphone-webkit] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('하체 45분').first()
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('하체 45분').first() with timeout 5000ms
+      - waiting for getByText('하체 45분').first()
+
+
+      726 |   // 기록은 남음: 지운 루틴으로 한 운동도 기록 탭에 그대로
+      727 |   await page.getByRole('link', { name: '기록' }).click();
+    > 728 |   await expect(page.getByText('하체 45분').first()).toBeVisible();
+          |                                                  ^
+      729 | });
+      730 | test('I-16 바꾼 것 지우고 다시 추천: 교체·삭제한 뒤 누르면 같은 입력으로 처음 추천과 같은 운동 목록', async ({ page }) => {
+      731 |   await page.getByRole('link', { name: '플랜' }).click();
+        at ~\dev\workout-app\e2e\app.spec.ts:728:50
+
+    Error Context: test-results\app-내-루틴-D-048-홈은-최근-한-순-3-583b7--다시-보이기-완전-삭제-운동-탭에서-바로-고르기-iphone-webkit\error-context.md
+
+
+  4 failed
+    [iphone-webkit] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기 
+    [iphone-webkit] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기 
+    [iphone-chromium] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기 
+    [iphone-chromium] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+```
+
+## C. D-048 — 0.9.20 작업 트리, 혼자(chromium 1회), 탭 누름 넣기 전
+명령: npx playwright test e2e/app.spec.ts -g "D-048" --project=iphone-chromium
+
+```
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+
+Running 1 test using 1 worker
+
+[1/1] [iphone-chromium] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+  1 passed (15.8s)
+```
+
+## D. D-048 — 시각 고정 실험(0.9.20, 탭 누름 뺀 임시 사본, chromium 1회): 2026-12-02 22:34 KST
+명령: FAKE_NOW=2026-12-02T22:34:00+09:00 (page.clock.install)
+
+```
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+
+Running 1 test using 1 worker
+
+[1/1] [iphone-chromium] › e2e\zz-clock-d048.spec.ts:643:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+  1 passed (10.9s)
+```
+
+## E. 같은 실험: 2026-12-07 01:50 KST
+명령: FAKE_NOW=2026-12-07T01:50:00+09:00
+
+```
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+
+Running 1 test using 1 worker
+
+[1/1] [iphone-chromium] › e2e\zz-clock-d048.spec.ts:643:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+  1 passed (9.4s)
+```
+
+## F. D-048 — 0.9.20, 탭 누름 넣은 뒤, 두 브라우저 × 2회
+명령: npx playwright test e2e/app.spec.ts -g "D-048" --repeat-each=2
+
+```
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+
+Running 4 tests using 4 workers
+
+[1/4] [iphone-webkit] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+[2/4] [iphone-webkit] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+[3/4] [iphone-chromium] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+[4/4] [iphone-chromium] › e2e\app.spec.ts:641:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+  4 passed (48.5s)
+```
+
+## G. D-042 — 0.9.19, webkit × 3 동시
+명령: npx playwright test e2e/app.spec.ts -g "개선 메모 \(D-042" --project=iphone-webkit --repeat-each=3
+
+```
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+
+Running 3 tests using 3 workers
+
+[1/3] [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정
+[2/3] [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정
+[3/3] [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정
+  3 passed (1.0m)
+```
+
+## H. D-042 — 0.9.20(test.slow 전), webkit × 3 동시
+명령: 같음
+
+```
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+
+Running 3 tests using 3 workers
+
+[1/3] [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정
+[2/3] [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정
+[3/3] [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정
+  1) [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('region', { name: '생성된 플랜' }).getByRole('button', { name: '팔꿈치 서포티드 인클라인 컬 세트 늘리기' })
+        - locator resolved to <button aria-label="팔꿈치 서포티드 인클라인 컬 세트 늘리기">+</button>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+
+
+      453 |   const first = (await planSec.locator('.card').nth(0).locator('strong').allTextContents())[0]!;
+      454 |   const plus = planSec.getByRole('button', { name: `${first} 세트 늘리기` });
+    > 455 |   for (let k = 0; k < 9; k++) await plus.click();
+          |                                          ^
+      456 |   await expect(planSec.getByRole('group', { name: `${first} 세트` })).toContainText(/1[0-3]\s*세트/);
+      457 |   await expect(plus).toBeEnabled();
+      458 |   // 운동 추가: 들어 있는 부위 줄, 마지막으로 고른 부위 기억 (D-044)
+        at ~\dev\workout-app\e2e\app.spec.ts:455:42
+
+    Error Context: test-results\app-개선-메모-D-042-D-045-인체-그-5514d-부위-기억·들어-있는-부위-음악과-같이-듣기-설정-iphone-webkit-repeat1\error-context.md
+
+
+  2) [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('region', { name: '생성된 플랜' }).getByRole('button', { name: '+ 운동 추가' })
+        - locator resolved to <button data-opener="add" class="big plan-add">+ 운동 추가</button>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+
+
+      457 |   await expect(plus).toBeEnabled();
+      458 |   // 운동 추가: 들어 있는 부위 줄, 마지막으로 고른 부위 기억 (D-044)
+    > 459 |   await planSec.getByRole('button', { name: '+ 운동 추가' }).click();
+          |                                                          ^
+      460 |   const dlg = page.getByRole('dialog', { name: '운동 추가' });
+      461 |   await expect(dlg.getByRole('group', { name: '지금 들어 있는 부위' }).getByRole('button', { name: '이두' })).toBeVisible();
+      462 |   await expect(dlg.getByRole('group', { name: '모든 부위' }).getByRole('button', { name: '전체' })).toHaveClass(/\bon\b/);
+        at ~\dev\workout-app\e2e\app.spec.ts:459:58
+
+    Error Context: test-results\app-개선-메모-D-042-D-045-인체-그-5514d-부위-기억·들어-있는-부위-음악과-같이-듣기-설정-iphone-webkit-repeat2\error-context.md
+
+
+  3) [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('region', { name: '생성된 플랜' }).getByRole('button', { name: '+ 운동 추가' })
+        - locator resolved to <button data-opener="add" class="big plan-add">+ 운동 추가</button>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+
+
+      457 |   await expect(plus).toBeEnabled();
+      458 |   // 운동 추가: 들어 있는 부위 줄, 마지막으로 고른 부위 기억 (D-044)
+    > 459 |   await planSec.getByRole('button', { name: '+ 운동 추가' }).click();
+          |                                                          ^
+      460 |   const dlg = page.getByRole('dialog', { name: '운동 추가' });
+      461 |   await expect(dlg.getByRole('group', { name: '지금 들어 있는 부위' }).getByRole('button', { name: '이두' })).toBeVisible();
+      462 |   await expect(dlg.getByRole('group', { name: '모든 부위' }).getByRole('button', { name: '전체' })).toHaveClass(/\bon\b/);
+        at ~\dev\workout-app\e2e\app.spec.ts:459:58
+
+    Error Context: test-results\app-개선-메모-D-042-D-045-인체-그-5514d-부위-기억·들어-있는-부위-음악과-같이-듣기-설정-iphone-webkit\error-context.md
+
+
+  3 failed
+    [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정 
+    [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정 
+    [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정
+```
+
+## I. D-042 — 1 worker 시간: 0.9.19
+명령: --timeout=180000 --workers=1 --reporter=list
+
+```
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+Running 1 test using 1 worker
+
+  ok 1 [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정 (37.6s)
+
+  1 passed (43.0s)
+```
+
+## J. D-042 — 1 worker 시간: 0.9.20
+명령: 같음
+
+```
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+Running 1 test using 1 worker
+
+  ok 1 [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정 (43.7s)
+
+  1 passed (48.0s)
+```
+
+## K. 단위 전체 1회차(실패 2: CHANGELOG 판 불일치 — 판 상수 올리기 전, diag 77.6ms)
+명령: npm test
+
+```
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/changelog.test.ts > D-055 업데이트 안내 (CHANGELOG) > 실제 CHANGELOG.json: 맨 위 = 앱 버전 = package.json, where 는 해시 경로, 최신 먼저 정렬돼 있음
+AssertionError: expected '0.9.20-preview' to be '0.9.19-preview' // Object.is equality
+ FAIL  tests/diag.test.ts > 진단 기록 속도: 운동 중 입력에 부담 없음 > diag 1,000번 호출이 50ms 안 (메모리에 모았다가 나중에 저장)
+AssertionError: expected 77.59299999999985 to be less than 50
+ Test Files  2 failed | 51 passed (53)
+      Tests  2 failed | 874 passed (876)
+```
+
+## L. 단위 전체 2회차(실패 1: diag 시간)
+명령: npm test
+
+```
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/diag.test.ts > 진단 기록 속도: 운동 중 입력에 부담 없음 > diag 1,000번 호출이 50ms 안 (메모리에 모았다가 나중에 저장)
+AssertionError: expected 63.41620000000012 to be less than 50
+ Test Files  1 failed | 52 passed (53)
+      Tests  1 failed | 875 passed (876)
+```
+
+## M. 단위 전체 3회차(vitest 876 통과, 플랜 성능 1개 실패)
+명령: npm test
+
+```
+Test Files  53 passed (53)
+      Tests  876 passed (876)
+ ❯ tests/planner.test.ts (72 tests | 1 failed) 19925ms
+     × 성능: 부위 8개 우선순위 섞음(후보 수 최대, 묶음 모두 허용, 120분) 200ms 이하 223ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/planner.test.ts > 검토 지적 회귀 테스트 > 성능: 부위 8개 우선순위 섞음(후보 수 최대, 묶음 모두 허용, 120분) 200ms 이하
+AssertionError: expected 214.62119999999777 to be less than 200
+    474|     expect(timed(ms)).toBeLessThan(200);
+    476|     console.log(`성능(섞음 최악): ${ms.toFixed(1)}ms, 후보 ${p.candidateCount}…
+ Test Files  1 failed (1)
+      Tests  1 failed | 71 passed (72)
+```
+
+## N. diag 단독 2회
+명령: npx vitest run tests/diag.test.ts (×2)
+
+```
+Tests  20 passed (20)
+      Tests  20 passed (20)
+```

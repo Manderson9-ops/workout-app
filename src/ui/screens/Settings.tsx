@@ -38,24 +38,27 @@ function SwChip({ label, on, onClick }: { label: string; on: boolean; onClick: (
   );
 }
 /** 모션 목업 v1 C33: 운동 수준 한 가지 고르기 (라디오 묶음, 화살표 키로 옮김) */
-function LevelRadios({ value, onPick }: { value: string; onPick: (l: Level) => void }) {
+function LevelRadios({ value, onPick }: { value: string; onPick: (l: Level) => Promise<unknown> }) {
+  // 고른 칸은 이 컴포넌트 상태로 바로 보임 (저장이 끝나 다시 읽기 전에 키가 연달아 와도 맞게). 저장 실패면 저장된 값으로 되돌림
+  const [cur, setCur] = useState(value);
+  const curRef = useRef(value);
+  const pend = useRef(0); // 저장 중인 고르기 수: 저장하는 동안 도착하는 앞선 저장의 값이 방금 고른 칸을 되돌리지 않게 함
+  useEffect(() => { if (pend.current > 0) return; curRef.current = value; setCur(value); }, [value]);
+  const pick = (n: Level) => { curRef.current = n; setCur(n); pend.current++; onPick(n).catch(() => { curRef.current = value; setCur(value); }).finally(() => { pend.current--; }); };
   const move = (e: KeyboardEvent) => {
     const k = e.key;
     const d = k === 'ArrowRight' || k === 'ArrowDown' ? 1 : k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : 0;
     if (!d && k !== 'Home' && k !== 'End') return;
     e.preventDefault();
-    const radios = [...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="radio"]')];
-    const live = radios.findIndex((r) => r.getAttribute('aria-checked') === 'true'); // 다시 그리기 전에 키가 연달아 와도 맞게
-    const i = live >= 0 ? live : LEVELS.indexOf(value as Level);
+    const i = Math.max(0, LEVELS.indexOf(curRef.current as Level));
     const n = (k === 'Home' ? LEVELS[0] : k === 'End' ? LEVELS[LEVELS.length - 1] : LEVELS[(i + d + LEVELS.length) % LEVELS.length]) as Level;
-    onPick(n as Level);
-    radios[LEVELS.indexOf(n)]?.focus();
-    radios.forEach((r, k) => r.setAttribute('aria-checked', String(k === LEVELS.indexOf(n))));
+    pick(n);
+    (e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="radio"]')[LEVELS.indexOf(n)]?.focus();
   };
   return (
     <div class="row wrap" role="radiogroup" aria-label="내 수준" onKeyDown={move}>
       {LEVELS.map((l) => (
-        <button key={l} class={`chip radio ${value === l ? 'on' : ''}`} role="radio" aria-checked={value === l} tabIndex={(LEVELS.includes(value as Level) ? value === l : l === LEVELS[0]) ? 0 : -1} onClick={() => onPick(l as Level)}>
+        <button key={l} class={`chip radio ${cur === l ? 'on' : ''}`} role="radio" aria-checked={cur === l} tabIndex={(LEVELS.includes(cur as Level) ? cur === l : l === LEVELS[0]) ? 0 : -1} onClick={() => pick(l as Level)}>
           <span class="rd-circle" data-motion="C33" aria-hidden="true"><i /></span>{l}
         </button>
       ))}
