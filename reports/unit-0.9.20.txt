@@ -1,20 +1,5 @@
-# unit — 기준 커밋 e181ce4 + 4회 고침(커밋 전 작업 트리), 2026-12-06T19:44:40.169Z
-# 작업 트리 diff 지문(git diff HEAD | sha256sum): 20e5daee18c384e78783b73d914a12ccb53a284ae36f1c2c354e8a3123e26a51 *-
-# git status:
-#    M e2e/motion-records.spec.ts
-#    M e2e/motion-workout.spec.ts
-#    M reports/typecheck-0.9.20.txt
-#    M src/ui/EndAskBanner.tsx
-#    M src/ui/components.tsx
-#    M src/ui/finishFlow.ts
-#    M src/ui/motion/settings.css
-#    M src/ui/motion/workout.css
-#    M src/ui/screens/Settings.tsx
-#    M src/ui/screens/Stats.tsx
-#    M src/ui/screens/Workout.tsx
-#   ?? reports/e2e-0.9.19-full-rerun.txt
-#   ?? reports/uxui-runtime-iphone-webkit.json
-#   ?? reports/uxui-runtime.json
+# unit — 커밋 5ac81becf0f8db793a048cec68b0da207299f18b 그대로 (코드 경로 src·e2e·tests·tools·package.json·CHANGELOG.json 의 작업 트리 변경 0줄), 2026-12-06T20:29:35.895Z
+# 코드 경로 diff 지문(git diff HEAD -- src e2e tests tools package.json package-lock.json CHANGELOG.json | sha256sum): e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 *-  (빈 diff 의 지문 = e3b0c442…)
 
 
 > workout-app@0.9.20-preview test:plans
@@ -29,43 +14,43 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  Test Files  1 passed (1)
       Tests  72 passed (72)
-   Start at  04:45:35
-   Duration  13.36s (tests 98%, transform 1%)
+   Start at  05:30:28
+   Duration  13.64s (tests 98%, transform 1%)
 
 
 > workout-app@0.9.20-preview test
 > vitest run --coverage && vitest run tests/planner.test.ts
 
-[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
-Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
- RUN  v5.0.2 C:/Users/BK KIM/dev/workout-app
+ RUN  v5.0.2 ~/dev/workout-app
       Coverage enabled with v8
 
-(node:3084) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:36712) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:36984) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:36780) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:41088) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:48772) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:26580) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:15200) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:46992) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:33552) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:18704) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:31644) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:29532) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:45320) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:8136) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:29296) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
  Test Files  53 passed (53)
       Tests  878 passed (878)
-   Start at  04:44:42
-   Duration  37.26s (tests 84%, transform 8%, import 6%, worker 2%)
+   Start at  05:29:37
+   Duration  32.42s (tests 85%, transform 8%, import 6%, worker 2%)
 
-[34m % [39m[2mCoverage report from [22m[33mv8[39m
+ % Coverage report from v8
 -------------------|---------|----------|---------|---------|------------------------------------------------------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                                                
 -------------------|---------|----------|---------|---------|------------------------------------------------------------------
@@ -110,16 +95,16 @@ Branches     : 91.95% ( 4342/4722 )
 Functions    : 98.7% ( 1292/1309 )
 Lines        : 99.52% ( 3176/3191 )
 ================================================================================
-[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
-Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
- RUN  v5.0.2 C:/Users/BK KIM/dev/workout-app
+ RUN  v5.0.2 ~/dev/workout-app
 
 
  Test Files  1 passed (1)
       Tests  72 passed (72)
-   Start at  04:45:20
-   Duration  13.93s (tests 98%, transform 1%)
+   Start at  05:30:10
+   Duration  16.27s (tests 99%, transform 1%)
 
 EXIT 0

@@ -1,21 +1,5 @@
-# build — 기준 커밋 e181ce4 + 4회 고침(커밋 전 작업 트리), 2026-12-06T19:45:51.146Z
-# 작업 트리 diff 지문(git diff HEAD | sha256sum): d841210926bfc96c8e59b2475d68b57ac76a674018ba0df9fc7efb7859add015 *-
-# git status:
-#    M e2e/motion-records.spec.ts
-#    M e2e/motion-workout.spec.ts
-#    M reports/typecheck-0.9.20.txt
-#    M reports/unit-0.9.20.txt
-#    M src/ui/EndAskBanner.tsx
-#    M src/ui/components.tsx
-#    M src/ui/finishFlow.ts
-#    M src/ui/motion/settings.css
-#    M src/ui/motion/workout.css
-#    M src/ui/screens/Settings.tsx
-#    M src/ui/screens/Stats.tsx
-#    M src/ui/screens/Workout.tsx
-#   ?? reports/e2e-0.9.19-full-rerun.txt
-#   ?? reports/uxui-runtime-iphone-webkit.json
-#   ?? reports/uxui-runtime.json
+# build — 커밋 5ac81becf0f8db793a048cec68b0da207299f18b 그대로 (코드 경로 src·e2e·tests·tools·package.json·CHANGELOG.json 의 작업 트리 변경 0줄), 2026-12-06T20:30:44.676Z
+# 코드 경로 diff 지문(git diff HEAD -- src e2e tests tools package.json package-lock.json CHANGELOG.json | sha256sum): e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 *-  (빈 diff 의 지문 = e3b0c442…)
 
 
 > workout-app@0.9.20-preview build
@@ -33,29 +17,29 @@ dist/version.json                             0.81 kB │ gzip:  0.56 kB
 dist/index.html                               1.18 kB │ gzip:  0.49 kB
 dist/sw.js                                    6.97 kB
 dist/assets/header-xR-bLVxM.css               4.25 kB │ gzip:  1.40 kB
-dist/assets/index-DPrtv1Ex.css               72.76 kB │ gzip: 15.20 kB
-dist/assets/Tools-6LKeSS5k.js                 2.93 kB │ gzip:  1.40 kB
-dist/assets/About-CYXhJ3CI.js                 3.53 kB │ gzip:  1.72 kB
-dist/assets/dragSort-BkHu1Oja.js              4.28 kB │ gzip:  1.95 kB
-dist/assets/notify-CrikH7XG.js                4.98 kB │ gzip:  2.49 kB
-dist/assets/charts-Dqdl9a8T.js               11.02 kB │ gzip:  4.14 kB
-dist/assets/actions-CFnZhV6_.js              11.43 kB │ gzip:  4.26 kB
-dist/assets/RoutineEditor-Bqll9wpw.js        12.10 kB │ gzip:  4.44 kB
-dist/assets/WorkoutEdit-BkAP_dWN.js          12.63 kB │ gzip:  4.93 kB
-dist/assets/RecoveryCard-BcC2-9sP.js         13.59 kB │ gzip:  5.92 kB
-dist/assets/Exercises-laHBAgZr.js            14.45 kB │ gzip:  5.79 kB
-dist/assets/Watch-3xSIL25c.js                17.39 kB │ gzip:  6.56 kB
-dist/assets/Settings-DL1O6Fsk.js             17.59 kB │ gzip:  7.09 kB
-dist/assets/Workout-u6Mn7Fpv.js              22.37 kB │ gzip:  7.89 kB
-dist/assets/Recovery-BSMl5So4.js             37.82 kB │ gzip: 12.77 kB
-dist/assets/Stats-NT2ke3bE.js                47.39 kB │ gzip: 17.28 kB
-dist/assets/PlanBuilder-B9V73F2J.js          52.72 kB │ gzip: 17.52 kB
-dist/assets/bodyMapView-CyCZjIbN.js          63.72 kB │ gzip: 28.92 kB
-dist/assets/catalog-CxII55dU.js              88.31 kB │ gzip: 20.25 kB
-dist/assets/index-nVDKwXEq.js                91.42 kB │ gzip: 32.11 kB
+dist/assets/index-BQIiIy_U.css               72.82 kB │ gzip: 15.21 kB
+dist/assets/Tools-EXafkX8G.js                 2.93 kB │ gzip:  1.40 kB
+dist/assets/About-BgsG5khQ.js                 3.53 kB │ gzip:  1.72 kB
+dist/assets/dragSort-BQkgKGTQ.js              4.28 kB │ gzip:  1.95 kB
+dist/assets/notify-DmffvSqE.js                4.98 kB │ gzip:  2.49 kB
+dist/assets/charts-lc41IBuF.js               11.02 kB │ gzip:  4.14 kB
+dist/assets/actions-C-qNNRtF.js              11.43 kB │ gzip:  4.26 kB
+dist/assets/RoutineEditor-uiHyonNB.js        12.10 kB │ gzip:  4.44 kB
+dist/assets/WorkoutEdit-bZNJpnih.js          12.63 kB │ gzip:  4.93 kB
+dist/assets/RecoveryCard-CFTPhVKO.js         13.59 kB │ gzip:  5.92 kB
+dist/assets/Exercises-DP0pv70C.js            14.45 kB │ gzip:  5.79 kB
+dist/assets/Watch-EeFmKAFF.js                17.39 kB │ gzip:  6.56 kB
+dist/assets/Settings-BO94JzaA.js             17.59 kB │ gzip:  7.08 kB
+dist/assets/Workout-BZsYV8vu.js              22.37 kB │ gzip:  7.89 kB
+dist/assets/Recovery-54qQZVGi.js             37.82 kB │ gzip: 12.77 kB
+dist/assets/Stats-CIFK3_iS.js                47.61 kB │ gzip: 17.36 kB
+dist/assets/PlanBuilder-CJg_kmwE.js          52.72 kB │ gzip: 17.52 kB
+dist/assets/bodyMapView-MD_hKh5c.js          63.72 kB │ gzip: 28.92 kB
+dist/assets/catalog-DuzZU6g4.js              88.31 kB │ gzip: 20.25 kB
+dist/assets/index-BVmtQvsl.js                91.42 kB │ gzip: 32.10 kB
 dist/assets/_virtual_wk-guides-B-rMHi8B.js  246.44 kB │ gzip: 49.27 kB
-dist/assets/header-DUaED2dJ.js              258.64 kB │ gzip: 91.76 kB
+dist/assets/header-D0pPkhLp.js              258.62 kB │ gzip: 91.75 kB
 
-✓ built in 173ms
+✓ built in 166ms
 
 EXIT 0

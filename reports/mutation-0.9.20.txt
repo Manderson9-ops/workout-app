@@ -1,0 +1,41 @@
+# 0.9.20 일부러 고장 내 본 실행 (시험·점검기가 그 결함을 잡는지), 2026-12-07
+# 각 항목: 바꾼 것 → 명령 → 출력(요약 줄). 실행 뒤 원래 코드로 되돌림.
+
+## 1. setRating 이 같은 값이어도 늘 쓰게 바꿈 (actions.ts `cur.rating !== rating || true`) — 3회
+명령: npx vitest run tests/rating.test.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/rating.test.ts > 별점 저장 함수 setRating (D-085 2회: 읽기·쓰기 한 트랜잭션) > 끝난 기록에 저장하고 "고침"은 남기지 않음, 같은 값이면 다시 쓰지 않음
+AssertionError: expected "Mock" to not be called at all, but actually been called 1 times
+Number of calls: 1
+      Tests  1 failed | 7 passed (8)
+
+## 2. C21 출발 판정을 3회의 "글자가 정확히 [끝내기]" 로 되돌림 (finishFlow.ts) — 4회 코드 기준
+명령: npx playwright test e2e/motion-workout.spec.ts -g "모든 세트를 마치고" --project=iphone-chromium
+[1/1] [iphone-chromium] › e2e\motion-workout.spec.ts:167:1 › C21 모든 세트를 마치고 [모든 세트 완료 · 운동 끝내기]를 누르면 그 버튼에서 조각이 출발한다
+  1) [iphone-chromium] › e2e\motion-workout.spec.ts:167:1 › C21 모든 세트를 마치고 [모든 세트 완료 · 운동 끝내기]를 누르면 그 버튼에서 조각이 출발한다 
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 1.5
+    Received:   28
+  1 failed
+    [iphone-chromium] › e2e\motion-workout.spec.ts:167:1 › C21 모든 세트를 마치고 [모든 세트 완료 · 운동 끝내기]를 누르면 그 버튼에서 조각이 출발한다 
+EXIT: PW 1
+
+## 3. C24 잘못된 칸 바탕을 rgba(239,68,68,.2) 로 바꿈 (workout.css) — 점검기
+명령: py -3.14 check_applied.py
+C24 css=OK ts=OK e2e=OK values=NG(1) warn=0
+  - 목업 토큰 rgba(239,68,68,0.14) (mockup.html:67) 앱에 없음
+  missing: values
+C25 css=OK ts=OK e2e=OK values=OK warn=0
+--
+FAIL 1/26
+
+## 4. 마우스 당김 뒤 click 삼키기를 뺌 (Stats.tsx) — 5회 코드 기준
+명령: npx playwright test e2e/motion-records.spec.ts -g "카드 위에서" --project=iphone-chromium
+[1/1] [iphone-chromium] › e2e\motion-records.spec.ts:256:1 › C05 마우스로 카드 위에서 끌어 내려도 카드는 열리지 않고 다시 읽는다
+  1) [iphone-chromium] › e2e\motion-records.spec.ts:256:1 › C05 마우스로 카드 위에서 끌어 내려도 카드는 열리지 않고 다시 읽는다 
+    Error: expect(locator).toHaveText(expected) failed
+    Expected: "새로 읽었어요"
+    Error: element(s) not found
+  1 failed
+    [iphone-chromium] › e2e\motion-records.spec.ts:256:1 › C05 마우스로 카드 위에서 끌어 내려도 카드는 열리지 않고 다시 읽는다 
+EXIT: PW 1

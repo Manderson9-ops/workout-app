@@ -1,4 +1,5 @@
-# 4회 첫 전체 실행 (C24 도중 값 시험을 고치기 전) — 447/448, 실패 1 = webkit C24 흔들림 도중 값 샘플링이 부하로 0.3초 창을 놓침. 같은 시험은 모션 반복 실행 204/204 에서 통과. 시험을 "잘못된 글자를 넣는 순간부터 재기"로 고친 뒤 전체 448/448 (reports/e2e-0.9.20-full.txt)
+# 4회 첫 전체 실행 — 기준 = e181ce4 + 4회 작업 트리(커밋 3119987 의 코드에서 C24 시험 한 줄만 고치기 전). 원래 머리 줄은 덮어써 없어짐
+# (C24 도중 값 시험을 고치기 전) — 447/448, 실패 1 = webkit C24 흔들림 도중 값 샘플링이 부하로 0.3초 창을 놓침. 같은 시험은 모션 반복 실행 204/204 에서 통과. 시험을 "잘못된 글자를 넣는 순간부터 재기"로 고친 뒤 전체 448/448 (reports/e2e-0.9.20-full.txt)
 [WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
 [WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
 [WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.

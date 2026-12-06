@@ -1,19 +1,5 @@
-# typecheck — 기준 커밋 e181ce4 + 4회 고침(커밋 전 작업 트리), 2026-12-06T19:44:34.747Z
-# 작업 트리 diff 지문(git diff HEAD | sha256sum): 9abab3b2253a8cb8a14e34e26553afdfb4858f7919290d2723a7fe3561a1bcd4 *-
-# git status:
-#    M e2e/motion-records.spec.ts
-#    M e2e/motion-workout.spec.ts
-#    M src/ui/EndAskBanner.tsx
-#    M src/ui/components.tsx
-#    M src/ui/finishFlow.ts
-#    M src/ui/motion/settings.css
-#    M src/ui/motion/workout.css
-#    M src/ui/screens/Settings.tsx
-#    M src/ui/screens/Stats.tsx
-#    M src/ui/screens/Workout.tsx
-#   ?? reports/e2e-0.9.19-full-rerun.txt
-#   ?? reports/uxui-runtime-iphone-webkit.json
-#   ?? reports/uxui-runtime.json
+# typecheck — 커밋 5ac81becf0f8db793a048cec68b0da207299f18b 그대로 (코드 경로 src·e2e·tests·tools·package.json·CHANGELOG.json 의 작업 트리 변경 0줄), 2026-12-06T20:29:30.933Z
+# 코드 경로 diff 지문(git diff HEAD -- src e2e tests tools package.json package-lock.json CHANGELOG.json | sha256sum): e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 *-  (빈 diff 의 지문 = e3b0c442…)
 
 
 > workout-app@0.9.20-preview decisions:check
