@@ -7,6 +7,8 @@
 .set-row > .num-wrap { display: contents; }
 .set-row .field-err.num-err { grid-column: 3 / -1; grid-row: 2; margin: -2px 0 0; font-weight: 400; text-align: left; color: var(--bad-text); font-size: 12px; }
 .set-row input[aria-invalid="true"] { padding: 0; border: solid transparent; border-width: 4px 2px; background: rgba(239,68,68,.14) padding-box; box-shadow: inset 0 0 0 1px var(--bad); }
+/* 잘못된 칸은 늘 초점이 있는 동안만 보임: 초점선을 빨간 선 안쪽으로 1px 더 들여 목업처럼 빨강이 바깥, 파랑이 안쪽 */
+.set-row input[aria-invalid="true"]:focus { outline-offset: -5px; }
 
 /* 레이아웃만 (움직임 없음): 색종이 덮개, 굴러가는 숫자 칸 */
 .paper-burst { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }

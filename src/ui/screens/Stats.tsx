@@ -206,6 +206,7 @@ const PULL_GO = 50; // 이만큼 당기면 놓을 때 다시 읽음 (목업 652�
 const PULL_MAX = 70; // 당김 최대 (목업 651줄: 손가락 이동의 절반, 70 까지)
 const SPIN_MIN = 900; // 다시 읽는 표시 최소 시간 (목업 648줄 motionOn()?900:200)
 const SPIN_MIN_REDUCED = 200; // 동작 줄이기 켬일 때
+const EAT_MIN = 5; // 마우스로 이만큼(손 이동 10px) 넘게 당겼을 때만 뒤따르는 click 을 삼킴 — 누르는 사이 1~2px 흔들린 보통 누름은 그대로 (5회 검토 지적)
 const ROT_PER_PX = 5; // 당긴 1px 당 고리 회전 5deg (목업 645줄 setPull)
 const PTR_IDLE = '아래로 끌면 다시 읽어요'; // 안내 줄 글자 (목업 227줄·424줄·648줄)
 const PTR_BUSY = '다시 읽는 중…'; // 목업 647줄
@@ -268,7 +269,7 @@ function usePullRefresh(on: boolean) {
     const mmove = (e: MouseEvent) => { if (y0 === null) return; if (!(e.buttons & 1)) { reset(); return; } drag(e.clientY); if (cur) e.preventDefault(); }; // 창 밖에서 놓쳐 버튼이 떼어졌으면 끝냄
     // 마우스로 당겼다 놓으면 뒤따르는 click 한 번을 삼킴: 카드 위에서 시작해도 카드가 열리지 않게 (목업 기록 줄은 누를 수 없는 줄이라 목업엔 없는 경우)
     const mup = () => {
-      if (y0 !== null && cur > 0) {
+      if (y0 !== null && cur >= EAT_MIN) {
         const eat = (ev: MouseEvent) => { ev.preventDefault(); ev.stopPropagation(); };
         window.addEventListener('click', eat, { capture: true, once: true });
         setTimeout(() => window.removeEventListener('click', eat, { capture: true }), 0);

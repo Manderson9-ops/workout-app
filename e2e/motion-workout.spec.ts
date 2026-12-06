@@ -221,6 +221,7 @@ test('C24 운동 화면 무게 칸에 잘못된 값을 넣으면 그 칸이 흔�
   expect(look.mw).toBeGreaterThan(look.iw * 2); // 줄 끝까지
   const okLook = await page.getByLabel('바벨 벤치프레스 2세트 무게', { exact: true }).evaluate((el) => { const s = getComputedStyle(el); return el.getBoundingClientRect().height - 2 * (parseFloat(s.borderTopWidth) + parseFloat(s.paddingTop)); });
   expect(okLook).toBe(36);
+  expect(await w.evaluate((el) => getComputedStyle(el).outlineOffset)).toBe('-5px'); // 초점선은 빨간 선 안쪽
   // 연달아 잘못된 값이 와도 다시 흔들림
   await w.pressSequentially('x');
   await expect(w).toHaveClass(/shake/);
@@ -249,6 +250,12 @@ test('C24 운동 화면 무게 칸에 잘못된 값을 넣으면 그 칸이 흔�
   const reps = page.getByLabel('바벨 벤치프레스 1세트 횟수', { exact: true });
   await reps.fill('8.5');
   await expect(reps).not.toHaveAttribute('aria-invalid', 'true');
+  await reps.blur();
+  await expect(reps).toHaveValue('8'); // 8 로 저장
+  // 소수점 하나('.')는 치는 중: 흔들림·이유 줄 없음
+  await w.fill('.');
+  await expect(w).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(w).not.toHaveClass(/shake/);
 });
 
 test('C28 볼륨 숫자가 위로 굴러가고 화면 읽기는 전체 값을 한 번', async ({ page }) => {

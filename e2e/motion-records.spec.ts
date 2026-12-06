@@ -267,8 +267,13 @@ test('C05 마우스로 카드 위에서 끌어 내려도 카드는 열리지 않
   await page.mouse.up();
   await expect(page.getByTestId('ptr-live')).toHaveText('새로 읽었어요');
   expect(await page.evaluate(() => location.hash)).toBe(hash0); // 카드 상세로 가지 않음
-  // 끌지 않은 보통 누름은 그대로 카드를 엶
-  await card.click();
+  // 누르는 사이 2px 흔들린 보통 누름은 그대로 카드를 엶 (삼키는 건 손 이동 10px 넘게 당겼을 때만)
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const cb2 = (await card.boundingBox())!;
+  await page.mouse.move(cb2.x + cb2.width / 2, cb2.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(cb2.x + cb2.width / 2, cb2.y + 22, { steps: 2 });
+  await page.mouse.up();
   await expect.poll(() => page.evaluate(() => location.hash)).not.toBe(hash0);
 });
 
