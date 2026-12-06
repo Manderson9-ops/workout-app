@@ -265,8 +265,16 @@ function usePullRefresh(on: boolean) {
     const move = (e: TouchEvent) => { if (e.touches[0]) drag(e.touches[0].clientY); };
     // 마우스로도 끌어 내림 (목업 656~658줄: mousedown 은 화면에서, mousemove·mouseup 은 창 전체)
     const mdown = (e: MouseEvent) => { if (e.button === 0) begin(e.clientY); };
-    const mmove = (e: MouseEvent) => { if (y0 === null) return; drag(e.clientY); if (cur) e.preventDefault(); };
-    const mup = () => { void end(); };
+    const mmove = (e: MouseEvent) => { if (y0 === null) return; if (!(e.buttons & 1)) { reset(); return; } drag(e.clientY); if (cur) e.preventDefault(); }; // 창 밖에서 놓쳐 버튼이 떼어졌으면 끝냄
+    // 마우스로 당겼다 놓으면 뒤따르는 click 한 번을 삼킴: 카드 위에서 시작해도 카드가 열리지 않게 (목업 기록 줄은 누를 수 없는 줄이라 목업엔 없는 경우)
+    const mup = () => {
+      if (y0 !== null && cur > 0) {
+        const eat = (ev: MouseEvent) => { ev.preventDefault(); ev.stopPropagation(); };
+        window.addEventListener('click', eat, { capture: true, once: true });
+        setTimeout(() => window.removeEventListener('click', eat, { capture: true }), 0);
+      }
+      void end();
+    };
     const end = async () => {
       if (y0 === null) return;
       const go = cur >= PULL_GO;

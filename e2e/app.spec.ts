@@ -368,7 +368,7 @@ test('D-041 플랜 볼륨: 하체 75분 B- → 70분 이상, 가슴만 75분 →
 });
 
 test('개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정', async ({ page }) => {
-  test.setTimeout(90_000); // 결정 4개를 한 시험에서 확인 — webkit 1 worker 31.8~43.7초(0.9.19 기록 3개·0.9.20 1개), 동시 실행 부하에서 60초를 넘음. 3배(slow) 대신 1.5배만 (reports/e2e-0.9.20-compare.txt G~J)
+  test.setTimeout(90_000); // 결정 4개를 한 시험에서 확인. 0.9.20 에서 느려졌을 가능성(같은 세션 짝 비교 webkit 1 worker 37.6 → 43.7초, 동시 3개 0.9.19 통과·0.9.20 60초 초과 — reports/e2e-0.9.20-compare.txt G~J, 원인 미확정). 3배(slow) 대신 1.5배만 (reports/gate-0.9.20.md)
   await page.getByRole('link', { name: '플랜' }).click();
   const map = page.getByTestId('bodymap');
   // D-047: 앞 그림 가슴을 누르면 '높음'으로 골라지고 우선순위 창이 열림

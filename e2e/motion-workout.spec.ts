@@ -206,16 +206,21 @@ test('C24 운동 화면 무게 칸에 잘못된 값을 넣으면 그 칸이 흔�
   const tx = await w.evaluate((el) => new Promise<number[]>((res) => { const inp = el as HTMLInputElement; inp.value += 'q'; inp.dispatchEvent(new Event('input', { bubbles: true })); const out: number[] = []; const t0 = performance.now(); const tick = () => { out.push(new DOMMatrix(getComputedStyle(el).transform).e); if (performance.now() - t0 < 300) requestAnimationFrame(tick); else res(out); }; requestAnimationFrame(tick); }));
   expect(tx.some((v) => Math.abs(v) > 0.5)).toBe(true);
   await expect(w).not.toHaveClass(/shake/, { timeout: 2000 });
-  // 모양 (목업 67·68줄): 빨간 1px 테두리 + 옅은 빨강 바탕, 이유 줄은 연분홍 12px 로 세트 줄 2~4칸을 가로지름
-  const look = await w.evaluate((el) => { const s = getComputedStyle(el); const msg = el.closest('.set-row')!.querySelector('.num-err') as HTMLElement; const m = getComputedStyle(msg); return { bg: s.backgroundColor, bc: s.borderTopColor, bw: s.borderTopWidth, h: el.getBoundingClientRect().height, mc: m.color, mfs: m.fontSize, mw: msg.getBoundingClientRect().width, iw: el.getBoundingClientRect().width }; });
-  // 바탕은 칸의 바탕 전환이 끝난 뒤 값 (전환 도중엔 섞인 색)
-  await expect.poll(() => w.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(239, 68, 68, 0.14)');
-  await expect.poll(() => w.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe('rgb(239, 68, 68)'); // 전환이 끝난 뒤
-  expect(look.bw).toBe('1px');
+  // 모양 (목업 67·68줄): 빨간 선 + 옅은 빨강 바탕, 보이는 칸 크기는 평소(안쪽 36px)와 같음. 이유 줄은 연분홍 12px 로 무게 칸 아래에서 시작해 줄 끝까지
+  await expect.poll(() => w.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(239, 68, 68, 0.14)'); // 바탕 전환이 끝난 뒤
+  const look = await w.evaluate((el) => { const s = getComputedStyle(el); const r = el.getBoundingClientRect(); const msg = el.closest('.set-row')!.querySelector('.num-err') as HTMLElement; const m = getComputedStyle(msg); const mr = msg.getBoundingClientRect();
+    return { ring: s.boxShadow, clip: s.backgroundClip, visH: r.height - 2 * (parseFloat(s.borderTopWidth) + parseFloat(s.paddingTop)), h: r.height, mc: m.color, mfs: m.fontSize, mw: mr.width, iw: r.width, dl: Math.abs(mr.left - r.left) }; });
+  expect(look.ring).toContain('rgb(239, 68, 68)');
+  expect(look.ring).toContain('inset');
+  expect(look.clip).toBe('padding-box');
   expect(look.h).toBe(44);
+  expect(look.visH).toBe(36); // 평소 칸과 같은 보이는 높이 (칸이 부풀지 않음)
   expect(look.mc).toBe('rgb(254, 202, 202)');
   expect(look.mfs).toBe('12px');
-  expect(look.mw).toBeGreaterThan(look.iw * 1.5);
+  expect(look.dl).toBeLessThan(2); // 무게 칸 왼쪽에서 시작
+  expect(look.mw).toBeGreaterThan(look.iw * 2); // 줄 끝까지
+  const okLook = await page.getByLabel('바벨 벤치프레스 2세트 무게', { exact: true }).evaluate((el) => { const s = getComputedStyle(el); return el.getBoundingClientRect().height - 2 * (parseFloat(s.borderTopWidth) + parseFloat(s.paddingTop)); });
+  expect(okLook).toBe(36);
   // 연달아 잘못된 값이 와도 다시 흔들림
   await w.pressSequentially('x');
   await expect(w).toHaveClass(/shake/);
@@ -240,6 +245,10 @@ test('C24 운동 화면 무게 칸에 잘못된 값을 넣으면 그 칸이 흔�
   await expect(w).toHaveAttribute('aria-invalid', 'true');
   await w.fill('5.');
   await expect(w).not.toHaveAttribute('aria-invalid', 'true');
+  // 횟수 칸의 '8.5' 는 예전처럼 받음 (8 로 저장)
+  const reps = page.getByLabel('바벨 벤치프레스 1세트 횟수', { exact: true });
+  await reps.fill('8.5');
+  await expect(reps).not.toHaveAttribute('aria-invalid', 'true');
 });
 
 test('C28 볼륨 숫자가 위로 굴러가고 화면 읽기는 전체 값을 한 번', async ({ page }) => {

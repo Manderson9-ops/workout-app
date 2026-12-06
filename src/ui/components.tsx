@@ -95,7 +95,7 @@ export function NumInput({ value, onChange, label, suffix, integer, pendingKey }
           const t = (e.target as HTMLInputElement).value.replace(',', '.');
           setText(t);
           const n = integer ? parseInt(t, 10) : parseFloat(t);
-          const digitsOnly = (integer ? /^\s*\d*\s*$/ : /^\s*\d*\.?\d*\s*$/).test(t); // '12abc'·'5-'·'-5' 는 잘못 ('5.' 는 치는 중이라 받음)
+          const digitsOnly = /^\s*\d*\.?\d*\s*$/.test(t); // 숫자·소수점 말고 다른 글자('12abc'·'5-'·'-5')면 잘못. '5.' 는 치는 중이라 받음, 정수 칸의 '8.5' 는 예전처럼 8 로 저장
           if (t.trim() === '') latest.current = undefined;
           else if (digitsOnly && Number.isFinite(n) && n >= 0) latest.current = n;
           else { setBad(true); shakeNum(e.target as HTMLElement); return; }

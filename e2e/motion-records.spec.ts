@@ -253,6 +253,25 @@ test('C05 마우스로 끌어 내려도 다시 읽는다 (목업 656~658줄)', a
   await expect(page.getByTestId('ptr-stamp')).toHaveText('12:00:00 갱신');
 });
 
+test('C05 마우스로 카드 위에서 끌어 내려도 카드는 열리지 않고 다시 읽는다', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await boot(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const hash0 = await page.evaluate(() => location.hash);
+  const card = cards(page).first();
+  const cb = (await card.boundingBox())!;
+  const x = cb.x + cb.width / 2, y = cb.y + 8;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 140, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByTestId('ptr-live')).toHaveText('새로 읽었어요');
+  expect(await page.evaluate(() => location.hash)).toBe(hash0); // 카드 상세로 가지 않음
+  // 끌지 않은 보통 누름은 그대로 카드를 엶
+  await card.click();
+  await expect.poll(() => page.evaluate(() => location.hash)).not.toBe(hash0);
+});
+
 test('C05 당김·다시 읽는 중에 다른 탭으로 갔다 와도 도는 표시가 남지 않는다', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await boot(page);
