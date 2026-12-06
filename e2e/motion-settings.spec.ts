@@ -79,11 +79,16 @@ test('C01 지금 동기화 버튼에도 회전 원 + C08 점 3개 + C14 흐르�
   await expect(dots.locator('i')).toHaveCount(3);
   expect(await dots.locator('i').nth(0).evaluate((e) => getComputedStyle(e).animationName)).not.toBe('none');
   expect(await dots.locator('i').nth(2).evaluate((e) => parseFloat(getComputedStyle(e).animationDelay))).toBeCloseTo(0.4, 1);
+  expect(await dots.locator('i').nth(0).evaluate((e) => { const c = getComputedStyle(e); return [c.width, c.height]; })).toEqual(['5px', '5px']); // 목업 109줄
   expect(await dots.locator('i').nth(0).evaluate((e) => parseFloat(getComputedStyle(e).animationDuration))).toBeCloseTo(1.2, 1);
   // C14 흐르는 막대
   const bar = page.getByRole('progressbar', { name: '동기화 중' });
   await expect(bar).toBeVisible();
   await expect(bar).not.toHaveAttribute('aria-valuenow', /.*/);
+  // 목업 110·111줄: 높이 6px, 바탕 var(--card2), 흐르는 조각 var(--acc)
+  const tk = await page.evaluate(() => { const r = (v: string) => { const d = document.createElement('i'); d.style.color = `var(--${v})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }; return { card2: r('card2'), acc: r('acc') }; });
+  expect(await bar.evaluate((e) => [getComputedStyle(e).height, getComputedStyle(e).backgroundColor])).toEqual(['6px', tk.card2]);
+  expect(await bar.locator('i').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(tk.acc);
   expect(await bar.locator('i').evaluate((e) => getComputedStyle(e).animationName)).not.toBe('none');
   release();
 });
@@ -123,6 +128,10 @@ test('C09 새로 바뀐 점: 카드를 옆으로 넘기고 점이 따라간다',
   await expect(dots.nth(1)).toHaveAttribute('aria-label', '2번째 바뀐 점');
   const w0 = await dots.nth(0).locator('i').evaluate((e) => e.getBoundingClientRect().width);
   expect(Math.round(w0)).toBe(22);
+  // 점 크기·색 (목업 128·129줄): 8px, 꺼진 var(--card3), 켜진 var(--acc)
+  const tk = await page.evaluate(() => { const r = (v: string) => { const d = document.createElement('i'); d.style.color = `var(--${v})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }; return { card3: r('card3'), acc: r('acc') }; });
+  expect(await dots.nth(0).locator('i').evaluate((e) => [getComputedStyle(e).height, getComputedStyle(e).backgroundColor])).toEqual(['8px', tk.acc]);
+  expect(await dots.nth(1).locator('i').evaluate((e) => { const c = getComputedStyle(e); return [c.width, c.height, c.backgroundColor]; })).toEqual(['8px', '8px', tk.card3]);
   expect(await trans(page, '.wn-dots > button > i')).toBeGreaterThan(0);
   expect(await sheet.locator('.wn-list').evaluate((e) => getComputedStyle(e).scrollSnapType)).toContain('x');
   await dots.nth(1).click();
@@ -162,7 +171,11 @@ test('C17 읽은 만큼 차는 막대: 앱 정보 화면', async ({ page }) => {
   const bar = page.locator('[data-motion="C17"]');
   await expect(bar).toHaveAttribute('aria-hidden', 'true');
   const scale = () => bar.locator('i').evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).a);
-  expect(await trans(page, '[data-motion="C17"] i')).toBeGreaterThan(0);
+  expect(await trans(page, '[data-motion="C17"] i')).toBe(0); // 목업 133줄에는 전환이 없음 (스크롤을 그대로 따라감)
+  // 목업 132·133줄: 3px 회색 바탕 var(--card2), 채움 var(--acc). 앱 정보 화면은 화면 맨 위 top: var(--safe-t, 0px)
+  const tk = await page.evaluate(() => { const r = (v: string) => { const d = document.createElement('i'); d.style.color = `var(--${v})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; }; return { card2: r('card2'), acc: r('acc') }; });
+  expect(await bar.evaluate((e) => { const c = getComputedStyle(e); return [c.position, c.top, c.height, c.backgroundColor]; })).toEqual(['fixed', '0px', '3px', tk.card2]);
+  expect(await bar.locator('i').evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(tk.acc);
   await expect.poll(scale).toBeLessThan(0.05);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect.poll(scale).toBeGreaterThan(0.95);
@@ -179,14 +192,20 @@ test('C17 새 기능 안내의 긴 글(모두 보기)에도 읽기 막대', asyn
   const bar = page.locator('.wn-read[data-motion="C17"]');
   await expect(bar).toHaveCount(1);
   await expect(bar).toHaveAttribute('aria-hidden', 'true');
-  // 맨 위는 홈 화면 앱 상태 표시줄을 피함: top = var(--safe-t) (이 시험 화면에는 0px)
-  expect(await bar.evaluate((e) => [getComputedStyle(e).position, getComputedStyle(e).top])).toEqual(['fixed', '0px']);
+  // 막대는 시트 안 맨 위: 시트 머리 바로 아래에 있고 position: sticky; top: 0 이라 글이 스크롤돼도 시트 윗변에 붙어 있음 (3px, 시트 좌우 끝까지)
+  expect(await bar.evaluate((e) => { const c = getComputedStyle(e); return [c.position, c.top, c.height]; })).toEqual(['sticky', '0px', '3px']);
+  expect(await bar.evaluate((e) => [e.parentElement?.classList.contains('sheet'), e.previousElementSibling?.classList.contains('sheet-head')])).toEqual([true, true]);
   const scale = () => bar.locator('i').evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).a);
   await sheet.evaluate((e) => { e.scrollTop = 0; }); // [모두 보기] 를 누르면 시트가 버튼 쪽으로 스크롤돼 있을 수 있음
   await expect.poll(scale).toBeLessThan(0.05);
+  const gap = () => page.evaluate(() => { const b = document.querySelector('.wn-read')!.getBoundingClientRect(), s = document.querySelector('.sheet')!.getBoundingClientRect(), h = document.querySelector('.sheet-head')!.getBoundingClientRect(); return { fromTop: Math.round((b.top - s.top) * 10) / 10, belowHead: b.top - h.bottom, w: Math.round(b.width), sw: Math.round(s.width) }; });
+  const g0 = await gap();
+  expect(g0.belowHead).toBeGreaterThanOrEqual(-0.5); // 처음엔 머리 바로 아래
+  expect(g0.w).toBe(g0.sw);
   await sheet.evaluate((e) => { e.scrollTop = (e.scrollHeight - e.clientHeight) / 2; });
   await expect.poll(scale).toBeGreaterThan(0.3); // 도중: 처음도 끝도 아님
   expect(await scale()).toBeLessThan(0.7);
+  expect((await gap()).fromTop).toBe(0); // 글이 움직여도 막대는 시트 윗변에 붙어 있음 (top: 0)
   await sheet.evaluate((e) => { e.scrollTop = e.scrollHeight; });
   await expect.poll(scale).toBeGreaterThan(0.95);
 });

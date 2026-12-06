@@ -89,3 +89,31 @@ describe('별점 동기화', () => {
     A.close(); B.close();
   });
 });
+
+describe('별점 저장 함수 setRating (D-085 2회: 읽기·쓰기 한 트랜잭션)', () => {
+  it('끝난 기록에 저장하고 "고침"은 남기지 않음, 같은 값이면 다시 쓰지 않음', async () => {
+    const { setRating } = await import('../src/ui/actions');
+    const { db: appDb } = await import('../src/ui/store');
+    const { vi } = await import('vitest');
+    await appDb.workouts.put({ ...base, id: 'sr1' });
+    expect(await setRating('sr1', 4)).toBe(true);
+    const got = await appDb.workouts.get('sr1');
+    expect(got!.rating).toBe(4);
+    expect(got!.editedAt).toBeUndefined();
+    const spy = vi.spyOn(appDb.workouts, 'put');
+    expect(await setRating('sr1', 4)).toBe(true);
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+  it('안 끝난 기록·합치기 대기 사본·없는 기록은 false, 저장소는 그대로', async () => {
+    const { setRating } = await import('../src/ui/actions');
+    const { db: appDb } = await import('../src/ui/store');
+    await appDb.workouts.put({ ...base, id: 'sr2', endedAt: undefined });
+    await appDb.workouts.put({ ...base, id: 'sr3', pendingMerge: 'sr1' });
+    expect(await setRating('sr2', 3)).toBe(false);
+    expect(await setRating('sr3', 3)).toBe(false);
+    expect(await setRating('none', 3)).toBe(false);
+    expect((await appDb.workouts.get('sr2'))!.rating).toBeUndefined();
+    expect((await appDb.workouts.get('sr3'))!.rating).toBeUndefined();
+  });
+});

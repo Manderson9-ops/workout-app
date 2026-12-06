@@ -47,7 +47,7 @@ export function Stepper({ value, step, min = 0, onChange, onStep, label, suffix,
  * 숫자 입력 (탭하면 숫자 키패드). 입력하는 대로 저장하되 0.3초 늦춰 모아서 저장한다(디바운스).
  * 세트 완료를 누르면 늦춘 저장을 먼저 끝낸다(flushPending). 아이폰 사파리는 버튼을 눌러도 입력칸 포커스가 안 빠지기 때문.
  */
-/** 모션 목업 v1 C24: 잘못된 값이 들어오면 그 칸을 0.3초 흔듦 (.shake 는 formError.ts focusField 와 같은 클래스·표식, 움직임은 css 가 모션 줄이기가 아닐 때만). 연달아 와도 클래스를 뗐다 붙여 매번 다시 흔들림 */
+/** 모션 목업 v1 C24: 잘못된 값(숫자가 아닌 값)이 들어오면 그 칸을 0.3초 흔들고, 빨간 테두리(aria-invalid)와 짧은 이유 줄을 보임. 흔듦 = (.shake 는 formError.ts focusField 와 같은 클래스·표식, 움직임은 css 가 모션 줄이기가 아닐 때만). 연달아 와도 클래스를 뗐다 붙여 매번 다시 흔들림 */
 const numShake = new WeakMap<HTMLElement, number>();
 function shakeNum(el: HTMLElement): void {
   clearTimeout(numShake.get(el));
@@ -57,9 +57,12 @@ function shakeNum(el: HTMLElement): void {
   el.classList.add('shake');
   numShake.set(el, window.setTimeout(() => { el.classList.remove('shake'); el.removeAttribute('data-motion'); }, 400));
 }
+let numErrSeq = 0;
 export function NumInput({ value, onChange, label, suffix, integer, pendingKey }: { value: number | undefined; onChange: (v: number | undefined) => void; label: string; suffix: string; integer?: boolean; pendingKey?: string }) {
   const key = pendingKey ?? label;
   const [text, setText] = useState<string | null>(null);
+  const [bad, setBad] = useState(false); // C24: 숫자가 아닌 값이 들어와 있는 동안 (맞는 값이 되거나 칸을 벗어나면 꺼짐)
+  const errId = useRef(`num-err-${++numErrSeq}`).current;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const latest = useRef<number | undefined | null>(null);
   const flush = async () => {
@@ -74,7 +77,8 @@ export function NumInput({ value, onChange, label, suffix, integer, pendingKey }
   return (
     <div style={{ position: 'relative' }}>
       <input inputMode={integer ? 'numeric' : 'decimal'} aria-label={label} value={shown} placeholder="-" style={{ textAlign: 'center', paddingRight: suffix ? '26px' : undefined }}
-        onFocus={() => setText(shown)} onBlur={() => { setText(null); flush().catch(() => undefined); /* 실패하면 대기로 남아 다음 버튼 때 다시 */ }}
+        aria-invalid={bad ? 'true' : undefined} aria-describedby={bad ? errId : undefined}
+        onFocus={() => setText(shown)} onBlur={() => { setText(null); setBad(false); flush().catch(() => undefined); /* 실패하면 대기로 남아 다음 버튼 때 다시 */ }}
         onKeyDown={(e) => {
           // PC 키보드: Enter로 다음 입력칸 (D-030)
           if (e.key !== 'Enter' || e.isComposing) return;
@@ -93,12 +97,14 @@ export function NumInput({ value, onChange, label, suffix, integer, pendingKey }
           const n = integer ? parseInt(t, 10) : parseFloat(t);
           if (t.trim() === '') latest.current = undefined;
           else if (Number.isFinite(n) && n >= 0) latest.current = n;
-          else { shakeNum(e.target as HTMLElement); return; }
+          else { setBad(true); shakeNum(e.target as HTMLElement); return; }
+          setBad(false);
           if (timer.current) clearTimeout(timer.current);
           timer.current = setTimeout(() => { flush().catch(() => undefined); }, 300);
           registerPending(key, flush);
         }} />
       {suffix && <span class="pill" style={{ position: 'absolute', right: '8px', top: '13px', pointerEvents: 'none' }}>{suffix}</span>}
+      {bad && <p class="field-err num-err" id={errId} role="alert">숫자만 넣을 수 있어요</p>}
     </div>
   );
 }

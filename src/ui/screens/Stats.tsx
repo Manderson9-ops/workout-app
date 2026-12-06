@@ -172,10 +172,11 @@ function RatingStars({ w }: { w: Workout }) {
   useEffect(() => setPick((p) => (p === w.rating ? undefined : p)), [w.rating]); // 마지막으로 누른 값이 저장된 뒤에만 지움 (빠르게 연달아 눌러도 앞 값으로 깜빡이지 않게)
   const value = pick ?? w.rating;
   const fail = () => { setPick(undefined); showToast('별점을 저장하지 못했어요. 다시 눌러 주세요'); };
-  const choose = (n: Rating) => { setPick(n); setTick((t) => t + 1); setRating(w.id, n).then((ok) => { if (!ok) fail(); }, fail); };
+  // 저장이 끝나면(같은 값이라 쓰기를 건너뛴 경우 포함) 이 고르기의 임시 값을 지움 — 그 뒤엔 저장된 값(다른 기기에서 바뀐 값 포함)을 그대로 보임
+  const choose = (n: Rating) => { setPick(n); setTick((t) => t + 1); setRating(w.id, n).then((ok) => { if (!ok) fail(); else setPick((p) => (p === n ? undefined : p)); }, fail); };
   /** 하나만 고르기: 방향키로 옮기면 바로 그 별점 (초점도 따라감) */
   const keys = (e: KeyboardEvent) => {
-    const k = e.key, d = k === 'ArrowRight' || k === 'ArrowUp' ? 1 : k === 'ArrowLeft' || k === 'ArrowDown' ? -1 : 0;
+    const k = e.key, d = k === 'ArrowRight' || k === 'ArrowDown' ? 1 : k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : 0; // 하나만 고르기 표준: ↓→ 다음, ↑← 이전 (내 수준과 같음)
     if (!d && k !== 'Home' && k !== 'End') return;
     e.preventDefault();
     const i = value ?? 0;
@@ -203,7 +204,21 @@ const refreshLog = async (): Promise<boolean> => {
 };
 const PULL_GO = 50; // 이만큼 당기면 놓을 때 다시 읽음 (목업 652줄)
 const PULL_MAX = 70; // 당김 최대 (목업 651줄: 손가락 이동의 절반, 70 까지)
-const SPIN_MIN = 900; // 다시 읽는 표시 최소 시간 (목업 648줄 motionOn()?900)
+const SPIN_MIN = 900; // 다시 읽는 표시 최소 시간 (목업 648줄 motionOn()?900:200)
+const SPIN_MIN_REDUCED = 200; // 동작 줄이기 켬일 때
+const ROT_PER_PX = 5; // 당긴 1px 당 고리 회전 5deg (목업 645줄 setPull)
+const PTR_IDLE = '아래로 끌면 다시 읽어요'; // 안내 줄 글자 (목업 227줄·424줄·648줄)
+const PTR_BUSY = '다시 읽는 중…'; // 목업 647줄
+const STAMP_FIRST = '방금 갱신'; // 머리 줄 끝난 시각 칸의 처음 글자 (목업 423줄)
+const clockNote = (d = new Date()): string => { const p = (n: number) => String(n).padStart(2, '0'); return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} 갱신`; }; // 끝난 시각 (목업 648줄 'HH:MM:SS 갱신')
+/** 안내 줄 글자만 따로 다시 그림: 당기는 동안 기록 화면 전체가 다시 그려지지 않게 (usePullRefresh 가 hub.set 으로 글자를 바꿈, '' = 평소 글자) */
+type PtrHub = { set?: (t: string) => void };
+function PtrText({ hub }: { hub: PtrHub }) {
+  const [t, setT] = useState('');
+  hub.set = setT;
+  useEffect(() => () => { hub.set = undefined; }, []);
+  return <span class="ptr-txt" data-testid="ptr-txt">{t || PTR_IDLE}</span>;
+}
 /** 맨 위에서 아래로 당기기 (모션 목업 v1 C05). 터치 듣기는 passive 라 보통 스크롤은 막지 않음.
  * 당기는 동안은 화면을 다시 그리지 않고 고리 칸(ptr)의 높이·회전만 직접 바꿈 (기록 1,000회 화면이 손가락 이벤트마다 다시 그려지지 않게) */
 function usePullRefresh(on: boolean) {
@@ -211,29 +226,30 @@ function usePullRefresh(on: boolean) {
   const ptrRef = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const hub = useRef<PtrHub>({}).current;
+  const [stamp, setStamp] = useState(STAMP_FIRST); // 머리 줄 오른쪽 끝난 시각 (목업 423·648줄: 다시 읽기가 끝나면 'HH:MM:SS 갱신'으로 바뀌어 남음)
   useEffect(() => {
     const el = ref.current;
     if (!on || !el) return;
-    let y0: number | null = null, cur = 0, spinning = false, alive = true;
+    let y0: number | null = null, cur = 0, spinning = false, alive = true, shown = false;
     let clear: ReturnType<typeof setTimeout> | undefined;
     // C05: 브라우저 탭에서 기본 당겨서 새로 고침(페이지 전체 다시 읽기)이 함께 돌지 않게, 기록 보기 동안만 막음
     // (overscroll-behavior 를 모르는 엔진에서도 켠 상태를 확인할 수 있게 인라인 스타일 대신 클래스 → records.css)
     const html = document.documentElement;
     html.classList.add('ptr-on');
     const atTop = () => (document.scrollingElement?.scrollTop ?? window.scrollY) <= 0;
-    /** C05 당긴 만큼 높이·회전 (0 이면 인라인 값을 지워 CSS 상태로 돌아감) */
+    /** C05 당긴 만큼 높이(--pull)·회전(--rot = px × 5deg) (0 이면 인라인 값을 지워 CSS 상태로 돌아감) */
     const paint = (px: number) => {
       const p = ptrRef.current;
       if (!p) return;
       p.classList.toggle('pulling', px > 0);
-      p.classList.toggle('show', px > 0);
       if (px > 0) {
-        p.style.height = `${px}px`;
-        p.style.setProperty('--turn', `${(px / PULL_GO).toFixed(3)}turn`);
-        p.style.setProperty('--ready', px >= PULL_GO ? '1' : '0');
+        p.style.setProperty('--pull', `${px}px`);
+        p.style.setProperty('--rot', `${px * ROT_PER_PX}deg`);
       } else {
-        p.style.removeProperty('height'); p.style.removeProperty('--turn'); p.style.removeProperty('--ready');
+        p.style.removeProperty('--pull'); p.style.removeProperty('--rot');
       }
+      shown = px > 0; // 당기는 동안에도 안내 줄 글자는 평소 그대로 (목업 650줄 pMove 는 글자를 바꾸지 않음)
     };
     const reset = () => { y0 = null; if (cur) { cur = 0; paint(0); } };
     const start = (e: TouchEvent) => { if (cur) paint(0); cur = 0; y0 = !spinning && atTop() && e.touches.length === 1 ? e.touches[0]!.clientY : null; };
@@ -249,28 +265,33 @@ function usePullRefresh(on: boolean) {
       const go = cur >= PULL_GO;
       reset();
       if (!go) return;
-      spinning = true; setBusy(true); setMsg('');
+      spinning = true; setBusy(true); setMsg(''); hub.set?.(PTR_BUSY);
       const t0 = Date.now();
       let ok = true;
       try { ok = await refreshLog(); } catch { ok = false; }
-      const left = SPIN_MIN - (Date.now() - t0);
+      const left = (matchMedia('(prefers-reduced-motion: reduce)').matches ? SPIN_MIN_REDUCED : SPIN_MIN) - (Date.now() - t0);
       if (left > 0) await new Promise((r) => setTimeout(r, left));
       spinning = false;
+      setBusy(false); // 도는 사이 탭을 바꿔 정리됐어도 돌기 표시는 끔 (탭을 바꿔도 기록 화면은 그대로라 상태가 남음)
       if (!alive) return;
-      setBusy(false); setMsg(ok ? '새로 읽었어요' : '동기화하지 못했어요. 이 기기 기록을 다시 읽었어요');
-      clear = setTimeout(() => { if (alive) setMsg(''); }, 3000); // 다음 당기기도 다시 읽어 주게 비움
+      const fail = '동기화하지 못했어요. 이 기기 기록을 다시 읽었어요';
+      setMsg(ok ? '새로 읽었어요' : fail); // 화면 읽기용 (aria-live)
+      hub.set?.(ok ? '' : fail); // 안내 줄: 평소 글자로 (목업 648줄) / 동기화 실패면 실패 문구를 잠깐 (목업에 없는 상태 — 동기화가 없는 목업)
+      if (ok) setStamp(clockNote()); // 머리 줄 끝난 시각
+      clear = setTimeout(() => { if (!alive) return; setMsg(''); if (!shown && !spinning) hub.set?.(''); }, 3000); // 다음 당기기도 다시 읽어 주게 비움
     };
     const opt = { passive: true };
     el.addEventListener('touchstart', start, opt); el.addEventListener('touchmove', move, opt);
     el.addEventListener('touchend', end, opt); el.addEventListener('touchcancel', reset, opt);
     return () => {
       alive = false; if (clear) clearTimeout(clear);
+      setBusy(false); // 기록 보기를 떠나면(다른 탭) 도는 표시도 끝냄: 돌아왔을 때 남아 있지 않게
       html.classList.remove('ptr-on');
       el.removeEventListener('touchstart', start); el.removeEventListener('touchmove', move);
       el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', reset);
     };
   }, [on]);
-  return { ref, ptrRef, busy, msg };
+  return { ref, ptrRef, busy, msg, hub, stamp };
 }
 
 const PAGE = 20; // 모션 목업 v1 C06: 처음 20장, 끝에 닿을 때마다 20장 더
@@ -379,7 +400,7 @@ export function Stats({ s }: { s: AppState }) {
     <main>
       <ScreenHeader
         title="기록"
-        actions={<button class="icon-btn round head-add" aria-label="운동 기록 직접 작성" title="운동 기록 직접 작성" onClick={() => go('#/stats/new')}><Icon name="plus" /></button>}
+        actions={<>{tab === 'log' && <span class="sub small ptr-stamp" data-testid="ptr-stamp" data-motion="C05">{ptr.stamp}</span>}<button class="icon-btn round head-add" aria-label="운동 기록 직접 작성" title="운동 기록 직접 작성" onClick={() => go('#/stats/new')}><Icon name="plus" /></button></>}
       />
       <div class="row tab-switcher" role="tablist" aria-label="기록 보기" style={{ gap: '6px', margin: '4px 0 10px' }}>
         {STATS_TABS.map((t, i) => (
@@ -397,8 +418,9 @@ export function Stats({ s }: { s: AppState }) {
       {tab === 'log' && (
         <div role="tabpanel" id="stats-panel-log" aria-labelledby="stats-tab-log" aria-label="운동 기록" ref={ptr.ref}>
           {/* C05: 당긴 만큼 고리가 돌고, 놓으면 돌며 다시 읽음 */}
-          <div ref={ptr.ptrRef} class={`ptr${ptr.busy ? ' busy show' : ''}`} data-motion="C05" data-testid="ptr" aria-hidden="true">
+          <div ref={ptr.ptrRef} class={`ptr${ptr.busy ? ' busy' : ''}`} data-motion="C05" data-testid="ptr" aria-hidden="true">
             <span class="ptr-ring" />
+            <PtrText hub={ptr.hub} />
           </div>
           <p class="sr-only" aria-live="polite" data-testid="ptr-live">{ptr.msg}</p>
           <div class="row between" style={{ alignItems: 'center', margin: '20px 0 10px' }}>

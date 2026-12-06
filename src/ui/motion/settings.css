@@ -9,7 +9,7 @@
 /* ---------- C08 점 3개 ---------- */
 /* C08 */
 .wdots { display: inline-flex; align-items: flex-end; gap: 3px; margin-left: 3px; height: 1em; vertical-align: baseline; }
-.wdots > i { display: block; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.wdots > i { display: block; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 
 /* ---------- C10 숫자 배지 ---------- */
 /* C10 */
@@ -17,14 +17,16 @@
 
 /* ---------- C14 흐르는 막대 ---------- */
 /* C14 */
-.sync-bar { position: relative; height: 4px; margin: 8px 0; border-radius: 2px; background: var(--card3); overflow: hidden; }
-.sync-bar > i { position: absolute; top: 0; bottom: 0; left: 0; width: 35%; border-radius: 2px; background: var(--acc-fill); }
+.sync-bar { position: relative; height: 6px; margin: 10px 0 8px; border-radius: 3px; background: var(--card2); overflow: hidden; } /* 목업 .indet 110줄 */
+.sync-bar > i { position: absolute; top: 0; bottom: 0; left: 0; width: 35%; border-radius: 3px; background: var(--acc); } /* 목업 111줄 */
 
 /* ---------- C17 읽은 만큼 차는 막대 ---------- */
 /* C17 */
-.read-bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 35; pointer-events: none; }
-.read-bar.wn-read { top: var(--safe-t, 0px); z-index: 60; } /* 새 기능 안내 시트 위: 홈 화면 앱 상태 표시줄 아래 */
-.read-bar > i { display: block; height: 100%; background: var(--acc-fill); transform: scaleX(0); transform-origin: left center; }
+.read-bar { position: fixed; top: var(--safe-t, 0px); left: 0; right: 0; height: 3px; background: var(--card2); z-index: 35; pointer-events: none; } /* 앱 정보 화면: 홈 화면 앱 상태 표시줄 아래. 목업 132줄 3px 회색 바탕 */
+.sheet.wn-sheet { padding-top: 0; } /* 시트 윗 여백은 머리 줄 안으로: sticky top:0 이 시트 윗변에 닿게 (여백이 시트에 있으면 막대가 16px 아래에 붙음) */
+.wn-sheet > .sheet-head { padding-top: 16px; }
+.read-bar.wn-read { position: sticky; top: 0; margin: 0 -16px; z-index: 5; } /* 새 기능 안내 시트 안 맨 위(시트 머리 바로 아래, 시트 안 글이 움직여도 붙어 있음). 시트 좌우 여백 16px 을 덮음 */
+.read-bar > i { display: block; height: 100%; background: var(--acc); transform: scaleX(0); transform-origin: left center; } /* 목업 133줄 (너비 대신 scaleX 로 채움) */
 
 /* ---------- C09 넘기는 카드 + 점 ---------- */
 /* C09 */
@@ -37,8 +39,8 @@
 .wn-dots > :last-child { margin-right: auto; }
 .wn-dots > .wn-dot { flex: none; }
 .wn-dots > .wn-dot { min-width: 44px; padding: 0; border: 0; background: transparent; }
-.wn-dots > .wn-dot > i { display: block; width: 8px; height: 8px; border-radius: 4px; background: var(--dim); }
-.wn-dots > .wn-dot[aria-current="true"] > i { width: 22px; background: var(--acc-fill); }
+.wn-dots > .wn-dot > i { display: block; width: 8px; height: 8px; border-radius: 4px; background: var(--card3); } /* 목업 128줄 */
+.wn-dots > .wn-dot[aria-current="true"] > i { width: 22px; background: var(--acc); } /* 목업 129줄 */
 
 /* ---------- C31 스위치 ---------- */
 /* C31 */
@@ -69,16 +71,13 @@ button.chip.radio[aria-checked="true"] .rd-circle > i { transform: scale(1); }
   .num-badge { animation: s-pop .45s cubic-bezier(.2, 1.6, .4, 1) both; }
   /* C14 */
   .sync-bar > i { animation: s-flow 1.2s ease-in-out infinite; }
-  /* C17 */
-  .read-bar > i { transition: transform .1s linear; }
   /* C09 */
   .wn-sheet .wn-list { scroll-behavior: smooth; }
   .wn-dots > .wn-dot > i { transition: width .25s ease, background-color .25s ease; }
   /* C31 */
-  .sw-track { transition: background-color .2s, border-color .2s; }
+  .sw-track { transition: background-color .2s; }
   .sw-track > i { transition: transform .2s; }
   /* C33 */
-  .rd-circle { transition: border-color .25s; }
   .rd-circle > i { transition: transform .25s cubic-bezier(.2, 1.4, .4, 1); }
 
   @keyframes s-spin { to { transform: rotate(360deg); } }

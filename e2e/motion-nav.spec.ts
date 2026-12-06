@@ -81,6 +81,18 @@ test('C11 새 기능 파란 점이 한 번 맥박친다', async ({ page }) => {
   expect(durSec(s.dur)).toBeCloseTo(0.9, 2);
   const it = await dot.evaluate((el) => getComputedStyle(el).animationIterationCount);
   expect(it).toBe('1');
+  // 맥박 색 (목업 344줄): 시작 rgba(59,130,246,.7) 에서 끝 투명(rgba(59,130,246,0))까지 12px 퍼짐
+  const kf = await page.evaluate(() => {
+    for (const sh of Array.from(document.styleSheets)) for (const r of Array.from(sh.cssRules)) if (r instanceof CSSKeyframesRule && r.name === 'ndot-once') return Array.from(r.cssRules).map((x) => x.cssText);
+    return [];
+  });
+  expect(kf.length).toBe(2);
+  expect(kf[0]).toMatch(/rgba\(59, 130, 246, 0\.7\)|#3b82f6b3/); // 크로미움은 알파 있는 색을 8자리 16진수로 적어 줌 (b3 = .7)
+  expect(kf[1]).toMatch(/rgba\(59, 130, 246, 0\)|#3b82f600/);
+  expect(kf[1]).toContain('12px');
+  // 점 자체: 9px, 강조색 (목업 49줄)
+  const acc = await page.evaluate(() => { const d = document.createElement('i'); d.style.color = 'var(--acc)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; });
+  expect(await dot.evaluate((el) => { const c = getComputedStyle(el); return [c.width, c.height, c.backgroundColor]; })).toEqual(['9px', '9px', acc]);
 });
 
 test('C15 플랜 단계 선이 1-2-3 으로 차오른다', async ({ page }) => {
@@ -90,11 +102,20 @@ test('C15 플랜 단계 선이 1-2-3 으로 차오른다', async ({ page }) => {
   await expect(steps).toHaveAttribute('data-step', '1');
   await expect(steps).toContainText('3단계 중 1단계');
   expect(durSec((await style(page, '.pstep-seg', '::after')).tdur)).toBeCloseTo(0.45, 2);
+  // 선은 너비로 차오름 (목업 269줄 width .45s), 점은 색 전환 없음 (목업에 없음), 크기 28px (목업 82줄), 채움 var(--acc) (목업 85줄)
+  const pseudo = await page.locator('.pstep-seg').first().evaluate((el) => { const c = getComputedStyle(el, '::after'); return { prop: c.transitionProperty, bg: c.backgroundColor }; });
+  expect(pseudo.prop).toBe('width');
+  const accRgb = await page.evaluate(() => { const d = document.createElement('i'); d.style.color = 'var(--acc)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; });
+  expect(pseudo.bg).toBe(accRgb);
+  expect(await page.locator('.pstep-dot').first().evaluate((el) => { const c = getComputedStyle(el); return [c.width, c.height, parseFloat(c.transitionDuration)]; })).toEqual(['28px', '28px', 0]);
+  const fillRatio = (i: number) => page.locator('.pstep-seg').nth(i).evaluate((el) => parseFloat(getComputedStyle(el, '::after').width) / el.getBoundingClientRect().width);
+  expect(await fillRatio(0)).toBe(0);
   await pickPart(page, '등');
   await expect(steps).toHaveAttribute('data-step', '2');
   await expect(steps).toContainText('3단계 중 2단계');
   await page.waitForTimeout(700);
-  expect((await style(page, '.pstep-seg', '::after')).transform).toMatch(/^matrix\(1,/);
+  await expect.poll(() => fillRatio(0)).toBeCloseTo(1, 1); // 1 → 2 단계: 첫 선이 가득
+  expect(await fillRatio(1)).toBe(0);
   await page.getByRole('button', { name: '플랜 만들기', exact: true }).click();
   await expect(page.getByRole('region', { name: '생성된 플랜' })).toBeVisible();
   await expect(steps).toHaveAttribute('data-step', '3');

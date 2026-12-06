@@ -65,10 +65,18 @@ const touch = (page: Page, type: 'touchstart' | 'touchmove' | 'touchend', y: num
   Object.defineProperty(ev, 'touches', { value: yy === null ? [] : [{ identifier: 1, clientX: 120, clientY: yy, target: el }] });
   el.dispatchEvent(ev);
 }, [type, y] as const);
+/** 안내 줄(C05): 높이, 고리 회전각(deg)·인라인 --rot·--pull, 고리 크기·테두리, 애니메이션, 글자 */
 const ptrStyle = (page: Page) => page.getByTestId('ptr').evaluate((el) => {
-  const ring = getComputedStyle(el.querySelector('.ptr-ring')!);
-  return { h: el.getBoundingClientRect().height, transform: ring.transform, anim: ring.animationName, tdur: getComputedStyle(el).transitionDuration };
+  const ringEl = el.querySelector('.ptr-ring') as HTMLElement;
+  const ring = getComputedStyle(ringEl);
+  const m = new DOMMatrix(ring.transform === 'none' ? undefined : ring.transform);
+  return { h: el.getBoundingClientRect().height, transform: ring.transform, angle: Math.round((Math.atan2(m.b, m.a) * 180) / Math.PI), rot: (el as HTMLElement).style.getPropertyValue('--rot'), pull: (el as HTMLElement).style.getPropertyValue('--pull'),
+    ring: { w: ring.width, h: ring.height, bw: ring.borderTopWidth, bc: ring.borderTopColor, rc: ring.borderRightColor }, anim: ring.animationName, tdur: getComputedStyle(el).transitionDuration,
+    txt: el.querySelector('.ptr-txt')?.textContent ?? '', fs: getComputedStyle(el).fontSize };
 });
+const URL_ = 'https://script.google.com/macros/s/AKfycbzTEST' + 'a'.repeat(30) + '/exec';
+const KEY = 'K'.repeat(36) + 'Z9x8';
+const PTR_IDLE = '아래로 끌면 다시 읽어요';
 /** C03: 화면 묶음(js) 요청을 붙잡은 채 기록 화면으로 → 뼈대 막대 스타일. 놓으면 화면이 열림 */
 async function skeletonStyles(page: Page) {
   const held: Route[] = [];
@@ -82,7 +90,7 @@ async function skeletonStyles(page: Page) {
   await page.evaluate(() => { location.hash = '#/stats'; });
   const bars = page.locator('main.skel .skel-bar[data-motion="C03"]');
   await expect(bars.first()).toBeVisible();
-  const st = await bars.evaluateAll((els) => els.map((b) => ({ bar: getComputedStyle(b).animationName, after: getComputedStyle(b, '::after').animationName, dur: getComputedStyle(b, '::after').animationDuration, overflow: getComputedStyle(b).overflow })));
+  const st = await bars.evaluateAll((els) => els.map((b) => ({ bar: getComputedStyle(b).animationName, after: getComputedStyle(b, '::after').animationName, dur: getComputedStyle(b, '::after').animationDuration, overflow: getComputedStyle(b).overflow, img: getComputedStyle(b, '::after').backgroundImage })));
   hold = false;
   for (const r of held.splice(0)) await r.continue();
   await expect(page.locator('main.skel')).toHaveCount(0); // 받으면 뼈대 대신 기록 화면
@@ -139,11 +147,30 @@ test('C27 별점: 고른 별까지 80ms 간격으로 차례로 채워지며 톡 
   await expect(star(d, 4)).toHaveAttribute('aria-checked', 'true');
   await expect(star(d, 3)).toHaveAttribute('aria-checked', 'false');
   await expect(star(d, 4)).toBeFocused();
+  // 하나만 고르기 표준 (내 수준과 같음): ↓ = 다음(4 → 5), ↑ = 이전(5 → 4), ← = 이전(4 → 3)
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(async () => (await idbGet(page, 'today1'))?.rating).toBe(5);
+  await expect(star(d, 5)).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(async () => (await idbGet(page, 'today1'))?.rating).toBe(4);
+  await expect(star(d, 4)).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(async () => (await idbGet(page, 'today1'))?.rating).toBe(3);
 });
 
-test('C05 끌어서 다시 읽기: 당긴 만큼 고리가 돌고, 놓으면 돌며 다시 읽고 알린다', async ({ page }) => {
+test('C05 끌어서 다시 읽기: 평소 30px 안내 줄, 당긴 만큼 고리가 돌고(px × 5deg), 놓으면 돌며 다시 읽고 끝난 시각을 보인다', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await boot(page);
+  // 평소에도 맨 위에 30px 안내 줄 (목업 227줄): 글자·고리(18px·선 2px·강조색·오른쪽만 투명, 목업 229줄)
+  const tok = await page.evaluate(() => { const d = document.createElement('i'); d.style.color = 'var(--acc)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; });
+  const rest = await ptrStyle(page);
+  expect(rest.h).toBe(30);
+  expect(rest.txt).toBe(PTR_IDLE);
+  expect(rest.fs).toBe('12px');
+  expect(rest.ring).toEqual({ w: '18px', h: '18px', bw: '2px', bc: tok, rc: 'rgba(0, 0, 0, 0)' });
+  await expect(page.getByTestId('ptr-txt')).toBeVisible();
+  await expect(page.getByTestId('ptr')).toHaveAttribute('aria-hidden', 'true'); // 화면 읽기는 아래 aria-live 줄이 맡음
+  await expect(page.getByTestId('ptr-stamp')).toHaveText('방금 갱신'); // 머리 줄 오른쪽 (목업 423줄)
   // 화면이 모르는 새 기록을 저장소에 직접 넣음 → 다시 읽어야 보임
   await idbPut(page, 'workouts', [done('late1', '나중에 넣은 운동', 2026, 11, 16)]);
   await expect(page.getByRole('button', { name: /^나중에 넣은 운동,/ })).toHaveCount(0);
@@ -151,8 +178,11 @@ test('C05 끌어서 다시 읽기: 당긴 만큼 고리가 돌고, 놓으면 돌
   await touch(page, 'touchstart', 100);
   await touch(page, 'touchmove', 160); // 30px 당김 (손가락 이동의 절반)
   const mid = await ptrStyle(page);
-  expect(mid.h).toBeGreaterThan(20);
-  expect(mid.transform).not.toBe('none'); // 당긴 만큼 회전
+  expect(Math.round(mid.h)).toBe(60); // 안내 줄 30px + 당긴 30px
+  expect(mid.pull).toBe('30px');
+  expect(mid.rot).toBe('150deg'); // 당긴 1px 당 5deg (목업 645줄)
+  expect(mid.angle).toBe(150);
+  expect(mid.txt).toBe(PTR_IDLE); // 당기는 동안에도 글자는 그대로 (목업 650줄)
   expect(parseFloat(mid.tdur)).toBe(0); // 당기는 동안은 손가락을 바로 따라옴
   // 브라우저 기본 새로 고침과 겹치지 않게: 기록 보기 동안 html.ptr-on → overscroll-behavior-y: contain.
   // Windows 용 Playwright WebKit 은 이 속성 자체를 모름(CSS.supports false, 실제 iOS 사파리 16+ 는 앎) → 그 엔진에선 클래스만 확인
@@ -160,21 +190,70 @@ test('C05 끌어서 다시 읽기: 당긴 만큼 고리가 돌고, 놓으면 돌
   expect(ob.on).toBe(true);
   if (ob.sup) expect(ob.v).toBe('contain');
   await touch(page, 'touchmove', 260); // 손가락 160px → 80px 이지만 최대 70px 에서 멈춤 (목업 651줄)
-  expect(Math.round((await ptrStyle(page)).h)).toBe(70);
+  const max = await ptrStyle(page);
+  expect(Math.round(max.h)).toBe(100); // 30 + 70
+  expect(max.rot).toBe('350deg');
   const t0 = Date.now();
   await touch(page, 'touchend', null);
   await expect(page.getByTestId('ptr')).toHaveClass(/busy/);
   const spin = await ptrStyle(page);
   expect(spin.anim).toBe('ptr-spin');
+  expect(spin.txt).toBe('다시 읽는 중…'); // 목업 647줄
   expect(parseFloat(spin.tdur)).toBeGreaterThan(0); // 놓은 뒤 높이는 부드럽게
-  await expect.poll(async () => Math.round((await ptrStyle(page)).h)).toBe(34); // 다시 읽는 동안 고리 칸 높이 34px (목업 647줄)
+  await expect.poll(async () => Math.round((await ptrStyle(page)).h)).toBe(64); // 다시 읽는 동안 안내 줄 30px + 34px (목업 227·647줄 calc(30px + setPull(34)))
   await expect(page.getByTestId('ptr-live')).toHaveText('새로 읽었어요');
   await expect(page.getByTestId('ptr')).not.toHaveClass(/busy/);
   expect(Date.now() - t0).toBeGreaterThanOrEqual(850); // 최소 900ms 돎 (측정 여유 50ms, 목업 648줄)
+  await expect(page.getByTestId('ptr-stamp')).toHaveText('12:00:00 갱신'); // 머리 줄 끝난 시각 (시각을 12시로 고정함, 목업 648줄)
+  await expect(page.getByTestId('ptr-txt')).toHaveText(PTR_IDLE); // 안내 줄은 평소 글자로 (목업 648줄)
+  await expect.poll(async () => Math.round((await ptrStyle(page)).h)).toBe(30); // 놓은 뒤 높이가 .25초 걸려 안내 줄 30px 로 돌아옴
   await expect(page.getByRole('button', { name: /^나중에 넣은 운동,/ })).toBeVisible();
-  // 문턱 못 넘기면 다시 읽지 않음
-  await touch(page, 'touchstart', 100); await touch(page, 'touchmove', 190); await touch(page, 'touchend', null); // 45px < 문턱 50px
+  await page.waitForTimeout(3200);
+  await expect(page.getByTestId('ptr-stamp')).toHaveText('12:00:00 갱신'); // 끝난 시각은 남음
+  // 문턱 못 넘기면 다시 읽지 않음, 글자는 평소로
+  await touch(page, 'touchstart', 100); await touch(page, 'touchmove', 190);
+  await expect(page.getByTestId('ptr-txt')).toHaveText(PTR_IDLE);
+  await touch(page, 'touchend', null); // 45px < 문턱 50px
   await expect(page.getByTestId('ptr')).not.toHaveClass(/busy/);
+  await expect(page.getByTestId('ptr-txt')).toHaveText(PTR_IDLE);
+});
+
+test('C05 동기화가 켜져 있는데 실패하면 실패 문구가 보이는 글자로 나오고 기록은 다시 읽는다', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await boot(page);
+  await page.route(URL_, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: false, error: 'bad_key' }) }));
+  await page.evaluate(([u, k]) => { localStorage.setItem('send.cfg', `${u}#${k}`); localStorage.setItem('sync.on', '1'); }, [URL_, KEY]);
+  await idbPut(page, 'workouts', [done('late1', '나중에 넣은 운동', 2026, 11, 16)]);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await touch(page, 'touchstart', 100); await touch(page, 'touchmove', 260); await touch(page, 'touchend', null);
+  const fail = '동기화하지 못했어요. 이 기기 기록을 다시 읽었어요';
+  await expect(page.getByTestId('ptr-txt')).toHaveText(fail);
+  await expect(page.getByTestId('ptr-live')).toHaveText(fail);
+  await expect(page.getByRole('button', { name: /^나중에 넣은 운동,/ })).toBeVisible(); // 실패해도 이 기기 기록은 다시 읽음
+});
+
+test('C05 당김·다시 읽는 중에 다른 탭으로 갔다 와도 도는 표시가 남지 않는다', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await boot(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  // 당기다가(놓지 않고) 탭 이동 → 복귀: 당김 흔적·도는 표시 없음
+  await touch(page, 'touchstart', 100); await touch(page, 'touchmove', 200);
+  await page.getByRole('tab', { name: '요약' }).click();
+  await page.getByRole('tab', { name: '운동 기록' }).click();
+  let s = await ptrStyle(page);
+  expect([s.h, s.rot, s.pull, s.anim, s.txt]).toEqual([30, '', '', 'none', PTR_IDLE]);
+  await expect(page.getByTestId('ptr')).not.toHaveClass(/busy|pulling/);
+  // 놓아서 다시 읽는 중에 탭 이동 → 바로 복귀: 도는 표시 없음, 글자는 평소
+  await touch(page, 'touchstart', 100); await touch(page, 'touchmove', 260); await touch(page, 'touchend', null);
+  await expect(page.getByTestId('ptr')).toHaveClass(/busy/);
+  await page.getByRole('tab', { name: '요약' }).click();
+  await page.getByRole('tab', { name: '운동 기록' }).click();
+  await expect(page.getByTestId('ptr')).not.toHaveClass(/busy/);
+  s = await ptrStyle(page);
+  expect([s.h, s.anim, s.txt]).toEqual([30, 'none', PTR_IDLE]);
+  await page.waitForTimeout(1300); // 떠난 사이 끝난 다시 읽기가 돌아온 화면을 다시 돌리거나 글자를 바꾸지 않음
+  await expect(page.getByTestId('ptr')).not.toHaveClass(/busy/);
+  expect((await ptrStyle(page)).txt).toBe(PTR_IDLE);
 });
 
 test('C06 끝에 닿으면 더 나타남: 20장씩, 새로 붙은 카드는 0.35초 떠오름', async ({ page }) => {
@@ -213,7 +292,7 @@ test('C03 빛줄기 불러오기 틀: 뼈대 막대 위로 빛 띠가 1.3초마�
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const st = await skeletonStyles(page);
   expect(st.length).toBeGreaterThan(0);
-  for (const x of st) expect(x).toEqual({ bar: 'none', after: 'skel-sweep', dur: '1.3s', overflow: 'hidden' }); // 깜빡임 대신 빛줄기
+  for (const x of st) expect(x).toEqual({ bar: 'none', after: 'skel-sweep', dur: '1.3s', overflow: 'hidden', img: expect.stringContaining('rgba(255, 255, 255, 0.14)') }); // 깜빡임 대신 빛줄기 (목업 224줄 색 rgba(255,255,255,.14))
 });
 
 test('C27·C05·C06·C03 줄이기 설정: 움직임 없이 끝 상태가 바로, 기능은 그대로', async ({ page }) => {
@@ -232,12 +311,16 @@ test('C27·C05·C06·C03 줄이기 설정: 움직임 없이 끝 상태가 바로
   await expect.poll(async () => (await idbGet(page, 'today1'))?.rating).toBe(5);
   // C05
   await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.getByTestId('ptr-txt')).toHaveText(PTR_IDLE); // 글자는 줄이기에서도 보임 (움직임만 끔)
   await touch(page, 'touchstart', 100); await touch(page, 'touchmove', 260);
   expect((await ptrStyle(page)).transform).toBe('none');
+  await expect(page.getByTestId('ptr-txt')).toHaveText(PTR_IDLE);
   await touch(page, 'touchend', null);
   await expect(page.getByTestId('ptr')).toHaveClass(/busy/);
   expect((await ptrStyle(page)).anim).toBe('none');
+  await expect(page.getByTestId('ptr-txt')).toHaveText('다시 읽는 중…');
   await expect(page.getByTestId('ptr-live')).toHaveText('새로 읽었어요');
+  await expect(page.getByTestId('ptr-stamp')).toHaveText('12:00:00 갱신');
   // C06
   await expect(cards(page)).toHaveCount(20);
   await pressMore(page);

@@ -20,20 +20,19 @@
 @keyframes rate-pop-a { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
 @keyframes rate-pop-b { 0% { transform: scale(1); } 50% { transform: scale(1.3); } 100% { transform: scale(1); } }
 
-/* C05 끌어서 다시 읽기: 당긴 만큼 높이가 생기고 고리가 돎 (--turn, 당기는 동안 Stats.tsx 가 인라인으로 넣음), 놓은 뒤에는 계속 돎 */
+/* C05 끌어서 다시 읽기: 기록 탭 맨 위에 평소에도 30px 안내 줄(목업 227줄). 당긴 만큼(--pull) 높이가 늘고 고리는 당긴 px × 5deg 돎(--rot, 목업 645줄, Stats.tsx 가 인라인으로 넣음), 놓은 뒤에는 계속 돎 */
 html.ptr-on { overscroll-behavior-y: contain; } /* 기록 보기 동안 브라우저 기본 당겨서 새로 고침을 막음 (Stats.tsx 가 붙였다 뗌) */
-.ptr { height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--sub); }
-.ptr.busy { height: 34px; --ready: 1; } /* 다시 읽는 동안 고리 칸 높이 (목업 setPull(34)) */
-.ptr-ring { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--acc); opacity: 0; }
-.ptr.show .ptr-ring { opacity: calc(.4 + .6 * var(--ready, 0)); }
+.ptr { display: flex; align-items: center; justify-content: center; gap: 8px; height: calc(30px + var(--pull, 0px)); overflow: hidden; color: var(--sub); font-size: 12px; }
+.ptr.busy { --pull: 34px; } /* 다시 읽는 동안 (목업 setPull(34): 안내 줄 30px 위에 34px 더) */
+.ptr-ring { width: 18px; height: 18px; border: 2px solid var(--acc); border-right-color: transparent; border-radius: 50%; flex: none; }
 @media (prefers-reduced-motion: no-preference) {
   /* C05 */
   .ptr { transition: height .25s; }
-  .ptr.pulling { transition: none; } /* 당기는 동안은 손가락을 바로 따라옴, 놓을 때만 부드럽게 */
-  .ptr .ptr-ring { transform: rotate(var(--turn, 0turn)); }
+  .ptr.pulling { transition: none; } /* 당기는 동안은 손가락을 바로 따라옴, 놓을 때만 부드럽게 (목업 .drag) */
+  .ptr .ptr-ring { transform: rotate(var(--rot, 0deg)); }
   .ptr.busy .ptr-ring { animation: ptr-spin .8s linear infinite; }
 }
-@keyframes ptr-spin { from { transform: rotate(0turn); } to { transform: rotate(1turn); } }
+@keyframes ptr-spin { to { transform: rotate(360deg); } }
 
 /* C06 끝에 닿으면 더 나타남: 끝 표시 + 키보드·화면 읽기용 [더 보기] */
 .log-more { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 8px 0 16px; color: var(--sub); }
@@ -50,6 +49,6 @@ main.skel .skel-bar { position: relative; overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   /* C03 */
   main.skel .skel-bar { animation: none; }
-  main.skel .skel-bar::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 14%, transparent), transparent); animation: skel-sweep 1.3s ease-in-out infinite; }
+  main.skel .skel-bar::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .14), transparent); animation: skel-sweep 1.3s ease-in-out infinite; }
 }
 @keyframes skel-sweep { to { transform: translateX(100%); } }

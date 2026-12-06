@@ -173,6 +173,11 @@ test('C24 운동 화면 무게 칸에 잘못된 값을 넣으면 그 칸이 흔�
   const w = page.getByLabel('바벨 벤치프레스 1세트 무게', { exact: true });
   await w.click();
   await w.pressSequentially('-'); // 숫자가 아님
+  // 빨간 테두리 표식(aria-invalid)과 보이는 이유 줄 (목업 571·573줄 .bad + .row-msg). 0 이하·500 초과 기준은 넣지 않음 (0 은 맨몸 운동, 500 상한은 데이터 규칙 — applied_exceptions.json)
+  await expect(w).toHaveAttribute('aria-invalid', 'true');
+  const why = page.getByRole('alert').filter({ hasText: '숫자만 넣을 수 있어요' });
+  await expect(why).toBeVisible();
+  await expect(w).toHaveAttribute('aria-describedby', (await why.getAttribute('id'))!);
   await expect(w).toHaveAttribute('data-motion', 'C24');
   await expect(w).toHaveClass(/shake/);
   expect(await w.evaluate((el) => [getComputedStyle(el).animationName, getComputedStyle(el).animationDuration])).toEqual(['wk-c24-shake', '0.3s']);
@@ -186,9 +191,19 @@ test('C24 운동 화면 무게 칸에 잘못된 값을 넣으면 그 칸이 흔�
   await w.pressSequentially('y');
   await expect(w).toHaveClass(/shake/);
   // 맞는 값이면 흔들리지 않음
+  await expect(w).toHaveAttribute('aria-invalid', 'true');
   await w.fill('50');
   await expect(w).toHaveValue('50');
   await expect(w).not.toHaveClass(/shake/);
+  await expect(w).not.toHaveAttribute('aria-invalid', 'true'); // 맞는 값이 되면 표식·이유 줄이 사라짐 (목업 574줄)
+  await expect(why).toHaveCount(0);
+  // 잘못된 값을 두고 칸을 벗어나도 이유 줄이 남지 않음 (칸은 저장된 값으로 돌아감)
+  await w.fill('z');
+  await expect(why).toBeVisible();
+  await w.blur();
+  await expect(why).toHaveCount(0);
+  await expect(w).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(w).toHaveValue('50');
 });
 
 test('C28 볼륨 숫자가 위로 굴러가고 화면 읽기는 전체 값을 한 번', async ({ page }) => {

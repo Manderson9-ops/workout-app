@@ -74,7 +74,7 @@ export function ChangeLines({ lines, full }: { lines: string[]; full?: boolean }
   );
 }
 
-/** 모션 목업 v1 C17: [모두 보기]로 펼친 긴 글을 읽은 만큼 차는 막대 (시트가 스크롤되는 만큼). 맨 위는 홈 화면 앱 상태 표시줄을 피함(css top = var(--safe-t)) */
+/** 모션 목업 v1 C17: [모두 보기]로 펼친 긴 글을 읽은 만큼 차는 막대 (시트가 스크롤되는 만큼). 막대는 시트 안 맨 위(시트 머리 바로 아래, css position: sticky; top: 0)에 붙음 */
 function SheetReadBar({ host }: { host: { current: HTMLElement | null } }) {
   const fill = useRef<HTMLElement>(null);
   useEffect(() => {

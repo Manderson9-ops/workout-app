@@ -16,24 +16,23 @@ nav.nav a:not(.on):active { opacity: .6; } /* 누르는 중 표시는 배경 대
 }
 
 /* C11 점 한 번 맥박 (초록 '운동 중' 점은 그대로): 나타날 때 고리가 한 번 퍼짐 */
-@keyframes ndot-once { 0% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 2px var(--acc-soft); } 100% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 12px transparent; } }
+@keyframes ndot-once { 0% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 0 rgba(59, 130, 246, .7); } 100% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 12px rgba(59, 130, 246, 0); } } /* 목업 344줄: 시작 파랑 .7 → 끝 투명 (앞 2px 은 점 둘레 배경색 고리) */
 @media (prefers-reduced-motion: no-preference) {
   .ndot[data-motion="C11"]:not(.live) { animation: ndot-once .9s ease-out 1; }
 }
 
-/* C15 플랜 1-2-3 단계 선: 번호 점 3개 + 선 2칸. 단계가 오르면 선이 .45s 에 걸쳐 채워짐 */
+/* C15 플랜 1-2-3 단계 선: 번호 점 3개(28px) + 선 2칸. 단계가 오르면 선이 .45s 에 걸쳐 채워짐 (목업 82~86줄) */
 .pstep { display: flex; align-items: center; margin: 2px 4px 12px; }
-.pstep-dot { flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--card2); color: var(--sub); font-weight: 800; font-size: 14px; }
-.pstep-dot.on { background: var(--acc-fill); color: var(--on-acc); }
+.pstep-dot { flex: none; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--card2); color: var(--sub); font-weight: 800; font-size: 13px; }
+.pstep-dot.on { background: var(--acc-fill); color: #fff; }
 .pstep-seg { flex: 1; min-width: 0; height: 4px; margin: 0 6px; border-radius: 2px; background: var(--card2); overflow: hidden; }
-.pstep-seg::after { content: ''; display: block; height: 100%; background: var(--acc-fill); transform-origin: left center; transform: scaleX(0); }
-.pstep-seg.fill::after { transform: scaleX(1); }
+.pstep-seg::after { content: ''; display: block; height: 100%; width: 0; background: var(--acc); }
+.pstep-seg.fill::after { width: 100%; }
 @media (prefers-reduced-motion: no-preference) {
-  .pstep-dot { transition: background-color .45s ease, color .45s ease; }
-  .pstep-seg::after { transition: transform .45s ease; }
+  .pstep-seg::after { transition: width .45s ease; } /* 점 색 전환은 목업에 없어 없음 */
 }
 
-/* C30 즐겨찾기 별 튐: 켜질 때 1 → 1.3 → 1 (.4s) */
+/* C30 즐겨찾기 별 튐: 켜질 때 1 → 1.4 → 1 (.4s) */
 @keyframes fav-pop { 0% { transform: scale(1); } 50% { transform: scale(1.4); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: no-preference) {
   [data-motion="C30"] .icon { transition: fill .2s; }
@@ -47,5 +46,4 @@ nav.nav a:not(.on):active { opacity: .6; } /* 누르는 중 표시는 배경 대
 .bodymap .seg.bm-seg button.on { background: transparent; }
 @media (prefers-reduced-motion: no-preference) {
   .bm-seg-ind { transition: transform .25s ease; }
-  .bodymap .seg.bm-seg button { transition: color .25s ease; }
 }

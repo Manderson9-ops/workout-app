@@ -43,8 +43,11 @@ function LevelRadios({ value, onPick }: { value: string; onPick: (l: Level) => P
   const [cur, setCur] = useState(value);
   const curRef = useRef(value);
   const pend = useRef(0); // 저장 중인 고르기 수: 저장하는 동안 도착하는 앞선 저장의 값이 방금 고른 칸을 되돌리지 않게 함
-  useEffect(() => { if (pend.current > 0) return; curRef.current = value; setCur(value); }, [value]);
-  const pick = (n: Level) => { curRef.current = n; setCur(n); pend.current++; onPick(n).catch(() => { curRef.current = value; setCur(value); }).finally(() => { pend.current--; }); };
+  const saved = useRef(value); // 지금 저장된 값 (실패 때 되돌릴 곳 — 고를 때의 옛 값이 아니라 가장 새 값)
+  saved.current = value;
+  const sync = () => { curRef.current = saved.current; setCur(saved.current); };
+  useEffect(() => { if (pend.current === 0) sync(); }, [value]);
+  const pick = (n: Level) => { curRef.current = n; setCur(n); pend.current++; onPick(n).catch(sync).finally(() => { pend.current--; if (pend.current === 0 && curRef.current !== saved.current) sync(); }); };
   const move = (e: KeyboardEvent) => {
     const k = e.key;
     const d = k === 'ArrowRight' || k === 'ArrowDown' ? 1 : k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : 0;

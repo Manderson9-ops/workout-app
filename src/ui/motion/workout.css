@@ -1,8 +1,11 @@
 /* 모션 목업 v1 그룹 W (운동 화면·알림·입력 오류). 움직임은 전부 prefers-reduced-motion: no-preference 안에서만 — 줄이기면 끝 모양이 바로 보임 */
 
+/* C24 이유 줄 (목업 .row-msg 68줄, 12px): 숫자가 아닌 값이 들어와 있는 동안 칸 아래에 보임 (components.tsx NumInput) */
+.field-err.num-err { margin: 4px 0 0; font-size: 12px; font-weight: 600; line-height: 1.3; text-align: center; }
+
 /* 레이아웃만 (움직임 없음): 색종이 덮개, 굴러가는 숫자 칸 */
 .paper-burst { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
-/* 조각 하나: 8×12px, 둥근 모서리 2px (목업 .fx i). 출발 자리(left·top)와 색·--dx·--dy·--rot·지연은 finishFlow.ts 가 조각마다 넣음 */
+/* C21 조각 하나: 8×12px, 둥근 모서리 2px (목업 .fx i). 출발 자리(left·top)와 색·--dx·--dy·--rot·지연은 finishFlow.ts 가 조각마다 넣음 */
 .paper-burst i { position: absolute; width: 8px; height: 12px; border-radius: 2px; }
 /* 글자는 css 로 그려 복사·textContent 에는 화면 읽기용 값 한 번만 남김. 아래 -.2em 은 숫자 칸의 맨 아래를 글자 밑줄에 맞추려는 보정 */
 .num.roll { position: relative; display: inline-flex; align-items: flex-start; height: 1em; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -15,7 +18,7 @@
   /* C13 세트 진행 막대: 0.4초 동안 너비가 부드럽게 변함 */
   .progress > div[data-motion="C13"] { transition: width .4s ease; }
 
-  /* C19 C20 C25 세트 완료: 초록이 가운데서 퍼지고(C20 0.3초), 체크 선이 그려지고(C19 0.45초), 버튼이 1.15배로 튐(C25 0.35초). 방금 완료한 세트에만 just-done */
+  /* C19 C20 C25 세트 완료: 초록이 가운데서 퍼지고(C20 .35초), 체크 선이 그려지고(C19 0.45초), 버튼이 1.15배로 튐(C25 0.35초). 방금 완료한 세트에만 just-done */
   /* C25 */
   .check.done.just-done { animation: wk-c25-pop .35s ease-out; }
   /* C20 */

@@ -27,7 +27,7 @@ let lastFinishAt: { x: number; y: number; t: number } | null = null;
 if (typeof document !== 'undefined') {
   document.addEventListener('click', (e) => {
     const b = e.target instanceof Element ? e.target.closest('button') : null;
-    if (!b || !/끝내기/.test(b.textContent ?? '')) return;
+    if (!b || (b.textContent ?? '').trim() !== '끝내기') return; // 글자가 정확히 [끝내기]인 버튼만 (위쪽 버튼·확인 창 버튼)
     const r = b.getBoundingClientRect();
     lastFinishAt = { x: r.left + r.width / 2, y: r.top + r.height / 2, t: Date.now() };
   }, true);
