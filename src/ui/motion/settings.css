@@ -1,0 +1,86 @@
+/* 모션 목업 v1 — 설정 묶음 (S): C01 C08 C09 C10 C14 C17 C18 C31 C33
+ * 움직임(animation·transition)은 모두 prefers-reduced-motion: no-preference 안에만 둔다. 줄이기 설정이면 끝 모양이 바로 보임 */
+
+/* ---------- C01·C18 버튼 안 회전 원 ---------- */
+/* C01 C18 */
+/* C18 새 버전 확인 버튼 안 회전 원 (C01 과 같은 .s-spin) */
+.s-spin { display: inline-block; flex: none; width: 14px; height: 14px; box-sizing: border-box; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; }
+
+/* ---------- C08 점 3개 ---------- */
+/* C08 */
+.wdots { display: inline-flex; align-items: flex-end; gap: 3px; margin-left: 3px; height: 1em; vertical-align: baseline; }
+.wdots > i { display: block; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+
+/* ---------- C10 숫자 배지 ---------- */
+/* C10 */
+.num-badge { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 8px; border-radius: 10px; background: var(--acc-fill); color: var(--on-acc); font-size: 12px; font-weight: 700; vertical-align: 2px; }
+
+/* ---------- C14 흐르는 막대 ---------- */
+/* C14 */
+.sync-bar { position: relative; height: 4px; margin: 8px 0; border-radius: 2px; background: var(--card3); overflow: hidden; }
+.sync-bar > i { position: absolute; top: 0; bottom: 0; left: 0; width: 35%; border-radius: 2px; background: var(--acc-fill); }
+
+/* ---------- C17 읽은 만큼 차는 막대 ---------- */
+/* C17 */
+.read-bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 35; pointer-events: none; }
+.read-bar > i { display: block; height: 100%; background: var(--acc-fill); transform: scaleX(0); transform-origin: left center; }
+
+/* ---------- C09 넘기는 카드 + 점 ---------- */
+/* C09 */
+.wn-sheet .wn-list { flex-direction: row; gap: 12px; overflow-x: auto; overflow-y: hidden; position: relative; scroll-snap-type: x mandatory; align-items: flex-start; overscroll-behavior-x: contain; scrollbar-width: none; }
+.wn-sheet .wn-list::-webkit-scrollbar { display: none; }
+.wn-sheet .wn-list > .wn-entry { flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: start; }
+.wn-dots { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-top: 4px; }
+.wn-dots::-webkit-scrollbar { display: none; }
+.wn-dots > :first-child { margin-left: auto; }
+.wn-dots > :last-child { margin-right: auto; }
+.wn-dots > .wn-dot { flex: none; }
+.wn-dots > .wn-dot { min-width: 44px; padding: 0; border: 0; background: transparent; }
+.wn-dots > .wn-dot > i { display: block; width: 8px; height: 8px; border-radius: 4px; background: var(--dim); }
+.wn-dots > .wn-dot[aria-current="true"] > i { width: 22px; background: var(--acc-fill); }
+
+/* ---------- C31 스위치 ---------- */
+/* C31 */
+.sw-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 52px; height: 44px; }
+.sw-wrap > input.sw-in { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.sw-wrap > input.sw-in:focus-visible + .sw-track { outline: 2px solid var(--acc); outline-offset: 2px; }
+.sw-track { position: relative; display: inline-block; flex: none; box-sizing: border-box; width: 44px; height: 26px; border-radius: 13px; border: 1px solid var(--line); background: var(--card3); }
+.sw-track > i { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+button.chip.sw[aria-checked="true"] .sw-track, .sw-in:checked + .sw-track { background: var(--acc-fill); border-color: var(--acc-fill); }
+button.chip.sw[aria-checked="true"] .sw-track > i, .sw-in:checked + .sw-track > i { transform: translateX(18px); }
+
+/* ---------- C33 라디오 ---------- */
+/* C33 */
+.rd-circle { display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--sub); }
+.rd-circle > i { display: block; width: 10px; height: 10px; border-radius: 50%; background: var(--acc-text); transform: scale(0); }
+button.chip.radio[aria-checked="true"] .rd-circle { border-color: var(--acc-text); }
+button.chip.radio[aria-checked="true"] .rd-circle > i { transform: scale(1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* C01 C18 */
+  .s-spin { animation: s-spin .8s linear infinite; }
+  /* C08 */
+  .wdots > i { animation: s-dot 1.2s ease-in-out infinite; }
+  .wdots > i:nth-child(2) { animation-delay: .2s; }
+  .wdots > i:nth-child(3) { animation-delay: .4s; }
+  /* C10 */
+  .num-badge { animation: s-pop .45s cubic-bezier(.2, 1.6, .4, 1) both; }
+  /* C14 */
+  .sync-bar > i { animation: s-flow 1.2s linear infinite; }
+  /* C17 */
+  .read-bar > i { transition: transform .1s linear; }
+  /* C09 */
+  .wn-sheet .wn-list { scroll-behavior: smooth; }
+  .wn-dots > .wn-dot > i { transition: width .25s ease, background-color .25s ease; }
+  /* C31 */
+  .sw-track { transition: background-color .2s, border-color .2s; }
+  .sw-track > i { transition: transform .2s; }
+  /* C33 */
+  .rd-circle { transition: border-color .25s; }
+  .rd-circle > i { transition: transform .25s; }
+
+  @keyframes s-spin { to { transform: rotate(360deg); } }
+  @keyframes s-dot { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-4px); } }
+  @keyframes s-pop { from { transform: scale(0); } to { transform: scale(1); } }
+  @keyframes s-flow { from { transform: translateX(-100%); } to { transform: translateX(286%); } }
+}

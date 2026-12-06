@@ -1,5 +1,5 @@
 import { scopedKey } from '../appName';
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AppState } from '../store';
 import { mutate, historyOf } from '../store';
 import { catalog, families, videoUrl, sourceVideos } from '../catalog';
@@ -160,6 +160,17 @@ export function AddCustom({ s, initialPart, onClose, onAdded }: { s: AppState; i
   );
 }
 
+/** 즐겨찾기 칩. 모션 목업 v1 C30: 켜는 순간에만 별이 1 → 1.3 → 1 (.4s). 처음부터 켜져 있으면 튀지 않음 */
+function FavChip({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  const [pop, setPop] = useState(false);
+  useEffect(() => { if (!on) setPop(false); }, [on]);
+  return (
+    <button class={`chip ${on ? 'on' : ''}`} data-motion="C30" aria-pressed={on} onClick={() => { if (!on) setPop(true); onToggle(); }}>
+      <Icon name={on ? 'star' : 'starLine'} size={16} class={on && pop ? 'fav-pop' : undefined} />즐겨찾기
+    </button>
+  );
+}
+
 export function ExerciseDetail({ s, id }: { s: AppState; id: string }) {
   const all = catalog(s.custom);
   const e = all.find((x) => x.id === id);
@@ -189,7 +200,7 @@ export function ExerciseDetail({ s, id }: { s: AppState; id: string }) {
         </div>
       </section>
       <div class="row wrap ex-actions">
-        <button class={`chip ${m?.favorite ? 'on' : ''}`} aria-pressed={!!m?.favorite} onClick={() => setMeta(e.id, { favorite: !m?.favorite })}><Icon name={m?.favorite ? 'star' : 'starLine'} size={16} />즐겨찾기</button>
+        <FavChip on={!!m?.favorite} onToggle={() => setMeta(e.id, { favorite: !m?.favorite })} />
         <button class={`chip ${m?.excluded ? 'on' : ''}`} aria-pressed={!!m?.excluded} onClick={() => setMeta(e.id, { excluded: !m?.excluded })}>{m?.excluded ? '플랜에서 제외됨' : '플랜에서 제외'}</button>
       </div>
       <label>내 등급 (플랜에서 영상 등급보다 우선)</label>

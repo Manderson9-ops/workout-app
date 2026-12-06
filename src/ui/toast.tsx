@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Icon } from './icons';
 import type { IconName } from './icons';
+import './motion/workout.css'; // 모션 목업 v1 (그룹 W: C13·C19·C20·C21·C22·C24·C25·C28) — 모든 화면에서 로드
 
 type T = { text: string; icon?: IconName };
 let push: ((t: T) => void) | null = null;
@@ -17,7 +18,7 @@ export function ToastHost() {
   useEffect(() => { if (!t) return; const h = setTimeout(() => setT(null), 6000); return () => clearTimeout(h); }, [t]);
   if (!t) return null;
   return (
-    <div class="app-toast" role="status">
+    <div class="app-toast" role="status" data-motion="C22">
       {t.icon && <Icon name={t.icon} size={18} class="toast-ico" />}<span class="grow">{t.text}</span>
       <button class="ghost icon-btn" aria-label="알림 닫기" onClick={() => setT(null)}><Icon name="close" size={18} /></button>
     </div>

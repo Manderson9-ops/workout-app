@@ -15,10 +15,27 @@ import { catalog } from './catalog';
 import type { FinishDecision } from '../core/session';
 import type { Routine, Workout } from '../core/session';
 import type { PlanBlock } from '../core/planner';
+import type { Rating } from '../core/types';
 import { doneCount, endAtLastSet } from '../core/finishTime';
 import { go } from './nav';
 
 export async function saveWorkout(w: Workout) { await mutate((d) => d.workouts.put(w)); }
+
+/**
+ * 끝낸 운동 별점 (모션 목업 v1 C27). 저장소의 지금 기록에 별점만 바꿔 넣음 → 다른 수정처럼 동기화 표시가 붙어 보냄.
+ * 기록 내용을 고친 것이 아니라 고친 시각(editedAt, "고침")은 건드리지 않음.
+ * 돌려주는 값: 저장됐거나 이미 그 별점이면 true, 저장할 수 없는 기록(안 끝남·합치기 대기·없음)이면 false
+ */
+export async function setRating(id: string, rating: Rating): Promise<boolean> {
+  let ok = false;
+  await mutate(async (d) => {
+    const cur = await d.workouts.get(id);
+    if (!cur?.endedAt || cur.pendingMerge) return;
+    ok = true;
+    if (cur.rating !== rating) await d.workouts.put({ ...cur, rating });
+  });
+  return ok;
+}
 
 /**
  * 진행 중 운동 변경: 저장된 최신 상태를 읽어 바꾼다 (쓰기 트랜잭션이라 연속 입력이 서로 덮어쓰지 않음).

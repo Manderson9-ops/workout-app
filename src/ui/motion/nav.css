@@ -1,0 +1,49 @@
+/* 모션 목업 v1 (그룹 N): 아래 메뉴·점·플랜 단계 선·즐겨찾기 별·앞/뒤 전환. 모든 움직임은 no-preference 안에만, 줄이기면 끝 모습이 바로 */
+
+/* C35 아래 메뉴 선택 미끄러짐: 표시 하나(.nav-ind)가 칸 사이를 옮겨 감. 탭마다의 배경은 없앰 */
+.nav { --nav-n: 5; }
+.nav-ind { position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px - (var(--nav-n) - 1) * 2px) / var(--nav-n)); border-radius: var(--r-pill); background: var(--acc-soft); transform: translateX(calc(var(--i, 0) * (100% + 2px))); pointer-events: none; }
+.nav-ind.off { opacity: 0; }
+nav.nav a { position: relative; z-index: 1; }
+nav.nav a.on, nav.nav a.on:active, nav.nav a:active { background: transparent; } /* 누르는 중에도 회색 알약 없음: 두 탭이 켜져 보이지 않게 */
+@media (min-width: 900px) {
+  /* PC 왼쪽 세로 메뉴: 위아래로 미끄러짐 */
+  html:not(.phone-view) .nav-ind { top: 20px; bottom: auto; left: 10px; width: calc(100% - 20px); height: 52px; border-radius: var(--r-btn); transform: translateY(calc(var(--i, 0) * (100% + 4px))); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-ind { transition: transform .25s ease, opacity .15s ease; }
+}
+
+/* C11 점 한 번 맥박 (초록 '운동 중' 점은 그대로): 나타날 때 고리가 한 번 퍼짐 */
+@keyframes ndot-once { 0% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 2px var(--acc-soft); } 50% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 8px var(--acc-soft); } 100% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 2px transparent; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ndot[data-motion="C11"]:not(.live) { animation: ndot-once .9s ease-out 1; }
+}
+
+/* C15 플랜 1-2-3 단계 선: 번호 점 3개 + 선 2칸. 단계가 오르면 선이 .45s 에 걸쳐 채워짐 */
+.pstep { display: flex; align-items: center; margin: 2px 4px 12px; }
+.pstep-dot { flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--card2); color: var(--sub); font-weight: 800; font-size: 14px; }
+.pstep-dot.on { background: var(--acc-fill); color: var(--on-acc); }
+.pstep-seg { flex: 1; min-width: 0; height: 4px; margin: 0 6px; border-radius: 2px; background: var(--card2); overflow: hidden; }
+.pstep-seg::after { content: ''; display: block; height: 100%; background: var(--acc-fill); transform-origin: left center; transform: scaleX(0); }
+.pstep-seg.fill::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: no-preference) {
+  .pstep-dot { transition: background-color .45s ease, color .45s ease; }
+  .pstep-seg::after { transition: transform .45s ease; }
+}
+
+/* C30 즐겨찾기 별 튐: 켜질 때 1 → 1.3 → 1 (.4s) */
+@keyframes fav-pop { 0% { transform: scale(1); } 45% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="C30"] .icon.fav-pop { animation: fav-pop .4s ease-out 1; }
+}
+
+/* C32 앞/뒤 미끄러짐: 고른 쪽 배경이 .25s 에 걸쳐 옮겨 감 (두 칸 같은 너비) */
+.bodymap .seg.bm-seg { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; }
+.bm-seg-ind { position: absolute; top: 0; bottom: 0; left: 0; width: 50%; background: var(--acc-fill); transform: translateX(calc(var(--i, 0) * 100%)); pointer-events: none; }
+.bodymap .seg.bm-seg button { position: relative; z-index: 1; }
+.bodymap .seg.bm-seg button.on { background: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  .bm-seg-ind { transition: transform .25s ease; }
+  .bodymap .seg.bm-seg button { transition: color .25s ease; }
+}

@@ -20,6 +20,27 @@ import { syncNow } from './sync';
 
 let busy = false;
 
+/** 모션 목업 v1 C21: 운동을 끝낸 뒤 색종이 24개가 1초 떨어짐 (눌러도 안 막힘, 화면 읽기에서 숨김, 1.2초 뒤 지움). 모션 줄이기면 아예 만들지 않음 */
+const PAPER = ['var(--acc)', 'var(--ok)', 'var(--pr)', 'var(--bad)', 'var(--warn)'];
+function paperBurst(): void {
+  if (typeof document === 'undefined' || typeof matchMedia !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div');
+  box.className = 'paper-burst';
+  box.setAttribute('data-motion', 'C21');
+  box.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 24; i++) {
+    const p = document.createElement('i');
+    p.style.setProperty('--x', `${(i * 37 + 7) % 100}%`);
+    p.style.setProperty('--dx', `${((i * 53) % 90) - 45}px`);
+    p.style.setProperty('--r', `${180 + ((i * 71) % 360)}deg`);
+    p.style.setProperty('--d', `${(i % 6) * 0.04}s`);
+    p.style.setProperty('--c', PAPER[i % PAPER.length]!);
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 1200);
+}
+
 /** 끝내기 저장 → 홈, 자동 보내기·동기화·단축어, 기록 갱신 알림. 두 번 눌러도 한 번만 */
 export async function finishAndAfter(id: string, at: 'now' | 'last' = 'now'): Promise<boolean> {
   if (busy) return false;
@@ -37,6 +58,7 @@ export async function finishAndAfter(id: string, at: 'now' | 'last' = 'now'): Pr
     const dialogs = moved.then(() => offerRoutineUpdate(id));
     // D-064 단축어 자동 실행은 묻는 창이 닫힌 뒤에 (창이 열린 채 앱을 떠나지 않게). 끝난 시각 창은 이미 닫힘(끝내기 전에 물음)
     void afterWorkoutFinished(Promise.allSettled([sendNow('workout'), syncNow('finish')]), dialogs);
+    paperBurst(); // C21
     if (nPr) showToast(`기록 갱신 ${nPr}개 운동 (앱 기준)`, 'star');
     return true;
   } finally { busy = false; }

@@ -172,7 +172,32 @@ export function Card({ title, href, label, children, testid, class: cls }: { tit
 
 export type Tone = 'ok' | 'pr' | 'warn' | 'bad' | 'acc' | 'sub';
 /** 큰 숫자 + 작은 단위 + 아래 상태 한 마디 (색 + 기호, 색만으로 전달하지 않음). value 가 없으면 "--" */
-export function Metric({ label, value, unit, parts, status, tone = 'sub', mark, children, statusClass }: {
+/** 모션 목업 v1 C28: 숫자 한 칸을 0~9 줄에서 위로 굴려 새 값 자리로 (모션 줄이기면 css 가 바로 이동). 화면 읽기는 겉 칸의 aria-label 로 전체 값 한 번 */
+function RollNum({ text }: { text: string }) {
+  // 자리가 늘면 새 자리는 0 에서 시작해 다음 프레임에 새 값으로 굴림 (처음 그릴 때는 굴리지 않음)
+  const [shown, setShown] = useState(text);
+  useLayoutEffect(() => {
+    if (shown === text) return;
+    const grow = text.length - shown.length;
+    if (grow <= 0) { setShown(text); return; }
+    setShown([...text].map((ch, i) => (i < grow && /\d/.test(ch) ? '0' : ch)).join(''));
+    let b = 0;
+    const a = requestAnimationFrame(() => { b = requestAnimationFrame(() => setShown(text)); });
+    return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); };
+  }, [text]);
+  const n = shown.length;
+  return (
+    <span class="num roll" data-motion="C28">
+      <span class="sr-only">{text}</span>
+      {[...shown].map((ch, i) => /\d/.test(ch)
+        ? <span key={n - i} class="roll-d" aria-hidden="true"><span class="roll-strip" style={{ transform: `translateY(-${Number(ch)}em)` }} /></span>
+        : <span key={n - i} class="roll-c" aria-hidden="true" data-ch={ch} />)}
+    </span>
+  );
+}
+export function Metric({ label, value, unit, parts, status, tone = 'sub', mark, children, statusClass, roll }: {
+  /** 숫자가 바뀌면 자리별로 굴림 (C28) */
+  roll?: boolean;
   label: string; value?: string | number; unit?: string;
   /** 숫자와 단위가 여럿일 때 (예: 1시간 2분 → [[1,'시간'],[2,'분']]) */
   parts?: [string | number, string][];
@@ -185,7 +210,7 @@ export function Metric({ label, value, unit, parts, status, tone = 'sub', mark, 
     <div class="metric">
       <div class="m-label">{label}</div>
       <div class="m-val">
-        {!pv ? <span class="num none">--</span> : pv.map(([n, u], i) => <span key={i} class="m-pair"><span class="num">{n}</span>{u && <span class="unit">{u}</span>}</span>)}
+        {!pv ? <span class="num none">--</span> : pv.map(([n, u], i) => <span key={i} class="m-pair">{roll ? <RollNum text={String(n)} /> : <span class="num">{n}</span>}{u && <span class="unit">{u}</span>}</span>)}
       </div>
       {status && <div class={`m-status t-${tone}${statusClass ? ` ${statusClass}` : ''}`}>{mark && <span aria-hidden="true">{mark} </span>}{status}</div>}
       {children !== undefined && <div class={`m-status${statusClass ? ` ${statusClass}` : ''}`}>{children}</div>}
@@ -351,7 +376,7 @@ export function MemoSheet({ title, value, onSave, onClose }: { title: string; va
  */
 export function ToastPortal({ children, aboveBanner }: { children: ComponentChildren; aboveBanner?: boolean }) {
   const slot = useRef<HTMLDivElement | null>(null);
-  if (!slot.current) { slot.current = document.createElement('div'); slot.current.className = 'toast-slot'; }
+  if (!slot.current) { slot.current = document.createElement('div'); slot.current.className = 'toast-slot'; slot.current.setAttribute('data-motion', 'C22'); /* 모션 목업 v1 C22: 안의 .toast 가 올라오며 나타남 */ }
   useLayoutEffect(() => {
     let host = document.querySelector<HTMLElement>('.toast-stack');
     if (!host) { host = document.createElement('div'); host.className = 'toast-stack'; document.body.appendChild(host); }

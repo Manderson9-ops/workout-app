@@ -85,6 +85,19 @@ export interface BuiltExercise extends Exercise {
   guide: GuideItem[];
 }
 
+/** 끝낸 운동 별점 (모션 목업 v1 C27, 사용자 승인): 1~5 정수, 없으면 안 매김 */
+export const RATINGS = [1, 2, 3, 4, 5] as const;
+export type Rating = (typeof RATINGS)[number];
+export const isRating = (v: unknown): v is Rating => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 5;
+
+// Workout 정의는 session.ts. 별점 칸은 저장 모델 담당 범위(이 파일)에서 덧붙임 (선언 병합)
+declare module './session' {
+  interface Workout {
+    /** 별점 (C27). 매겨도 "고침"(editedAt)은 남기지 않음 */
+    rating?: Rating;
+  }
+}
+
 export const DEFAULTS = {
   compound_reps: [6, 10] as [number, number],
   isolation_reps: [10, 15] as [number, number],

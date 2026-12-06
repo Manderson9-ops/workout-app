@@ -6,6 +6,7 @@
 import { h } from 'preact';
 import type { ComponentType, FunctionComponent } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import './motion/records.css'; // 모션 목업 v1 C03 빛줄기 뼈대
 
 type Loader<P> = () => Promise<ComponentType<P>>;
 const loaders: (() => Promise<unknown>)[] = [];
@@ -42,9 +43,9 @@ export function preloadScreens(): void {
 export function Skeleton({ title }: { title?: string }) {
   return (
     <main class="skel" aria-busy="true" aria-label={title ? `${title} 불러오는 중` : '불러오는 중'}>
-      <div class="skel-head">{title ? <h1 class="skel-title-text">{title}</h1> : <div class="skel-bar skel-title" />}</div>
-      <div class="skel-card"><div class="skel-bar w40" /><div class="skel-bar w80" /><div class="skel-bar w60" /></div>
-      <div class="skel-card"><div class="skel-bar w40" /><div class="skel-bar w80" /></div>
+      <div class="skel-head">{title ? <h1 class="skel-title-text">{title}</h1> : <div class="skel-bar skel-title" data-motion="C03" />}</div>
+      <div class="skel-card"><div class="skel-bar w40" data-motion="C03" /><div class="skel-bar w80" data-motion="C03" /><div class="skel-bar w60" data-motion="C03" /></div>
+      <div class="skel-card"><div class="skel-bar w40" data-motion="C03" /><div class="skel-bar w80" data-motion="C03" /></div>
     </main>
   );
 }

@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
+
+let lastNavIdx = 0; // 아래 메뉴 선택 표시의 마지막 자리 (모션 목업 v1 C35)
 import './styles.css';
+import './motion/nav.css'; // 모션 목업 v1 C35·C11
 import { useAppState, activeOf } from './store';
 import { Home } from './screens/Home';
 import { RoutinesScreen } from './screens/MyRoutines';
@@ -129,6 +132,8 @@ export function App() {
 
   const onWorkout = path.startsWith('/workout');
   const dots = newDotTargets();
+  const navIdx = TABS.findIndex((t) => t.on(path)); // 선택 표시가 미끄러져 갈 칸 (모션 목업 v1 C35)
+  if (navIdx >= 0) lastNavIdx = navIdx; // 선택 칸 없는 화면에선 표시가 마지막 자리에서 사라졌다 나타남 (옛 홈 자리에서 미끄러지지 않게)
   return (
     <>
       <UpdateBanner active={!!active} onWorkout={onWorkout} />
@@ -148,6 +153,8 @@ export function App() {
       <span id="wk-dot-desc" class="sr-only">진행 중인 운동 있음</span>
       <div class="nav-scrim" aria-hidden="true" />
       <nav class="nav" aria-label="주 메뉴">
+        {/* 모션 목업 v1 C35: 선택 표시는 하나만 있고 칸 사이를 미끄러짐 (탭마다 배경이 없으니 두 탭이 켜져 보일 수 없음) */}
+        <span class={`nav-ind${navIdx < 0 ? ' off' : ''}`} data-motion="C35" aria-hidden="true" style={{ '--i': String(lastNavIdx) }} />
         {TABS.map((t) => {
           const on = t.on(path);
           const wk = t.id === 'workout' && !!active;
@@ -155,7 +162,7 @@ export function App() {
           return (
             <a key={t.id} href={t.h} class={on ? 'on' : ''} aria-label={t.label} aria-current={on ? 'page' : undefined}
               aria-describedby={wk ? 'wk-dot-desc' : nd ? 'new-dot-desc' : undefined}>
-              <span class="ico"><Icon name={t.ico} />{wk && <i class="ndot live" aria-hidden="true" />}{!wk && nd && <i class="ndot" aria-hidden="true" />}</span>
+              <span class="ico"><Icon name={t.ico} />{wk && <i class="ndot live" aria-hidden="true" />}{!wk && nd && <i class="ndot" data-motion="C11" aria-hidden="true" />}{/* C11 파란 점 한 번 맥박 (nav.css) */}</span>
               <span class="lbl">{t.label}</span>
             </a>
           );

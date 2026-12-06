@@ -9,6 +9,16 @@ import { IS_PREVIEW } from '../appName';
 import { askConfirm } from '../confirm';
 import { Icon } from '../icons';
 import { agoText, dateTimeText } from '../../core/dateText';
+import '../motion/settings.css';
+
+/** 모션 목업 v1 C08: 기다리는 글 뒤 점 3개 (차례로 튐). 점은 화면 읽기에서 빼서 글만 읽힘 */
+export function WaitDots() {
+  return <span class="wdots" data-motion="C08" aria-hidden="true"><i /><i /><i /></span>;
+}
+/** 모션 목업 v1 C01·C18: 버튼 안 작은 회전 원 (id 로 어느 모션인지 표시) */
+export function Spin({ id }: { id: 'C01' | 'C18' }) {
+  return <span class="s-spin" data-motion={id} aria-hidden="true" />;
+}
 
 /** 충돌 비교 정보: 이 기기 / 서버 */
 function compare(c: Conflict): string {
@@ -27,7 +37,7 @@ const ago = (t?: string) => (t ? agoText(t, Date.now()) : '아직 없음'); // "
 export function SyncBadge() {
   const st = useSyncStatus();
   if (st.phase === 'off') return null;
-  const text = st.phase === 'syncing' ? '동기화 중…' : st.phase === 'error' ? `동기화 안 됨 · ${syncErrorText(st.error)}` : st.pending ? `보낼 것 ${st.pending}건` : `동기화됨 · ${ago(st.lastOkAt)}`;
+  const text = st.phase === 'syncing' ? <>동기화 중<WaitDots /></> : st.phase === 'error' ? `동기화 안 됨 · ${syncErrorText(st.error)}` : st.pending ? `보낼 것 ${st.pending}건` : `동기화됨 · ${ago(st.lastOkAt)}`;
   return (
     <div role="status" aria-label="동기화 상태" class={`sync-line${st.phase === 'error' ? ' t-warn' : ''}`}>
       <Icon name={st.phase === 'error' ? 'alert' : 'sync'} size={14} />{text}
@@ -95,9 +105,11 @@ export function SyncSection({ s }: { s: AppState }) {
       )}
       {on && (
         <>
-          <p class="small">{st.phase === 'syncing' ? '동기화 중…' : st.phase === 'error' ? `오류: ${syncErrorText(st.error)}` : `동기화됨 · ${ago(st.lastOkAt)}`}{st.pending ? ` · 보낼 것 ${st.pending}건` : ''}</p>
+          <p class="small">{st.phase === 'syncing' ? <>동기화 중<WaitDots /></> : st.phase === 'error' ? `오류: ${syncErrorText(st.error)}` : `동기화됨 · ${ago(st.lastOkAt)}`}{st.pending ? ` · 보낼 것 ${st.pending}건` : ''}</p>
+          {/* 모션 목업 v1 C14: 동기화 중 흐르는 가는 막대 (값 없는 진행 표시) */}
+          {st.phase === 'syncing' && <div class="sync-bar" role="progressbar" aria-label="동기화 중" data-motion="C14"><i /></div>}
           <div class="row wrap">
-            <button class="tonal" disabled={st.phase === 'syncing'} onClick={() => void syncNow('manual')}>지금 동기화</button>
+            <button class="tonal" disabled={st.phase === 'syncing'} aria-busy={st.phase === 'syncing' ? 'true' : undefined} onClick={() => void syncNow('manual')}>{st.phase === 'syncing' && <Spin id="C01" />}지금 동기화</button>
             <button class="danger" onClick={async () => { if (await askConfirm({ title: '동기화를 끌까요?', message: '이 기기 기록은 그대로 남아요.', ok: '끄기', danger: true })) { await disableSync(); setOn(false); } }}>끄기</button>
           </div>
         </>

@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AppState } from '../store';
-import { mutate, historyOf, flushPending } from '../store';
+import { mutate, historyOf, flushPending, load } from '../store';
 import { catalog } from '../catalog';
 import { summarize, weeklyPartSets, weeklyTotals, plannedVsActual, monthDays, localDate, weekStart, addDays, durText, partWeekDetail, plannedVsActualRows } from '../../core/stats';
 import type { PartWeekRow } from '../../core/stats';
@@ -23,7 +23,11 @@ import { LineChart, BarChart, PairBarChart } from '../charts';
 import { NumInput, Empty, Sheet } from '../components';
 import { ScreenHeader } from '../header';
 import { WorkoutCard, shortPart } from './WorkoutCard';
-import { startRoutine, setHomeHidden } from '../actions';
+import { startRoutine, setHomeHidden, setRating } from '../actions';
+import { syncEnabled, syncNow } from '../sync';
+import { RATINGS } from '../../core/types';
+import type { Rating } from '../../core/types';
+import '../motion/records.css'; // 모션 목업 v1 C27·C05·C06
 import { newId, softDelete } from '../../db/db';
 import type { Routine } from '../../core/session';
 import { HOME_HIDDEN_LABEL } from '../../core/session';
@@ -31,6 +35,7 @@ import { routineFromPastWorkout } from '../../core/routineDiff';
 import { go, dropQuery } from '../nav';
 import { askConfirm } from '../confirm';
 import { Icon } from '../icons';
+import { showToast } from '../toast';
 import { axisText, weekRangeText, dateText, dateTimeText, timeRangeText, fullText, fullDateText } from '../../core/dateText';
 
 const WD = ['일', '월', '화', '수', '목', '금', '토']; // 주는 일요일 시작 (D-054)
@@ -158,6 +163,104 @@ function PeriodSummary({ done, sorted, byId, bw, today, recovery, onAll }: { don
   );
 }
 
+/** 별점 줄 (모션 목업 v1 C27): 고른 별까지 80ms 간격으로 차례로 채워지며 톡 튐. "고침"은 남기지 않음 */
+function RatingStars({ w }: { w: Workout }) {
+  const [pick, setPick] = useState<Rating | undefined>(undefined); // 저장이 끝나 다시 읽을 때까지 먼저 보여 줌
+  // 누를 때마다 튐을 다시 시작: 같은 모양 키프레임 a·b 를 번갈아 써서 애니메이션 이름이 바뀌게 함.
+  // 별 아이콘(svg)은 그대로 두어야 채움 전환(80ms 간격)이 실제로 돎
+  const [tick, setTick] = useState(0);
+  useEffect(() => setPick(undefined), [w.rating]);
+  const value = pick ?? w.rating;
+  const fail = () => { setPick(undefined); showToast('별점을 저장하지 못했어요. 다시 눌러 주세요'); };
+  const choose = (n: Rating) => { setPick(n); setTick((t) => t + 1); setRating(w.id, n).then((ok) => { if (!ok) fail(); }, fail); };
+  return (
+    <div class={`rate-row${tick ? (tick % 2 ? ' rate-anim-a' : ' rate-anim-b') : ''}`} role="group" aria-label="별점" data-motion="C27">
+      {RATINGS.map((n) => (
+        <button key={n} class={`rate-star${value !== undefined && n <= value ? ' on' : ''}`} style={{ '--i': String(n - 1) }}
+          aria-label={`별 ${n}개`} aria-pressed={value === n} onClick={() => choose(n)}>
+          <span class="rate-ico"><Icon name="star" size={28} /></span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* C05 끌어서 다시 읽기: 동기화가 켜져 있으면 지금 동기화, 아니면 저장소에서 다시 읽기 */
+const refreshLog = () => (syncEnabled() ? syncNow('manual') : load());
+const PULL_GO = 60; // 이만큼 당기면 놓을 때 다시 읽음
+const PULL_MAX = 96;
+const SPIN_MIN = 600; // 돌기 최소 시간 (너무 빨리 끝나 깜빡이지 않게)
+/** 맨 위에서 아래로 당기기 (모션 목업 v1 C05). 터치 듣기는 passive 라 보통 스크롤은 막지 않음.
+ * 당기는 동안은 화면을 다시 그리지 않고 고리 칸(ptr)의 높이·회전만 직접 바꿈 (기록 1,000회 화면이 손가락 이벤트마다 다시 그려지지 않게) */
+function usePullRefresh(on: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const ptrRef = useRef<HTMLDivElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  useEffect(() => {
+    const el = ref.current;
+    if (!on || !el) return;
+    let y0: number | null = null, cur = 0, spinning = false, alive = true;
+    let clear: ReturnType<typeof setTimeout> | undefined;
+    // C05: 브라우저 탭에서 기본 당겨서 새로 고침(페이지 전체 다시 읽기)이 함께 돌지 않게, 기록 보기 동안만 막음
+    // (overscroll-behavior 를 모르는 엔진에서도 켠 상태를 확인할 수 있게 인라인 스타일 대신 클래스 → records.css)
+    const html = document.documentElement;
+    html.classList.add('ptr-on');
+    const atTop = () => (document.scrollingElement?.scrollTop ?? window.scrollY) <= 0;
+    /** C05 당긴 만큼 높이·회전 (0 이면 인라인 값을 지워 CSS 상태로 돌아감) */
+    const paint = (px: number) => {
+      const p = ptrRef.current;
+      if (!p) return;
+      p.classList.toggle('pulling', px > 0);
+      p.classList.toggle('show', px > 0);
+      if (px > 0) {
+        p.style.height = `${px}px`;
+        p.style.setProperty('--turn', `${(px / PULL_GO).toFixed(3)}turn`);
+        p.style.setProperty('--ready', px >= PULL_GO ? '1' : '0');
+      } else {
+        p.style.removeProperty('height'); p.style.removeProperty('--turn'); p.style.removeProperty('--ready');
+      }
+    };
+    const reset = () => { y0 = null; if (cur) { cur = 0; paint(0); } };
+    const start = (e: TouchEvent) => { cur = 0; y0 = !spinning && atTop() && e.touches.length === 1 ? e.touches[0]!.clientY : null; };
+    const move = (e: TouchEvent) => {
+      if (y0 === null || !e.touches[0]) return;
+      const dy = e.touches[0].clientY - y0;
+      if (dy <= 0 || !atTop()) { reset(); return; } // 위로 밀거나 스크롤이 시작되면 당기기 아님
+      cur = Math.min(PULL_MAX, dy * 0.5);
+      paint(cur);
+    };
+    const end = async () => {
+      if (y0 === null) return;
+      const go = cur >= PULL_GO;
+      reset();
+      if (!go) return;
+      spinning = true; setBusy(true); setMsg('');
+      const t0 = Date.now();
+      try { await refreshLog(); } catch { /* 실패는 동기화 상태 줄이 알림 */ }
+      const left = SPIN_MIN - (Date.now() - t0);
+      if (left > 0) await new Promise((r) => setTimeout(r, left));
+      spinning = false;
+      if (!alive) return;
+      setBusy(false); setMsg('새로 읽었어요');
+      clear = setTimeout(() => { if (alive) setMsg(''); }, 3000); // 다음 당기기도 다시 읽어 주게 비움
+    };
+    const opt = { passive: true };
+    el.addEventListener('touchstart', start, opt); el.addEventListener('touchmove', move, opt);
+    el.addEventListener('touchend', end, opt); el.addEventListener('touchcancel', reset, opt);
+    return () => {
+      alive = false; if (clear) clearTimeout(clear);
+      html.classList.remove('ptr-on');
+      el.removeEventListener('touchstart', start); el.removeEventListener('touchmove', move);
+      el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', reset);
+    };
+  }, [on]);
+  return { ref, ptrRef, busy, msg };
+}
+
+const PAGE = 20; // 모션 목업 v1 C06: 처음 20장, 끝에 닿을 때마다 20장 더
+const AUTO_MAX = 60; // C06: 끝에 닿아 저절로 더하는 건 60장까지. 그 뒤는 [더 보기]로만 (아래 달력에 닿을 수 있게, 1초마다 다시 그리는 카드 수도 묶음)
+
 type StatsTab = 'summary' | 'log' | 'analysis';
 const STATS_TABS: { id: StatsTab; label: string; q: string }[] = [{ id: 'summary', label: '요약', q: 'summary' }, { id: 'log', label: '운동 기록', q: 'log' }, { id: 'analysis', label: '분석', q: 'analysis' }];
 const TAB_KEY = 'stats.tab.v1';
@@ -207,15 +310,36 @@ export function Stats({ s }: { s: AppState }) {
   const dateOf = (n: number) => `${ym.y}-${String(ym.m).padStart(2, '0')}-${String(n).padStart(2, '0')}`;
   const dayList = day ? sorted.filter((w) => localDate(w.startedAt) === dateOf(day)).map(sumOf).filter((x) => x.workSets > 0) : [];
   const move = (d: number) => { setDay(null); setYm(({ y, m }) => { const n = new Date(y, m - 1 + d, 1); return { y: n.getFullYear(), m: n.getMonth() + 1 }; }); };
-  const card = (x: WorkoutSummary) => <WorkoutCard key={x.id} x={x} w={wById.get(x.id)} byId={byId} hidden={hiddenSet.has(x.id)} health={s.health} />;
-  // 최근 30개를 주별로 묶음
-  const groups: { ws: string; items: WorkoutSummary[] }[] = [];
-  for (const x of take(30)) {
+  const card = (x: WorkoutSummary, fresh = false) => <WorkoutCard key={x.id} x={x} w={wById.get(x.id)} byId={byId} hidden={hiddenSet.has(x.id)} health={s.health} fresh={fresh} />;
+  const [tab, setTab] = useState<StatsTab>(readTab);
+  // C06: 최근 limit 개를 주별로 묶음. 마지막으로 이어 붙인 20장(그 기록 id)만 떠오름 → 목록이 밀려도 다른 카드는 다시 떠오르지 않음
+  const [page, setPage] = useState<{ limit: number; fresh: ReadonlySet<string> }>(() => ({ limit: PAGE, fresh: new Set() }));
+  const { limit } = page;
+  const sortedRef = useRef(sorted);
+  sortedRef.current = sorted;
+  const grow = () => setPage((p) => ({ limit: p.limit + PAGE, fresh: new Set(sortedRef.current.slice(p.limit, p.limit + PAGE).map((w) => w.id)) }));
+  const more = sorted.length > limit;
+  const auto = more && limit < AUTO_MAX;
+  const groups: { ws: string; items: { x: WorkoutSummary; fresh: boolean }[] }[] = [];
+  take(limit).forEach((x) => {
     const ws = weekStart(x.date);
     const g = groups[groups.length - 1];
-    if (g && g.ws === ws) g.items.push(x); else groups.push({ ws, items: [x] });
-  }
-  const [tab, setTab] = useState<StatsTab>(readTab);
+    const it = { x, fresh: page.fresh.has(x.id) };
+    if (g && g.ws === ws) g.items.push(it); else groups.push({ ws, items: [it] });
+  });
+  const sentinel = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (tab !== 'log') setPage({ limit: PAGE, fresh: new Set() }); }, [tab]); // 다른 탭에 갔다 오면 처음 20장부터
+  useEffect(() => {
+    const el = sentinel.current;
+    if (tab !== 'log' || !auto || !el || typeof IntersectionObserver === 'undefined') return;
+    // C06 끝 표시가 보이면 20장 더. 더한 뒤에도 보이면 새 관찰자가 처음 알림을 다시 줌
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) grow(); }, { rootMargin: '0px 0px 120px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [tab, auto, limit]);
+  const ptr = usePullRefresh(tab === 'log');
+  // C27: 오늘 끝낸 운동 가운데 가장 최근 것 (없으면 카드 숨김)
+  const rateToday = sorted.find((w) => localDate(w.endedAt!) === today);
   const pickTab = (t: StatsTab) => { setTab(t); try { localStorage.setItem(TAB_KEY, t); } catch { /* 저장 불가면 이번 방문만 기억 */ } };
   // 주소의 ?tab= 은 한 번 쓰면 고른 탭으로 저장하고 주소에서 걷어 냄 → 뒤로 가기·같은 탭 다시 누르기가 사용자가 마지막에 본 탭을 따름
   useEffect(() => {
@@ -256,11 +380,22 @@ export function Stats({ s }: { s: AppState }) {
         </div>
       )}
       {tab === 'log' && (
-        <div role="tabpanel" id="stats-panel-log" aria-labelledby="stats-tab-log" aria-label="운동 기록">
+        <div role="tabpanel" id="stats-panel-log" aria-labelledby="stats-tab-log" aria-label="운동 기록" ref={ptr.ref}>
+          {/* C05: 당긴 만큼 고리가 돌고, 놓으면 돌며 다시 읽음 */}
+          <div ref={ptr.ptrRef} class={`ptr${ptr.busy ? ' busy show' : ''}`} data-motion="C05" data-testid="ptr" aria-hidden="true">
+            <span class="ptr-ring" />
+          </div>
+          <p class="sr-only" aria-live="polite" data-testid="ptr-live">{ptr.msg}</p>
           <div class="row between" style={{ alignItems: 'center', margin: '20px 0 10px' }}>
             <h2 style={{ margin: 0 }}>운동 기록</h2>
             <button class="ghost" style={{ minHeight: '44px', padding: '0 12px' }} aria-label="운동 기록 직접 작성" onClick={() => go('#/stats/new')}>+ 직접 작성</button>
           </div>
+          {rateToday && (
+            <section class="card rate-today" data-testid="rate-today" aria-label="오늘 운동 어땠나요">
+              <div class="card-head"><span class="card-title">오늘 운동 어땠나요</span><span class="sub small rate-name">{rateToday.name}</span></div>
+              <RatingStars key={rateToday.id} w={rateToday} />
+            </section>
+          )}
           {!sorted.length && (
             <Empty text="아직 끝낸 운동이 없어요" hint="운동을 끝내면 여기에 주별 카드로 쌓여요. 과거 운동을 직접 기록할 수도 있어요.">
               <div class="row" style={{ gap: '8px' }}>
@@ -269,12 +404,20 @@ export function Stats({ s }: { s: AppState }) {
               </div>
             </Empty>
           )}
-          {groups.map((g) => (
-            <section key={g.ws} aria-label={groupTitle(g.ws)}>
-              <h3 class="wk-head">{groupTitle(g.ws)}</h3>
-              {g.items.map(card)}
-            </section>
-          ))}
+          <div data-testid="log-list">
+            {groups.map((g) => (
+              <section key={g.ws} aria-label={groupTitle(g.ws)}>
+                <h3 class="wk-head">{groupTitle(g.ws)}</h3>
+                {g.items.map((it) => card(it.x, it.fresh))}
+              </section>
+            ))}
+          </div>
+          {more && (
+            <div class="log-more" ref={sentinel} data-testid="log-more">
+              <p class="sub small">{auto ? '아래로 내리면 더 나와요' : '[더 보기]를 누르면 20개 더 나와요'}</p>
+              <button class="ghost" onClick={grow}>더 보기</button>
+            </div>
+          )}
 
           <section class="card">
             <div class="card-head"><span class="card-title">달력</span></div>
@@ -298,7 +441,7 @@ export function Stats({ s }: { s: AppState }) {
                 );
               })}
             </div>
-            {dayList.map(card)}
+            {dayList.map((x) => card(x))}
           </section>
         </div>
       )}
@@ -418,6 +561,7 @@ export function WorkoutDetail({ s, id }: { s: AppState; id: string }) {
       {w.editedAt && <p class="sub small">{dateTimeText(w.editedAt, Date.now())}에 고침</p>}
       {w.memo && <p class="memo-line"><Icon name="note" size={16} />{w.memo}</p>}
       <DetailWatch w={w} s={s} />
+      {w.endedAt && !w.pendingMerge && <div class="rate-detail" data-testid="rate-detail"><span class="sub small">별점</span><RatingStars key={w.id} w={w} /></div>}
       {(s.settings.homeHidden ?? []).includes(w.id) && (
         <div class="card row between" role="note" aria-label={`${HOME_HIDDEN_LABEL} 기록`}>
           <span class="small">홈 "최근 운동"에서 뺀 기록이에요. 기록·통계에는 그대로예요.</span>

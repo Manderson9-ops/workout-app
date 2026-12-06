@@ -1,0 +1,55 @@
+/* 모션 목업 v1 (사용자 승인) — 기록 화면 묶음 R: C27 별점 · C05 끌어서 다시 읽기 · C06 끝에 닿으면 더 나타남 · C03 빛줄기 불러오기 틀.
+   움직임은 모두 prefers-reduced-motion: no-preference 안에만. 줄이기 설정이면 끝 상태가 바로 보임 */
+
+/* C27 별점: 별 버튼 5개 (터치 44px 이상) */
+.rate-row { display: flex; gap: 4px; flex-wrap: wrap; }
+.rate-row button.rate-star { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--sub); }
+.rate-row button.rate-star .icon { fill: transparent; }
+.rate-row button.rate-star.on { color: var(--pr); }
+.rate-row button.rate-star.on .icon { fill: var(--pr); }
+.rate-ico { display: inline-flex; }
+.rate-today .rate-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.rate-detail { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  /* C27 고른 별까지 80ms 간격으로 차례로 채워짐 (--i = 별 순서 0~4) + 작게 톡 튐 */
+  .rate-row button.rate-star, .rate-row button.rate-star .icon { transition: color .18s ease-out, fill .18s ease-out; transition-delay: calc(var(--i, 0) * 80ms); }
+  /* C27 누를 때마다 a·b 를 번갈아 써서 튐을 다시 시작 (아이콘은 새로 만들지 않아 채움 전환이 돎) */
+  .rate-row.rate-anim-a button.rate-star.on .rate-ico { animation: rate-pop-a .32s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--i, 0) * 80ms); }
+  .rate-row.rate-anim-b button.rate-star.on .rate-ico { animation: rate-pop-b .32s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--i, 0) * 80ms); }
+}
+@keyframes rate-pop-a { 0% { transform: scale(1); } 45% { transform: scale(1.28); } 100% { transform: scale(1); } }
+@keyframes rate-pop-b { 0% { transform: scale(1); } 45% { transform: scale(1.28); } 100% { transform: scale(1); } }
+
+/* C05 끌어서 다시 읽기: 당긴 만큼 높이가 생기고 고리가 돎 (--turn, 당기는 동안 Stats.tsx 가 인라인으로 넣음), 놓은 뒤에는 계속 돎 */
+html.ptr-on { overscroll-behavior-y: contain; } /* 기록 보기 동안 브라우저 기본 당겨서 새로 고침을 막음 (Stats.tsx 가 붙였다 뗌) */
+.ptr { height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.ptr.busy { height: 60px; --ready: 1; }
+.ptr-ring { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--acc); opacity: 0; }
+.ptr.show .ptr-ring { opacity: calc(.4 + .6 * var(--ready, 0)); }
+@media (prefers-reduced-motion: no-preference) {
+  /* C05 */
+  .ptr { transition: height .2s ease-out; }
+  .ptr.pulling { transition: none; } /* 당기는 동안은 손가락을 바로 따라옴, 놓을 때만 부드럽게 */
+  .ptr .ptr-ring { transform: rotate(var(--turn, 0turn)); }
+  .ptr.busy .ptr-ring { animation: ptr-spin .8s linear infinite; }
+}
+@keyframes ptr-spin { from { transform: rotate(0turn); } to { transform: rotate(1turn); } }
+
+/* C06 끝에 닿으면 더 나타남: 끝 표시 + 키보드·화면 읽기용 [더 보기] */
+.log-more { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 8px 0 16px; }
+.log-more p { margin: 0; }
+.log-more button { min-height: 44px; padding: 0 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  /* C06 새로 붙은 카드가 0.35초 동안 아래에서 떠오름 */
+  button.wcard.wc-fresh { animation: wc-fade-up .35s ease-out both; }
+}
+@keyframes wc-fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* C03 빛줄기 불러오기 틀: 뼈대 막대 위로 빛 띠가 왼쪽 → 오른쪽 (1.3초 반복). 기존 깜빡임(skel-pulse)은 끔 */
+main.skel .skel-bar { position: relative; overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  /* C03 */
+  main.skel .skel-bar { animation: none; }
+  main.skel .skel-bar::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--text) 14%, transparent), transparent); animation: skel-sweep 1.3s ease-in-out infinite; }
+}
+@keyframes skel-sweep { to { transform: translateX(100%); } }

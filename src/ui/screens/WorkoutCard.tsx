@@ -21,7 +21,8 @@ export const shortPart = (p: string) => (p === '전완·악력' ? '전완' : p);
 /** 카드 시각: "오늘 오전 11:24", "어제 오후 7:05", "월요일 …", "10월 8일(수) …" (D-060) */
 export const timeLabel = (iso: string, now = Date.now()) => dateTimeText(iso, now);
 
-export function WorkoutCard({ x, w, byId, hidden, withMenu, health }: { x: WorkoutSummary; w: Workout | undefined; byId: Map<string, Exercise>; hidden: boolean; withMenu?: boolean; health?: readonly HealthRow[] }) {
+/** fresh: 기록 목록 끝에서 새로 이어 붙인 카드 (모션 목업 v1 C06, 처음 그릴 때 한 번 떠오름) */
+export function WorkoutCard({ x, w, byId, hidden, withMenu, health, fresh }: { x: WorkoutSummary; w: Workout | undefined; byId: Map<string, Exercise>; hidden: boolean; withMenu?: boolean; health?: readonly HealthRow[]; fresh?: boolean }) {
   // D-058: 애플워치 기록이 이 운동 시간과 겹칠 때만 한 줄. D-071(승인안): 원인을 고칠 때까지 숫자는 모두 숨기고 "확인 중"만
   const watch = useMemo(() => (w && health?.length ? watchReason(w, health) : undefined), [w, health]);
   const watchText = watch ? WATCH_PENDING : undefined;
@@ -33,7 +34,7 @@ export function WorkoutCard({ x, w, byId, hidden, withMenu, health }: { x: Worko
   // 화면 읽기용 전체 요약 (본문이 가려지지 않게). 홈에서 뺌 표시는 맨 끝
   const label = `${x.name}, ${w ? fullText(w.startedAt) : fullDateText(x.date)}, ${durText(x.durationSec)}, 세트 ${x.workSets}, 볼륨 ${x.volume.toLocaleString()}kg${empty ? ', 완료 세트 0' : ''}${edited ? ', 고침' : ''}${lines.slice(0, 3).map((l) => `, ${l.name} ${l.sets}세트${l.best ? ` 최고 ${l.best}` : ''}`).join('')}${lines.length > 3 ? `, 외 ${lines.length - 3}개 운동` : ''}${watchText ? `, ${watchText}` : ''}${hidden ? ` (${HOME_HIDDEN_LABEL})` : ''}`;
   return (
-    <button class={`wcard${empty ? ' dim' : ''}${withMenu ? ' has-menu' : ''}`} aria-label={label} onClick={() => go(`#/stats/w/${encodeURIComponent(x.id)}`)}>
+    <button class={`wcard${empty ? ' dim' : ''}${withMenu ? ' has-menu' : ''}${fresh ? ' wc-fresh' : ''}`} data-motion={fresh ? 'C06' : undefined} aria-label={label} onClick={() => go(`#/stats/w/${encodeURIComponent(x.id)}`)}>
       <div class="wc-main">
         <div class="wc-title">{x.name}{hidden && <span class="pill hid">{HOME_HIDDEN_LABEL}</span>}{empty && <span class="pill tag">완료 세트 0</span>}{edited && <span class="pill">고침</span>}</div>
         <div class="wc-meta">{w ? timeLabel(w.startedAt) : dayText(x.date, Date.now())}</div>

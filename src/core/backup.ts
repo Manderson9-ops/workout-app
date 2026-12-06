@@ -4,7 +4,7 @@
  * 불러오기는 전체 교체라서, 깨진 파일이 기존 데이터를 지우지 않도록 **항목 하나하나까지** 검사한다.
  */
 import type { Routine, Workout } from './session';
-import { PARTS, EQUIPMENT, PATTERNS } from './types.ts';
+import { PARTS, EQUIPMENT, PATTERNS, isRating } from './types.ts';
 import { diagEntryOk, diagEntryUnknownKind, DIAG_MAX } from './diag.ts';
 import type { DiagEntry } from './diag.ts';
 import { feedbackOk } from './feedback.ts';
@@ -55,6 +55,8 @@ const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
 const optNum = (v: unknown) => v === undefined || (num(v) && (v as number) >= 0);
 const optStr = (v: unknown) => v === undefined || typeof v === 'string';
 const optBool = (v: unknown) => v === undefined || typeof v === 'boolean';
+/** 별점 (C27): 없거나 1~5 정수. 옛 백업(칸 없음)도 그대로 통과 */
+const optRating = (v: unknown) => v === undefined || isRating(v);
 /** 날짜+시각 (예: 2026-09-30T10:00:00.000Z). '2026'처럼 년도만 있는 값은 거절 */
 const isoDate = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v) && !Number.isNaN(Date.parse(v));
 const optIso = (v: unknown) => v === undefined || isoDate(v);
@@ -75,7 +77,7 @@ function setOk(s: unknown): boolean {
     && optIso(s.doneAt) && optBool(s.auto) && optStr(s.memo);
 }
 function workoutOk(w: unknown): boolean {
-  if (!isObj(w) || !str(w.id) || !str(w.name) || !isoDate(w.startedAt) || !optIso(w.endedAt) || !Array.isArray(w.blocks) || !optStr(w.memo) || !optNum(w.plannedSec) || !optStr(w.ownerDeviceId) || !optIso(w.ownerAt) || !optStr(w.pendingMerge) || !optNum(w.ownerSeq) || !optIso(w.editedAt)) return false;
+  if (!isObj(w) || !str(w.id) || !str(w.name) || !isoDate(w.startedAt) || !optIso(w.endedAt) || !Array.isArray(w.blocks) || !optStr(w.memo) || !optNum(w.plannedSec) || !optStr(w.ownerDeviceId) || !optIso(w.ownerAt) || !optStr(w.pendingMerge) || !optNum(w.ownerSeq) || !optIso(w.editedAt) || !optRating(w.rating)) return false;
   if (w.timer !== null && w.timer !== undefined && !(isObj(w.timer) && num(w.timer.startedAt) && num(w.timer.endsAt) && TIMER_KINDS.includes(w.timer.kind as string))) return false;
   return w.blocks.every((b) => isObj(b) && KINDS.includes(b.kind as string) && restOk(b) && Array.isArray(b.items)
     && b.items.every((i) => isObj(i) && str(i.exerciseId) && isObj(i.target) && num(i.target.sets) && num(i.target.reps) && optNum(i.target.seconds)

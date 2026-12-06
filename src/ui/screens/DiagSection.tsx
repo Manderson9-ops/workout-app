@@ -7,6 +7,7 @@ import { saveBackupFile, prepareBackup, SAVE_MESSAGE } from '../backupActions';
 import { AutoSendSection } from './AutoSendSection';
 import { SyncSection } from './SyncSection';
 import { dateTimeText } from '../../core/dateText';
+import '../motion/settings.css';
 
 const time = (t: string) => dateTimeText(t, Date.now(), { seconds: true }); // 진단은 초까지 (D-060 예외)
 
@@ -45,7 +46,8 @@ export function DiagSection({ s, part }: { s: AppState; part?: 'send' | 'diag' }
       <h2>진단 기록</h2>
       <p class="sub small">앱이 안에서 어떻게 움직였는지(타이머 오차, 화면 꺼짐 방지, 소리 준비, 오류)를 이 기기에만 최근 1,000건 남겨요. 운동 내용·입력값은 넣지 않아요. "PC로 보내기"를 할 때만 밖으로 나가요.</p>
       <label class="row small" style={{ minHeight: '44px' }}>
-        <input type="checkbox" checked={on} aria-label="진단 기록 남기기" style={{ width: '24px', height: '24px' }} onChange={(e) => { const v = (e.target as HTMLInputElement).checked; setDiagEnabled(v); setOn(v); }} />
+        {/* 모션 목업 v1 C31: 스위치 (진짜 체크 상자를 겹쳐 두어 키보드·화면 읽기 그대로) */}
+        <span class="sw-wrap"><input type="checkbox" role="switch" class="sw-in" checked={on} aria-label="진단 기록 남기기" onChange={(e) => { const v = (e.target as HTMLInputElement).checked; setDiagEnabled(v); setOn(v); }} /><span class="sw-track" data-motion="C31" aria-hidden="true"><i /></span></span>
         진단 기록 남기기
       </label>
       {devices.length > 1 && (

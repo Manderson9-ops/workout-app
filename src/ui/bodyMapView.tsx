@@ -97,7 +97,9 @@ export function BodyMap({ sel, onPart }: { sel: Partial<Record<Part, Priority>>;
   const [side, setSide] = useState<Side>('front');
   return (
     <div class="bodymap" data-testid="bodymap">
-      <div class="seg" role="group" aria-label="그림 방향">
+      {/* 모션 목업 v1 C32: 고른 쪽 배경(.bm-seg-ind)이 앞↔뒤로 미끄러짐 (nav.css) */}
+      <div class="seg bm-seg" role="group" aria-label="그림 방향">
+        <span class="bm-seg-ind" data-motion="C32" aria-hidden="true" style={{ '--i': side === 'back' ? '1' : '0' }} />
         {(['front', 'back'] as Side[]).map((x) => (
           <button key={x} class={side === x ? 'on' : ''} aria-pressed={side === x} onClick={() => setSide(x)}>{x === 'front' ? '앞' : '뒤'}</button>
         ))}

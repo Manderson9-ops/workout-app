@@ -18,7 +18,7 @@ import { useSyncStatus, syncErrorText } from '../sync';
 import { dateTimeText } from '../../core/dateText';
 import { ScreenHeader } from '../header';
 import { Icon } from '../icons';
-import { hasNewDot } from '../whatsNew';
+import { hasNewDot, newAboutCount } from '../whatsNew';
 import { displayVersion } from '../../core/changelog';
 import { IS_PREVIEW } from '../appName';
 import { audioMode, setAudioMode, unlockAudio, playEndSound } from '../device';
@@ -27,6 +27,41 @@ import { notifySupported, notifyPermission, notifyOn, enableNotify, setNotifyOff
 import { permissionText, deniedText, delayedResultText } from '../../core/notify';
 import type { NotifyPermission } from '../../core/notify';
 import type { AudioMode } from '../device';
+import '../motion/settings.css';
+
+/** 모션 목업 v1 C31: 켬·끔 칩을 스위치로 (누름 글자 켬/끔은 그대로 두어 이름에 설정 이름이 남음) */
+function SwChip({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
+  return (
+    <button class={`chip sw ${on ? 'on' : ''}`} role="switch" aria-checked={on} aria-label={label} onClick={onClick}>
+      <span class="sw-track" data-motion="C31" aria-hidden="true"><i /></span>{label} {on ? '켬' : '끔'}
+    </button>
+  );
+}
+/** 모션 목업 v1 C33: 운동 수준 한 가지 고르기 (라디오 묶음, 화살표 키로 옮김) */
+function LevelRadios({ value, onPick }: { value: string; onPick: (l: Level) => void }) {
+  const move = (e: KeyboardEvent) => {
+    const k = e.key;
+    const d = k === 'ArrowRight' || k === 'ArrowDown' ? 1 : k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : 0;
+    if (!d && k !== 'Home' && k !== 'End') return;
+    e.preventDefault();
+    const radios = [...(e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="radio"]')];
+    const live = radios.findIndex((r) => r.getAttribute('aria-checked') === 'true'); // 다시 그리기 전에 키가 연달아 와도 맞게
+    const i = live >= 0 ? live : LEVELS.indexOf(value as Level);
+    const n = (k === 'Home' ? LEVELS[0] : k === 'End' ? LEVELS[LEVELS.length - 1] : LEVELS[(i + d + LEVELS.length) % LEVELS.length]) as Level;
+    onPick(n as Level);
+    radios[LEVELS.indexOf(n)]?.focus();
+    radios.forEach((r, k) => r.setAttribute('aria-checked', String(k === LEVELS.indexOf(n))));
+  };
+  return (
+    <div class="row wrap" role="radiogroup" aria-label="내 수준" onKeyDown={move}>
+      {LEVELS.map((l) => (
+        <button key={l} class={`chip radio ${value === l ? 'on' : ''}`} role="radio" aria-checked={value === l} tabIndex={(LEVELS.includes(value as Level) ? value === l : l === LEVELS[0]) ? 0 : -1} onClick={() => onPick(l as Level)}>
+          <span class="rd-circle" data-motion="C33" aria-hidden="true"><i /></span>{l}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 const OPEN_KEY = 'settings.open.v1';
 const readStored = (): Record<string, boolean> => {
@@ -125,18 +160,19 @@ export function SettingsScreen({ s }: { s: AppState }) {
     : r === 'unsupported' ? '이 브라우저에서는 알림을 쓸 수 없어요' : '알림을 보내지 못했어요 (진단 기록에 남겼어요)';
   // D-055 검토 7: 새 기능이 앱 정보 화면이면 이 줄에 "새" (점은 앱 정보를 열어야 지워짐)
   const aboutNew = hasNewDot('#/settings/about');
+  const aboutN = aboutNew ? newAboutCount() : 0; // 모션 목업 v1 C10: 안 본 버전 수 (없으면 1)
   return (
     <main>
       <ScreenHeader title="설정" />
-      <a class="card row-link" href="#/settings/about" aria-label={`앱 정보·업데이트 내역, 지금 ${displayVersion(APP_VERSION)}, 판 ${IS_PREVIEW ? 'β 미리 보기' : '본판'}${aboutNew ? ', 새 기능 있음' : ''}`}>
+      <a class="card row-link" href="#/settings/about" aria-label={`앱 정보·업데이트 내역, 지금 ${displayVersion(APP_VERSION)}, 판 ${IS_PREVIEW ? 'β 미리 보기' : '본판'}${aboutNew ? `, 새 기능 있음, 새 소식 ${aboutN}개` : ''}`}>
         <Icon name="info" />
-        <span class="grow"><span class="rl-title">앱 정보·업데이트 내역{aboutNew && <span class="chip-s new" aria-hidden="true">새</span>}</span><span class="sub rl-sub">{displayVersion(APP_VERSION)} · 판: {IS_PREVIEW ? 'β 미리 보기' : '본판'}</span></span>
+        <span class="grow"><span class="rl-title">앱 정보·업데이트 내역{aboutNew && <span class="num-badge" data-motion="C10" aria-hidden="true">{aboutN}</span>}</span><span class="sub rl-sub">{displayVersion(APP_VERSION)} · 판: {IS_PREVIEW ? 'β 미리 보기' : '본판'}</span></span>
         <Icon name="chevron" size={18} class="card-more" />
       </a>
       {/* D-055 3단계: 묶음 카드 (운동 / 소리·화면 / 동기화·백업 / 데이터 / 앱 정보·도구), 컨트롤과 이름은 그대로 */}
       <SetGroup gkey="workout" title="운동" summary={`${st.level} · 휴식 ${st.rest.compound}초`} open={!!openSet.workout} onToggle={onToggle}>
         <label>내 수준 (영상 등급이 수준별로 다를 때 사용)</label>
-        <div class="row wrap">{LEVELS.map((l) => <button key={l} class={`chip ${st.level === l ? 'on' : ''}`} aria-pressed={st.level === l} onClick={() => put({ level: l as Level })}>{l}</button>)}</div>
+        <LevelRadios value={st.level} onPick={(l) => put({ level: l })} />
         <label>쓸 수 있는 장비 (없는 장비 운동은 플랜에서 빠짐)</label>
         <div class="row wrap">{EQUIPMENT.map((e) => {
           const on = st.equipment.includes(e);
@@ -164,9 +200,9 @@ export function SettingsScreen({ s }: { s: AppState }) {
       <SetGroup gkey="sound" title="소리·화면" summary={`소리 ${st.soundOn ? '켬' : '끔'} · 진동 ${hp ? '켬' : '끔'}`} open={!!openSet.sound} onToggle={onToggle}>
         <label>휴식 끝 알림</label>
         <div class="row wrap">
-          <button class={`chip ${st.soundOn ? 'on' : ''}`} aria-pressed={st.soundOn} onClick={() => put({ soundOn: !st.soundOn })}>소리 {st.soundOn ? '켬' : '끔'}</button>
-          <button class={`chip ${hp ? 'on' : ''}`} aria-pressed={hp} onClick={() => { setHapticOn(!hp); setHp(!hp); }}>휴식 끝 진동 {hp ? '켬' : '끔'}</button>
-          <button class={`chip ${st.keepAwake ? 'on' : ''}`} aria-pressed={st.keepAwake} onClick={() => put({ keepAwake: !st.keepAwake })}>운동 중 화면 켜 두기 {st.keepAwake ? '켬' : '끔'}</button>
+          <SwChip label="소리" on={st.soundOn} onClick={() => put({ soundOn: !st.soundOn })} />
+          <SwChip label="휴식 끝 진동" on={hp} onClick={() => { setHapticOn(!hp); setHp(!hp); }} />
+          <SwChip label="운동 중 화면 켜 두기" on={st.keepAwake} onClick={() => put({ keepAwake: !st.keepAwake })} />
         </div>
         <Lead lead="진동(이 기기만): 휴식이 끝나면 3번, 10초 전에는 짧게 한 번.">소리 켬/끔과 따로예요. 안드로이드는 진동이 오고, 아이폰은 애플 제한으로 버튼을 누르지 않은 순간에는 진동이 안 올 수 있어요.</Lead>
         <div class="alert-test">
@@ -195,7 +231,7 @@ export function SettingsScreen({ s }: { s: AppState }) {
           {notifySupported() ? (
             <>
               <div class="row wrap">
-                <button class={`chip ${nOn ? 'on' : ''}`} aria-pressed={nOn} onClick={() => void toggleNotify()}>휴식 끝 알림 {nOn ? '켬' : '끔'}</button>
+                <SwChip label="휴식 끝 알림" on={nOn} onClick={() => void toggleNotify()} />
                 <button disabled={nPerm !== 'granted'} onClick={() => void testNotify(0)}>알림 시험</button>
                 <button disabled={nPerm !== 'granted'} onClick={() => void testNotify(10)}>10초 뒤 알림 시험</button>
               </div>
@@ -210,7 +246,7 @@ export function SettingsScreen({ s }: { s: AppState }) {
         </section>
         <Lead lead="화면을 잠그거나 다른 앱으로 가면 휴식 끝 알림음·진동이 오지 않아요.">웹앱의 한계예요. 위의 알림(실험)도 늦거나 안 올 수 있어요. 앱으로 돌아오면 남은 시간은 정확해요.</Lead>
         <label class="row small check-row">
-          <input type="checkbox" class="ck24" aria-label="폰 화면으로 보기" checked={pv} onChange={(e) => { const v = (e.target as HTMLInputElement).checked; setPhoneView(v); setPv(v); }} />
+          <span class="sw-wrap"><input type="checkbox" role="switch" class="sw-in" aria-label="폰 화면으로 보기" checked={pv} onChange={(e) => { const v = (e.target as HTMLInputElement).checked; setPhoneView(v); setPv(v); }} /><span class="sw-track" data-motion="C31" aria-hidden="true"><i /></span></span>
           폰 화면으로 보기 (PC에서 폰과 똑같은 모양으로 확인)
         </label>
         <p class="sub small">PC 키보드: 숫자 입력 뒤 Enter = 다음 칸, 운동 중 Ctrl+Enter = 현재 세트 완료</p>

@@ -368,6 +368,7 @@ test('D-041 플랜 볼륨: 하체 75분 B- → 70분 이상, 가슴만 75분 →
 });
 
 test('개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정', async ({ page }) => {
+  test.slow(); // 결정 4개를 한 시험에서 확인 — 혼자 38~44초, webkit 동시 실행 부하에서 60초 예산을 넘음 (0.9.20 모션 전환 대기 포함)
   await page.getByRole('link', { name: '플랜' }).click();
   const map = page.getByTestId('bodymap');
   // D-047: 앞 그림 가슴을 누르면 '높음'으로 골라지고 우선순위 창이 열림
@@ -501,13 +502,13 @@ test('개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선�
   expect(await sessionType()).toBe('transient');
   await expect(page.getByText('무음 모드(무음 스위치)에서는 휴식 끝 알림음이 안 나요')).toBeVisible();
   // 소리 끔이면 눌러도 세션을 잡지 않음
-  await page.getByRole('button', { name: '소리 켬' }).click();
-  await expect(page.getByRole('button', { name: '소리 끔' })).toBeVisible();
+  await page.getByRole('switch', { name: '소리', exact: true }).click();
+  await expect(page.getByRole('switch', { name: '소리', exact: true })).toHaveAttribute('aria-checked', 'false'); // 소리 끔
   await page.reload();
-  await expect(page.getByRole('button', { name: '소리 끔' })).toBeVisible();
+  await expect(page.getByRole('switch', { name: '소리', exact: true })).toHaveAttribute('aria-checked', 'false'); // 소리 끔
   await page.locator('main h1').first().click();
   expect(await sessionType()).toBe('auto');
-  await page.getByRole('button', { name: '소리 끔' }).click();
+  await page.getByRole('switch', { name: '소리', exact: true }).click();
 });
 
 test('플랜에서 다음 운동과 묶기 (D-046): 같은 부위 컴파운드 세트, 다른 부위 슈퍼세트, 예상 시간 줄어듦, 풀기, 저장하고 시작하면 운동 화면도 묶음', async ({ page }) => {
@@ -725,6 +726,7 @@ test('내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 
   await endWorkout(page);
   // 기록은 남음: 지운 루틴으로 한 운동도 기록 탭에 그대로
   await page.getByRole('link', { name: '기록' }).click();
+  await page.getByRole('tab', { name: '운동 기록' }).click(); // 기록 탭 기본은 요약 — 카드는 [운동 기록] 탭 (D-055)
   await expect(page.getByText('하체 45분').first()).toBeVisible();
 });
 test('I-16 바꾼 것 지우고 다시 추천: 교체·삭제한 뒤 누르면 같은 입력으로 처음 추천과 같은 운동 목록', async ({ page }) => {
@@ -768,8 +770,8 @@ test('직접 추가한 운동을 플랜에서 최고 등급 S(D-074)로 반영 �
   await expect(page.getByRole('region', { name: '생성된 플랜' })).toContainText('바벨로우');
   await page.getByRole('link', { name: '설정' }).click();
   await openSet(page, '운동');
-  await page.getByRole('button', { name: '상급' }).click();
-  await expect(page.getByRole('button', { name: '상급' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('radio', { name: '상급' }).click();
+  await expect(page.getByRole('radio', { name: '상급' })).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('button', { name: '운동 사이 늘리기' }).click();
   await expect(page.getByText('75초')).toBeVisible();
   await checkScreen(page, '08-settings');
@@ -1265,7 +1267,7 @@ test('S2a 실제 브라우저에서 예전 저장소(v3) → v4 옮김: 기록 �
   await expect(page.getByRole('heading', { name: '예전 루틴' })).toBeVisible();
   await page.getByRole('link', { name: '설정' }).click();
   await openSet(page, '운동');
-  await expect(page.getByRole('button', { name: '상급' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('radio', { name: '상급' })).toHaveAttribute('aria-checked', 'true');
   const info = await page.evaluate(async () => new Promise<{ ver: number; stamped: boolean }>((res) => {
     const o = indexedDB.open('workout-app');
     o.onsuccess = () => { const db = o.result; const g = db.transaction('routines').objectStore('routines').get('r-old'); g.onsuccess = () => { res({ ver: db.version, stamped: !!g.result?._s && g.result._s.y === 1 }); db.close(); }; };
@@ -2147,8 +2149,8 @@ test('D-055 탭 5개·위 원형 버튼·빈 홈, 새로 바뀐 점(예전 버�
   await expect(page.getByRole('navigation', { name: '주 메뉴' }).locator('.ndot')).toHaveCount(3); // 0.9.12 = 플랜 탭, 0.9.2 = 기록 탭, 0.9.1 = 운동 탭 (0.9.3 = 홈, 지금 홈이라 점 없음), 0.9.0 은 탭이 아니라 설정 버튼
   await gear.click();
   const aboutRow = page.getByRole('link', { name: /앱 정보·업데이트 내역/ });
-  await expect(aboutRow).toContainText('새');
-  await expect(aboutRow).toHaveAttribute('aria-label', /새 기능 있음/);
+  await expect(aboutRow.locator('.num-badge')).toHaveText(/^\d+$/); // 모션 승인: "새" 칩 → 숫자 배지
+  await expect(aboutRow).toHaveAttribute('aria-label', /새 기능 있음, 새 소식 \d+개/);
   await checkScreen(page, '71-settings-new');
   await page.getByRole('link', { name: '홈', exact: true }).click();
   await expect(gear.locator('.ndot')).toHaveCount(1); // 설정만 열어서는 안 지워짐
@@ -2473,12 +2475,12 @@ test('D-055 3단계 설정 묶음 카드: 운동·소리·화면·동기화·백
   await page.getByRole('link', { name: '설정', exact: true }).click();
   for (const g of ['운동', '소리·화면', '동기화·백업', '데이터', '앱 정보·도구']) await openSet(page, g);
   for (const g of ['운동', '소리·화면', '동기화·백업', '데이터', '앱 정보·도구']) await expect(page.getByRole('region', { name: g, exact: true })).toBeVisible();
-  await expect(page.getByRole('region', { name: '운동', exact: true }).getByRole('button', { name: '중급' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('region', { name: '운동', exact: true }).getByRole('radio', { name: '중급' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByRole('region', { name: '소리·화면' }).getByLabel('폰 화면으로 보기')).toBeVisible();
   await expect(page.getByRole('region', { name: '동기화·백업' }).getByRole('button', { name: '백업 파일 저장' })).toBeVisible();
   await expect(page.getByRole('region', { name: '데이터', exact: true }).getByLabel('진단 기록 남기기')).toBeVisible();
   // 선택 칩은 채우지 않음 (옅은 파랑 + 테두리): 배경이 채운 파랑(#2563eb)이 아님
-  const bg = await page.getByRole('region', { name: '운동', exact: true }).getByRole('button', { name: '중급' }).evaluate((el) => getComputedStyle(el).backgroundColor);
+  const bg = await page.getByRole('region', { name: '운동', exact: true }).getByRole('radio', { name: '중급' }).evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(bg).not.toBe('rgb(37, 99, 235)');
   await checkScreen(page, '77-settings');
 });
@@ -2605,12 +2607,12 @@ test.describe('D-056 휴식 끝 진동', () => {
     await page.getByRole('link', { name: '설정', exact: true }).click();
     await openSet(page, '소리·화면');
     const grp = page.getByRole('region', { name: '소리·화면' });
-    await grp.getByRole('button', { name: '휴식 끝 진동 켬' }).click();
-    await expect(grp.getByRole('button', { name: '휴식 끝 진동 끔' })).toHaveAttribute('aria-pressed', 'false');
+    await grp.getByRole('switch', { name: '휴식 끝 진동', exact: true }).click();
+    await expect(grp.getByRole('switch', { name: '휴식 끝 진동', exact: true })).toHaveAttribute('aria-checked', 'false'); // 진동 끔
     await page.reload();
-    await expect(grp.getByRole('button', { name: '휴식 끝 진동 끔' })).toBeVisible();
-    await grp.getByRole('button', { name: '휴식 끝 진동 끔' }).click();
-    await expect(grp.getByRole('button', { name: '휴식 끝 진동 켬' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(grp.getByRole('switch', { name: '휴식 끝 진동', exact: true })).toHaveAttribute('aria-checked', 'false'); // 진동 끔
+    await grp.getByRole('switch', { name: '휴식 끝 진동', exact: true }).click();
+    await expect(grp.getByRole('switch', { name: '휴식 끝 진동', exact: true })).toHaveAttribute('aria-checked', 'true'); // 진동 켬
     // 안내는 접혀 있음 (검토 S4): 요약 줄 44px, 누르면 펼침. 켜기·시험 버튼은 늘 보임
     const guide = grp.getByTestId('guide-music');
     await expect(guide).not.toHaveAttribute('open', '');
@@ -2753,7 +2755,7 @@ test.describe('D-056 검토: 진동 끔·소리 끔, 실험 알림', () => {
     await page.getByRole('link', { name: '설정', exact: true }).click();
     await openSet(page, '소리·화면');
     const grp = page.getByRole('region', { name: '소리·화면' });
-    await grp.getByRole('button', { name: '휴식 끝 진동 켬' }).click();
+    await grp.getByRole('switch', { name: '휴식 끝 진동', exact: true }).click();
     await makeRoutine(page, ['이두'], '30분');
     await page.getByRole('button', { name: /^다음 운동으로 시작/ }).click();
     await page.getByRole('button', { name: '현재 세트 완료' }).click();
@@ -2761,8 +2763,8 @@ test.describe('D-056 검토: 진동 끔·소리 끔, 실험 알림', () => {
     // 소리 끔 + 진동 켬
     await page.getByRole('link', { name: '설정', exact: true }).click();
     await openSet(page, '소리·화면');
-    await grp.getByRole('button', { name: '휴식 끝 진동 끔' }).click();
-    await grp.getByRole('button', { name: '소리 켬' }).click();
+    await grp.getByRole('switch', { name: '휴식 끝 진동', exact: true }).click();
+    await grp.getByRole('switch', { name: '소리', exact: true }).click();
     await page.reload(); // 새 문서에서 __wkTest 다시
     await page.getByRole('link', { name: '운동', exact: true }).click();
     const total = await restTotal(page);
@@ -2788,8 +2790,8 @@ test.describe('D-056 검토: 진동 끔·소리 끔, 실험 알림', () => {
     await expect(sec.getByTestId('guide-notify')).not.toHaveAttribute('open', '');
     await sec.getByTestId('guide-notify').locator('summary').click();
     await expect(sec).toContainText('홈 화면에 추가한 앱에서만');
-    await sec.getByRole('button', { name: '휴식 끝 알림 끔' }).click();
-    await expect(sec.getByRole('button', { name: '휴식 끝 알림 켬' })).toHaveAttribute('aria-pressed', 'true');
+    await sec.getByRole('switch', { name: '휴식 끝 알림', exact: true }).click();
+    await expect(sec.getByRole('switch', { name: '휴식 끝 알림', exact: true })).toHaveAttribute('aria-checked', 'true'); // 알림 켬
     await expect(sec.getByTestId('notify-perm')).toHaveText('알림 허용됨');
     await sec.getByRole('button', { name: '알림 시험', exact: true }).click();
     await expect(sec.getByTestId('notify-result')).toContainText(/알림을 보냈어요|보내지 못했어요/);
@@ -2817,8 +2819,8 @@ test.describe('D-056 검토: 진동 끔·소리 끔, 실험 알림', () => {
     // 끄면 다시 끔
     await page.getByRole('link', { name: '설정', exact: true }).click();
     await openSet(page, '소리·화면');
-    await sec.getByRole('button', { name: '휴식 끝 알림 켬' }).click();
-    await expect(sec.getByRole('button', { name: '휴식 끝 알림 끔' })).toBeVisible();
+    await sec.getByRole('switch', { name: '휴식 끝 알림', exact: true }).click();
+    await expect(sec.getByRole('switch', { name: '휴식 끝 알림', exact: true })).toHaveAttribute('aria-checked', 'false'); // 알림 끔
   });
 });
 

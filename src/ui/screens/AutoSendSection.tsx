@@ -5,6 +5,8 @@ import { IS_PREVIEW } from '../appName';
 import { askConfirm } from '../confirm';
 import { dateTimeText } from '../../core/dateText';
 import { focusField } from '../formError';
+import { Spin, WaitDots } from './SyncSection';
+import '../motion/settings.css';
 
 const when = (t?: string) => (t ? dateTimeText(t, Date.now()) : '없음');
 
@@ -12,7 +14,7 @@ const when = (t?: string) => (t ? dateTimeText(t, Date.now()) : '없음');
 export function SendStatus() {
   const st = useSendState();
   if (st.phase === 'idle') return null;
-  const text = st.phase === 'sending' ? 'PC로 보내는 중… 잠시 앱을 닫지 마세요'
+  const text = st.phase === 'sending' ? <>PC로 보내는 중<WaitDots /> 잠시 앱을 닫지 마세요</>
     : st.phase === 'sent' ? `PC로 보냄 · ${when(st.at)}`
     : `PC로 못 보냈어요: ${st.error}. 다음에 앱을 열 때 다시 보내요`;
   return <p role="status" aria-label="PC로 보내기 상태" class="card small" style={{ color: st.phase === 'failed' ? 'var(--warn)' : st.phase === 'sent' ? 'var(--ok)' : 'var(--text)' }}>{text}</p>;
@@ -36,7 +38,7 @@ export function AutoSendSection() {
           <p class="small">연결됨 · 키 {maskKey(cfg.key)} · 마지막 보냄 {when(lastSentAt())}{hasPending() ? ' · 보낼 것 있음' : ''}{retryBlocked() ? ` · 자동 재시도 멈춤: ${blockedReason()} ("지금 보내기"로 다시)` : ''}</p>
           <div class="row wrap">
             <button onClick={async () => { const r = await pingSend(); setMsg({ t: r.message, ok: r.ok }); }}>연결 확인</button>
-            <button class="tonal" disabled={st.phase === 'sending'} onClick={async () => { const ok = await sendNow('manual'); setMsg({ t: ok ? 'PC로 보냈어요' : `보내지 못했어요: ${getSendState().error ?? ''}`, ok }); }}>지금 보내기</button>
+            <button class="tonal" disabled={st.phase === 'sending'} aria-busy={st.phase === 'sending' ? 'true' : undefined} onClick={async () => { const ok = await sendNow('manual'); setMsg({ t: ok ? 'PC로 보냈어요' : `보내지 못했어요: ${getSendState().error ?? ''}`, ok }); }}>{st.phase === 'sending' && <Spin id="C01" />}지금 보내기</button>
             <button class="danger" onClick={async () => { if (await askConfirm({ title: '자동 보내기를 끌까요?', message: '이 기기에서 설정이 지워져요.', ok: '끄기', danger: true })) { clearSendConfig(); setCfg(undefined); setMsg({ t: '자동 보내기를 껐어요', ok: true }); } }}>끄기</button>
           </div>
         </>

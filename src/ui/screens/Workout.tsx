@@ -38,6 +38,8 @@ import { useDragSort } from '../dragSort';
 import { remapIndex } from '../../core/reorder';
 import { sinceText } from '../../core/dateText';
 
+/** 모션 목업 v1 C19·C20·C25: 완료 세트의 안정 식별 (운동 + 완료 시각 — 순서가 바뀌거나 세트가 지워져도 그대로) */
+const doneId = (exId: string, x: { doneAt?: string }, b: number, i: number, k: number) => (x.doneAt ? `${exId}@${x.doneAt}` : `${b}-${i}-${k}`);
 export function WorkoutScreen({ s }: { s: AppState }) {
   const w = activeOf(s);
   const all = catalog(s.custom);
@@ -121,6 +123,22 @@ export function WorkoutScreen({ s }: { s: AppState }) {
       if (shouldNotify({ on: notifyOn(), permission: notifyPermission(), endsAt: key, now: Date.now() })) void showAppNotification('휴식 끝', restNotifyBody(nextRef.current));
     }
   }, [rem, w?.timer?.endsAt]);
+
+  // 모션 목업 v1 C19·C20·C25: 방금 완료로 바뀐 세트만 잠깐 표시 (처음 그릴 때 이미 완료인 세트는 제외)
+  const doneKeys = w ? w.blocks.flatMap((b, bi) => b.items.flatMap((it, ii) => it.sets.flatMap((x, k) => (x.done ? [doneId(it.exerciseId, x, bi, ii, k)] : [])))) : [];
+  const doneSig = doneKeys.join(',');
+  const prevDone = useRef<{ id: string; keys: Set<string> } | null>(null);
+  const [justDone, setJustDone] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    const prev = prevDone.current;
+    prevDone.current = w ? { id: w.id, keys: new Set(doneKeys) } : null;
+    if (!prev || !w || prev.id !== w.id) return;
+    const fresh = doneKeys.filter((k) => !prev.keys.has(k));
+    if (!fresh.length) { setJustDone((p) => (p.size ? new Set() : p)); return; } // 취소·되돌림이면 남은 표시도 비움
+    setJustDone(new Set(fresh));
+    const h = setTimeout(() => setJustDone(new Set()), 800);
+    return () => clearTimeout(h);
+  }, [doneSig, w?.id]);
 
   if (!w) {
     return (
@@ -215,7 +233,7 @@ export function WorkoutScreen({ s }: { s: AppState }) {
             ? <NumInput integer pendingKey={`${b}-${i}-${k}-s`} label={`${label} 초`} value={x.seconds} suffix="" onChange={(v) => upd((cw) => updateSet(cw, st, { seconds: v }))} />
             : <NumInput integer pendingKey={`${b}-${i}-${k}-r`} label={`${label} 횟수`} value={x.reps} suffix="" onChange={(v) => upd((cw) => updateSet(cw, st, { reps: v }))} />}
           {x.done
-            ? <button class="check done" aria-label="완료 취소" title={`${label} 완료됨 (누르면 완료 취소)`} onClick={() => upd((cw) => undoSet(cw, st))}><Icon name="check" size={22} /></button>
+            ? <button class={`check done${justDone.has(doneId(it.exerciseId, x, b, i, k)) ? ' just-done' : ''}`} data-motion="C19 C20 C25" aria-label="완료 취소" title={`${label} 완료됨 (누르면 완료 취소)`} onClick={() => upd((cw) => undoSet(cw, st))}><Icon name="check" size={22} /></button>
             : <button class={`check ${isCur ? 'cur' : ''}`} aria-label={`${label} 완료`} onClick={() => complete(st)}><Icon name="check" size={22} /></button>}
         </div>
         {autoW && <p class="sub small autow-line">지난번 무게의 절반 이하·15회 이상이라 웜업(W)으로 표시했어요</p>}
@@ -367,10 +385,10 @@ export function WorkoutScreen({ s }: { s: AppState }) {
       <section class="wk-metrics" aria-label="운동 진행">
         <div class="metrics3">
           <Metric label="시간" parts={[[mmss(prog.elapsedSec), '']]} statusClass="sub">{`남은 예상 ${mmss(prog.remainingSec)}`}</Metric>
-          <Metric label="볼륨" parts={[[volume.toLocaleString(), 'kg']]} />
+          <Metric label="볼륨" roll parts={[[volume.toLocaleString(), 'kg']]} />
           <Metric label="세트" parts={[[`${prog.doneSets}/${prog.totalSets}`, '세트']]} />
         </div>
-        <div class="progress" aria-hidden="true"><div style={{ width: `${prog.totalSets ? (100 * prog.doneSets) / prog.totalSets : 0}%` }} /></div>
+        <div class="progress" aria-hidden="true"><div data-motion="C13" style={{ width: `${prog.totalSets ? (100 * prog.doneSets) / prog.totalSets : 0}%` }} /></div>
         {delta !== undefined && Math.abs(delta) >= 60 && <div class="sub small wk-delta" aria-label="예정 대비">{delta > 0 ? `예정보다 약 ${Math.round(delta / 60)}분 늦음` : `예정보다 약 ${Math.round(-delta / 60)}분 빠름`}</div>}
       </section>
       <p class="sr-only" aria-live="polite">{dnd.msg}</p>

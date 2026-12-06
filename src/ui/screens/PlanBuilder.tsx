@@ -267,6 +267,20 @@ export function PlanBuilder({ s }: { s: AppState }) {
       />
       {/* PC 넓은 화면: 왼쪽 조건, 오른쪽 결과 (D-030) */}
       <div class="wide-2"><div>
+      {/* 모션 목업 v1 C15 단계 선: 부위 없음 = 1, 부위 있고 플랜 없음 = 2, 결과 카드 있음 = 3. 읽기용 글은 "3단계 중 n단계" */}
+      {(() => {
+        const step = plan && plan.blocks.length ? 3 : nParts ? 2 : 1;
+        return (
+          <div class="pstep" data-motion="C15" data-step={step} data-testid="plan-steps">
+            <span class="sr-only" role="status">3단계 중 {step}단계</span>
+            <span class={`pstep-dot${step >= 1 ? ' on' : ''}`} aria-hidden="true">1</span>
+            <span class={`pstep-seg${step >= 2 ? ' fill' : ''}`} aria-hidden="true" />
+            <span class={`pstep-dot${step >= 2 ? ' on' : ''}`} aria-hidden="true">2</span>
+            <span class={`pstep-seg${step >= 3 ? ' fill' : ''}`} aria-hidden="true" />
+            <span class={`pstep-dot${step >= 3 ? ' on' : ''}`} aria-hidden="true">3</span>
+          </div>
+        );
+      })()}
       {/* D-055 3단계: 단계 카드 1 부위·우선순위 → 2 시간·등급·묶음 → 3 결과 */}
       <section class="card step-card" aria-label="1단계 부위·우선순위">
       <div class="card-head"><span class="step-no" aria-hidden="true">1</span><span class="card-title grow">부위·우선순위</span><span class="sub small">{nParts ? `${nParts}개 고름` : '아직 없음'}</span></div>
