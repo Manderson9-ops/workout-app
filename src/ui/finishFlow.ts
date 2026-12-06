@@ -22,20 +22,20 @@ let busy = false;
 
 /** 모션 목업 v1 C21 (목업 608~616줄): 운동을 끝낸 뒤 색종이 28조각이 마지막으로 누른 끝내기 버튼 가운데에서 솟았다 떨어짐 (눌러도 안 막힘, 화면 읽기에서 숨김, 1.3초 뒤 지움). 모션 줄이기면 아예 만들지 않음 */
 const PAPER = ['#3b82f6', '#22c55e', '#f5b83d', '#f472b6', '#a78bfa', '#22d3ee'];
-/** 마지막으로 누른 [끝내기] 버튼 가운데 (누르는 순간 기억: 확인 창은 finishAndAfter 가 불릴 때 이미 닫혔을 수 있음) */
+/** 마지막으로 누른 끝내기 시작 버튼(data-finish 표식: 위 [끝내기]·아래 [운동 끝내기]·[모든 세트 완료 · 운동 끝내기]·끝낼까요 띠) 가운데. 누르는 순간 기억 (목업 :610 #finish = 운동 끝내기 버튼) */
 let lastFinishAt: { x: number; y: number; t: number } | null = null;
 if (typeof document !== 'undefined') {
   document.addEventListener('click', (e) => {
-    const b = e.target instanceof Element ? e.target.closest('button') : null;
-    if (!b || (b.textContent ?? '').trim() !== '끝내기') return; // 글자가 정확히 [끝내기]인 버튼만 (위쪽 버튼·확인 창 버튼)
+    const b = e.target instanceof Element ? e.target.closest('[data-finish]') : null;
+    if (!b) return;
     const r = b.getBoundingClientRect();
     lastFinishAt = { x: r.left + r.width / 2, y: r.top + r.height / 2, t: Date.now() };
   }, true);
 }
-/** 출발 자리: 마지막으로 누른 끝내기 버튼(2분 안) → 화면 위쪽 [끝내기] 버튼 → 화면 아래 가운데 */
+/** 출발 자리: 마지막으로 누른 끝내기 시작 버튼(2분 안) → 화면의 첫 끝내기 버튼 → 화면 아래 가운데 */
 function burstOrigin(): { x: number; y: number } {
   if (lastFinishAt && Date.now() - lastFinishAt.t < 120_000) return lastFinishAt;
-  const top = [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === '끝내기');
+  const top = document.querySelector('[data-finish]');
   if (top) { const r = top.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
   return { x: window.innerWidth / 2, y: window.innerHeight - 80 };
 }

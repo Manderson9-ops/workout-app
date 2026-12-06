@@ -1,22 +1,18 @@
-# unit — 기준 커밋 606a5c6 + 3회 고침(커밋 전 작업 트리), 2026-12-06T19:10:33.813Z
+# unit — 기준 커밋 e181ce4 + 4회 고침(커밋 전 작업 트리), 2026-12-06T19:44:40.169Z
+# 작업 트리 diff 지문(git diff HEAD | sha256sum): 20e5daee18c384e78783b73d914a12ccb53a284ae36f1c2c354e8a3123e26a51 *-
 # git status:
-#    M e2e/motion-nav.spec.ts
 #    M e2e/motion-records.spec.ts
-#    M e2e/motion-settings.spec.ts
 #    M e2e/motion-workout.spec.ts
 #    M reports/typecheck-0.9.20.txt
+#    M src/ui/EndAskBanner.tsx
 #    M src/ui/components.tsx
 #    M src/ui/finishFlow.ts
-#    M src/ui/motion/nav.css
-#    M src/ui/motion/records.css
 #    M src/ui/motion/settings.css
 #    M src/ui/motion/workout.css
 #    M src/ui/screens/Settings.tsx
 #    M src/ui/screens/Stats.tsx
-#    M src/ui/whatsNew.tsx
-#    M tests/rating.test.ts
+#    M src/ui/screens/Workout.tsx
 #   ?? reports/e2e-0.9.19-full-rerun.txt
-#   ?? reports/e2e-0.9.20-motion-repeat3.txt
 #   ?? reports/uxui-runtime-iphone-webkit.json
 #   ?? reports/uxui-runtime.json
 
@@ -33,8 +29,8 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  Test Files  1 passed (1)
       Tests  72 passed (72)
-   Start at  04:11:29
-   Duration  16.11s (tests 98%, transform 1%)
+   Start at  04:45:35
+   Duration  13.36s (tests 98%, transform 1%)
 
 
 > workout-app@0.9.20-preview test
@@ -47,27 +43,27 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
  RUN  v5.0.2 C:/Users/BK KIM/dev/workout-app
       Coverage enabled with v8
 
-(node:50504) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:3084) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:36068) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:36984) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:5700) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:41088) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:23504) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:26580) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:7120) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:46992) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:18960) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:18704) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:46280) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:29532) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:30856) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:8136) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
  Test Files  53 passed (53)
       Tests  878 passed (878)
-   Start at  04:10:36
-   Duration  34.06s (tests 83%, transform 9%, import 7%, worker 2%)
+   Start at  04:44:42
+   Duration  37.26s (tests 84%, transform 8%, import 6%, worker 2%)
 
 [34m % [39m[2mCoverage report from [22m[33mv8[39m
 -------------------|---------|----------|---------|---------|------------------------------------------------------------------
@@ -123,7 +119,7 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
 
  Test Files  1 passed (1)
       Tests  72 passed (72)
-   Start at  04:11:10
-   Duration  17.17s (tests 98%, transform 1%)
+   Start at  04:45:20
+   Duration  13.93s (tests 98%, transform 1%)
 
 EXIT 0

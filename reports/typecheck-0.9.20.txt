@@ -1,21 +1,17 @@
-# typecheck — 기준 커밋 606a5c6 + 3회 고침(커밋 전 작업 트리), 2026-12-06T19:10:22.327Z
+# typecheck — 기준 커밋 e181ce4 + 4회 고침(커밋 전 작업 트리), 2026-12-06T19:44:34.747Z
+# 작업 트리 diff 지문(git diff HEAD | sha256sum): 9abab3b2253a8cb8a14e34e26553afdfb4858f7919290d2723a7fe3561a1bcd4 *-
 # git status:
-#    M e2e/motion-nav.spec.ts
 #    M e2e/motion-records.spec.ts
-#    M e2e/motion-settings.spec.ts
 #    M e2e/motion-workout.spec.ts
+#    M src/ui/EndAskBanner.tsx
 #    M src/ui/components.tsx
 #    M src/ui/finishFlow.ts
-#    M src/ui/motion/nav.css
-#    M src/ui/motion/records.css
 #    M src/ui/motion/settings.css
 #    M src/ui/motion/workout.css
 #    M src/ui/screens/Settings.tsx
 #    M src/ui/screens/Stats.tsx
-#    M src/ui/whatsNew.tsx
-#    M tests/rating.test.ts
+#    M src/ui/screens/Workout.tsx
 #   ?? reports/e2e-0.9.19-full-rerun.txt
-#   ?? reports/e2e-0.9.20-motion-repeat3.txt
 #   ?? reports/uxui-runtime-iphone-webkit.json
 #   ?? reports/uxui-runtime.json
 

@@ -61,8 +61,8 @@ let numErrSeq = 0;
 export function NumInput({ value, onChange, label, suffix, integer, pendingKey }: { value: number | undefined; onChange: (v: number | undefined) => void; label: string; suffix: string; integer?: boolean; pendingKey?: string }) {
   const key = pendingKey ?? label;
   const [text, setText] = useState<string | null>(null);
-  const [bad, setBad] = useState(false); // C24: 숫자가 아닌 값이 들어와 있는 동안 (맞는 값이 되거나 칸을 벗어나면 꺼짐)
-  const errId = useRef(`num-err-${++numErrSeq}`).current;
+  const [bad, setBad] = useState(false); // C24: 숫자(0 이상)가 아닌 값이 들어와 있는 동안 (맞는 값이 되거나 칸을 벗어나면 꺼짐)
+  const [errId] = useState(() => `num-err-${++numErrSeq}`);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const latest = useRef<number | undefined | null>(null);
   const flush = async () => {
@@ -75,7 +75,7 @@ export function NumInput({ value, onChange, label, suffix, integer, pendingKey }
   useEffect(() => { if (text !== null && latest.current === null) setText(value === undefined ? '' : String(value)); }, [value]);
   const shown = text ?? (value === undefined ? '' : String(value));
   return (
-    <div style={{ position: 'relative' }}>
+    <div class="num-wrap" style={{ position: 'relative' }}>
       <input inputMode={integer ? 'numeric' : 'decimal'} aria-label={label} value={shown} placeholder="-" style={{ textAlign: 'center', paddingRight: suffix ? '26px' : undefined }}
         aria-invalid={bad ? 'true' : undefined} aria-describedby={bad ? errId : undefined}
         onFocus={() => setText(shown)} onBlur={() => { setText(null); setBad(false); flush().catch(() => undefined); /* 실패하면 대기로 남아 다음 버튼 때 다시 */ }}
@@ -95,8 +95,9 @@ export function NumInput({ value, onChange, label, suffix, integer, pendingKey }
           const t = (e.target as HTMLInputElement).value.replace(',', '.');
           setText(t);
           const n = integer ? parseInt(t, 10) : parseFloat(t);
+          const digitsOnly = (integer ? /^\s*\d*\s*$/ : /^\s*\d*\.?\d*\s*$/).test(t); // '12abc'·'5-'·'-5' 는 잘못 ('5.' 는 치는 중이라 받음)
           if (t.trim() === '') latest.current = undefined;
-          else if (Number.isFinite(n) && n >= 0) latest.current = n;
+          else if (digitsOnly && Number.isFinite(n) && n >= 0) latest.current = n;
           else { setBad(true); shakeNum(e.target as HTMLElement); return; }
           setBad(false);
           if (timer.current) clearTimeout(timer.current);

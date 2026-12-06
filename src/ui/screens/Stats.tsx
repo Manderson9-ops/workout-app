@@ -227,11 +227,12 @@ function usePullRefresh(on: boolean) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const hub = useRef<PtrHub>({}).current;
+  const run = useRef(0); // 다시 읽기 번호: 가장 최근 것만 도는 표시·글자를 바꿈 (탭을 오가며 옛 다시 읽기가 늦게 끝나도 새 것을 끄지 않게)
   const [stamp, setStamp] = useState(STAMP_FIRST); // 머리 줄 오른쪽 끝난 시각 (목업 423·648줄: 다시 읽기가 끝나면 'HH:MM:SS 갱신'으로 바뀌어 남음)
   useEffect(() => {
     const el = ref.current;
     if (!on || !el) return;
-    let y0: number | null = null, cur = 0, spinning = false, alive = true, shown = false;
+    let y0: number | null = null, cur = 0, spinning = false, alive = true;
     let clear: ReturnType<typeof setTimeout> | undefined;
     // C05: 브라우저 탭에서 기본 당겨서 새로 고침(페이지 전체 다시 읽기)이 함께 돌지 않게, 기록 보기 동안만 막음
     // (overscroll-behavior 를 모르는 엔진에서도 켠 상태를 확인할 수 있게 인라인 스타일 대신 클래스 → records.css)
@@ -249,22 +250,30 @@ function usePullRefresh(on: boolean) {
       } else {
         p.style.removeProperty('--pull'); p.style.removeProperty('--rot');
       }
-      shown = px > 0; // 당기는 동안에도 안내 줄 글자는 평소 그대로 (목업 650줄 pMove 는 글자를 바꾸지 않음)
+      // 당기는 동안에도 안내 줄 글자는 평소 그대로 (목업 650줄 pMove 는 글자를 바꾸지 않음)
     };
     const reset = () => { y0 = null; if (cur) { cur = 0; paint(0); } };
-    const start = (e: TouchEvent) => { if (cur) paint(0); cur = 0; y0 = !spinning && atTop() && e.touches.length === 1 ? e.touches[0]!.clientY : null; };
-    const move = (e: TouchEvent) => {
-      if (y0 === null || !e.touches[0]) return;
-      const dy = e.touches[0].clientY - y0;
+    const begin = (y: number | null) => { if (cur) paint(0); cur = 0; y0 = !spinning && atTop() && y !== null ? y : null; };
+    const drag = (y: number) => {
+      if (y0 === null) return;
+      const dy = y - y0;
       if (dy <= 0 || !atTop()) { reset(); return; } // 위로 밀거나 스크롤이 시작되면 당기기 아님
       cur = Math.min(PULL_MAX, dy * 0.5);
       paint(cur);
     };
+    const start = (e: TouchEvent) => begin(e.touches.length === 1 ? e.touches[0]!.clientY : null);
+    const move = (e: TouchEvent) => { if (e.touches[0]) drag(e.touches[0].clientY); };
+    // 마우스로도 끌어 내림 (목업 656~658줄: mousedown 은 화면에서, mousemove·mouseup 은 창 전체)
+    const mdown = (e: MouseEvent) => { if (e.button === 0) begin(e.clientY); };
+    const mmove = (e: MouseEvent) => { if (y0 === null) return; drag(e.clientY); if (cur) e.preventDefault(); };
+    const mup = () => { void end(); };
     const end = async () => {
       if (y0 === null) return;
       const go = cur >= PULL_GO;
       reset();
       if (!go) return;
+      const me = ++run.current;
+      if (clear) { clearTimeout(clear); clear = undefined; }
       spinning = true; setBusy(true); setMsg(''); hub.set?.(PTR_BUSY);
       const t0 = Date.now();
       let ok = true;
@@ -272,23 +281,27 @@ function usePullRefresh(on: boolean) {
       const left = (matchMedia('(prefers-reduced-motion: reduce)').matches ? SPIN_MIN_REDUCED : SPIN_MIN) - (Date.now() - t0);
       if (left > 0) await new Promise((r) => setTimeout(r, left));
       spinning = false;
-      setBusy(false); // 도는 사이 탭을 바꿔 정리됐어도 돌기 표시는 끔 (탭을 바꿔도 기록 화면은 그대로라 상태가 남음)
+      if (run.current !== me) return; // 탭을 바꿔 정리됐거나 더 새 다시 읽기가 있음 (정리할 때 돌기 표시는 이미 끔)
+      setBusy(false);
       if (!alive) return;
       const fail = '동기화하지 못했어요. 이 기기 기록을 다시 읽었어요';
       setMsg(ok ? '새로 읽었어요' : fail); // 화면 읽기용 (aria-live)
       hub.set?.(ok ? '' : fail); // 안내 줄: 평소 글자로 (목업 648줄) / 동기화 실패면 실패 문구를 잠깐 (목업에 없는 상태 — 동기화가 없는 목업)
       if (ok) setStamp(clockNote()); // 머리 줄 끝난 시각
-      clear = setTimeout(() => { if (!alive) return; setMsg(''); if (!shown && !spinning) hub.set?.(''); }, 3000); // 다음 당기기도 다시 읽어 주게 비움
+      clear = setTimeout(() => { clear = undefined; if (!alive || run.current !== me) return; setMsg(''); hub.set?.(''); }, 3000); // 다음 당기기도 다시 읽어 주게 비움
     };
     const opt = { passive: true };
     el.addEventListener('touchstart', start, opt); el.addEventListener('touchmove', move, opt);
     el.addEventListener('touchend', end, opt); el.addEventListener('touchcancel', reset, opt);
+    el.addEventListener('mousedown', mdown); window.addEventListener('mousemove', mmove); window.addEventListener('mouseup', mup);
     return () => {
       alive = false; if (clear) clearTimeout(clear);
+      run.current++; // 아직 도는 옛 다시 읽기는 끝나도 화면을 바꾸지 않음
       setBusy(false); // 기록 보기를 떠나면(다른 탭) 도는 표시도 끝냄: 돌아왔을 때 남아 있지 않게
       html.classList.remove('ptr-on');
       el.removeEventListener('touchstart', start); el.removeEventListener('touchmove', move);
       el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', reset);
+      el.removeEventListener('mousedown', mdown); window.removeEventListener('mousemove', mmove); window.removeEventListener('mouseup', mup);
     };
   }, [on]);
   return { ref, ptrRef, busy, msg, hub, stamp };

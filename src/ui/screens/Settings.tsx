@@ -47,7 +47,7 @@ function LevelRadios({ value, onPick }: { value: string; onPick: (l: Level) => P
   saved.current = value;
   const sync = () => { curRef.current = saved.current; setCur(saved.current); };
   useEffect(() => { if (pend.current === 0) sync(); }, [value]);
-  const pick = (n: Level) => { curRef.current = n; setCur(n); pend.current++; onPick(n).catch(sync).finally(() => { pend.current--; if (pend.current === 0 && curRef.current !== saved.current) sync(); }); };
+  const pick = (n: Level) => { curRef.current = n; setCur(n); pend.current++; onPick(n).catch(() => { if (pend.current === 1) sync(); /* 다른 고르기가 아직 저장 중이면 그 결과를 기다림 (finally 가 맞춤) */ }).finally(() => { pend.current--; if (pend.current === 0 && curRef.current !== saved.current) sync(); }); };
   const move = (e: KeyboardEvent) => {
     const k = e.key;
     const d = k === 'ArrowRight' || k === 'ArrowDown' ? 1 : k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : 0;

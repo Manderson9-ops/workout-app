@@ -230,6 +230,27 @@ test('C05 동기화가 켜져 있는데 실패하면 실패 문구가 보이는 
   await expect(page.getByTestId('ptr-txt')).toHaveText(fail);
   await expect(page.getByTestId('ptr-live')).toHaveText(fail);
   await expect(page.getByRole('button', { name: /^나중에 넣은 운동,/ })).toBeVisible(); // 실패해도 이 기기 기록은 다시 읽음
+  // 그 사이 문턱 못 넘는 당김이 있어도 실패 문구는 3초 뒤 평소 글자로
+  await touch(page, 'touchstart', 100); await touch(page, 'touchmove', 140); await touch(page, 'touchend', null);
+  await page.waitForTimeout(3300);
+  await expect(page.getByTestId('ptr-txt')).toHaveText(PTR_IDLE);
+});
+
+test('C05 마우스로 끌어 내려도 다시 읽는다 (목업 656~658줄)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await boot(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const box = (await page.getByTestId('ptr').boundingBox())!;
+  const x = box.x + box.width / 2, y = box.y + 10;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 60, { steps: 4 });
+  expect(Math.round((await ptrStyle(page)).h)).toBe(60); // 30 + 손가락 60px 의 절반
+  await page.mouse.move(x, y + 160, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.getByTestId('ptr')).toHaveClass(/busy/);
+  await expect(page.getByTestId('ptr-live')).toHaveText('새로 읽었어요');
+  await expect(page.getByTestId('ptr-stamp')).toHaveText('12:00:00 갱신');
 });
 
 test('C05 당김·다시 읽는 중에 다른 탭으로 갔다 와도 도는 표시가 남지 않는다', async ({ page }) => {

@@ -9,7 +9,7 @@
 /* ---------- C08 점 3개 ---------- */
 /* C08 */
 .wdots { display: inline-flex; align-items: flex-end; gap: 3px; margin-left: 3px; height: 1em; vertical-align: baseline; }
-.wdots > i { display: block; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.wdots > i { display: block; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .35; }
 
 /* ---------- C10 숫자 배지 ---------- */
 /* C10 */

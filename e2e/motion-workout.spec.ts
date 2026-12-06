@@ -96,17 +96,14 @@ test('C21 운동을 끝내면 색종이가 떨어졌다 사라진다', async ({ 
   await startWorkout(page);
   await page.getByRole('button', { name: '현재 세트 완료', exact: true }).click();
   const fin = page.locator('.wk-finish-bottom');
-  const finBox = (await fin.boundingBox())!;
+  // 누르는 순간의 버튼 자리를 페이지 안에서 잼 (아래 도크에 가리면 click 이 스크롤을 옮기므로 미리 잰 값은 틀릴 수 있음)
+  await page.evaluate(() => document.addEventListener('click', (e) => { const b = (e.target as Element).closest('.wk-finish-bottom'); if (b) { const r = b.getBoundingClientRect(); (window as unknown as { finAt: unknown }).finAt = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; } }, true));
   await fin.click();
-  // 조각은 마지막으로 누른 [끝내기] 버튼 가운데에서 출발: 확인 창의 [끝내기] 가 있으면 그 버튼, 아니면 위의 끝내기 버튼
-  let from = { x: finBox.x + finBox.width / 2, y: finBox.y + finBox.height / 2 };
+  // 조각은 끝내기를 시작한 버튼(목업 #finish = [운동 끝내기]) 가운데에서 출발. 확인 창이 뜨면 그 창의 버튼으로 마저 끝냄
+  const from = (await page.evaluate(() => (window as unknown as { finAt: { x: number; y: number } }).finAt))!;
+  expect(from).toBeTruthy();
   const dlg = page.getByRole('dialog');
-  if (await dlg.count()) {
-    const b = dlg.getByRole('button', { name: /^(끝내기|지금)/ }).first();
-    const bb = (await b.boundingBox())!;
-    if (/끝내기/.test((await b.textContent()) ?? '')) from = { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 };
-    await b.click();
-  }
+  if (await dlg.count()) await dlg.getByRole('button', { name: /^(끝내기|지금)/ }).first().click();
   const burst = page.locator('[data-motion="C21"]');
   await expect(burst).toHaveCount(1);
   expect(await burst.locator('i').count()).toBe(28); // 목업 613줄: 28조각
@@ -167,6 +164,30 @@ test('C24 잘못된 값이면 칸이 흔들리고 빨간 테두리·이유 줄�
   await expect(box).toBeFocused();
 });
 
+test('C21 모든 세트를 마치고 [모든 세트 완료 · 운동 끝내기]를 누르면 그 버튼에서 조각이 출발한다', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await startWorkout(page);
+  const doneBtn = page.getByRole('button', { name: '모든 세트 완료 · 운동 끝내기', exact: true });
+  for (let i = 0; i < 12 && !(await doneBtn.isVisible()); i++) {
+    const skip = page.getByRole('button', { name: '휴식 건너뛰기', exact: true });
+    if (await skip.isVisible()) await skip.click();
+    else await page.getByRole('button', { name: '현재 세트 완료', exact: true }).click();
+    await page.waitForTimeout(150);
+  }
+  await expect(doneBtn).toBeVisible();
+  await doneBtn.scrollIntoViewIfNeeded();
+  const bb = (await doneBtn.boundingBox())!;
+  await doneBtn.click();
+  const burst = page.locator('[data-motion="C21"]');
+  await expect(burst).toHaveCount(1);
+  const ps = await burst.locator('i').evaluateAll((els) => els.map((e) => ({ left: parseFloat((e as HTMLElement).style.left), top: parseFloat((e as HTMLElement).style.top) })));
+  expect(ps).toHaveLength(28);
+  for (const p of ps) {
+    expect(Math.abs(p.left - (bb.x + bb.width / 2))).toBeLessThan(1.5);
+    expect(Math.abs(p.top - (bb.y + bb.height / 2))).toBeLessThan(1.5);
+  }
+});
+
 test('C24 운동 화면 무게 칸에 잘못된 값을 넣으면 그 칸이 흔들린다', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await startWorkout(page);
@@ -181,10 +202,20 @@ test('C24 운동 화면 무게 칸에 잘못된 값을 넣으면 그 칸이 흔�
   await expect(w).toHaveAttribute('data-motion', 'C24');
   await expect(w).toHaveClass(/shake/);
   expect(await w.evaluate((el) => [getComputedStyle(el).animationName, getComputedStyle(el).animationDuration])).toEqual(['wk-c24-shake', '0.3s']);
-  // 도중 값: 흔들리는 동안 가로 이동이 0 이 아닌 때가 있음
-  const tx = await w.evaluate((el) => new Promise<number[]>((res) => { const out: number[] = []; const t0 = performance.now(); const tick = () => { out.push(new DOMMatrix(getComputedStyle(el).transform).e); if (performance.now() - t0 < 300) requestAnimationFrame(tick); else res(out); }; tick(); }));
+  // 도중 값: 흔들리는 동안 가로 이동이 0 이 아닌 때가 있음. 잘못된 글자를 넣는 같은 순간부터 재기 시작 (부하가 크면 앞 흔들림 0.3초가 재기 전에 끝날 수 있음)
+  const tx = await w.evaluate((el) => new Promise<number[]>((res) => { const inp = el as HTMLInputElement; inp.value += 'q'; inp.dispatchEvent(new Event('input', { bubbles: true })); const out: number[] = []; const t0 = performance.now(); const tick = () => { out.push(new DOMMatrix(getComputedStyle(el).transform).e); if (performance.now() - t0 < 300) requestAnimationFrame(tick); else res(out); }; requestAnimationFrame(tick); }));
   expect(tx.some((v) => Math.abs(v) > 0.5)).toBe(true);
   await expect(w).not.toHaveClass(/shake/, { timeout: 2000 });
+  // 모양 (목업 67·68줄): 빨간 1px 테두리 + 옅은 빨강 바탕, 이유 줄은 연분홍 12px 로 세트 줄 2~4칸을 가로지름
+  const look = await w.evaluate((el) => { const s = getComputedStyle(el); const msg = el.closest('.set-row')!.querySelector('.num-err') as HTMLElement; const m = getComputedStyle(msg); return { bg: s.backgroundColor, bc: s.borderTopColor, bw: s.borderTopWidth, h: el.getBoundingClientRect().height, mc: m.color, mfs: m.fontSize, mw: msg.getBoundingClientRect().width, iw: el.getBoundingClientRect().width }; });
+  // 바탕은 칸의 바탕 전환이 끝난 뒤 값 (전환 도중엔 섞인 색)
+  await expect.poll(() => w.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(239, 68, 68, 0.14)');
+  await expect.poll(() => w.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe('rgb(239, 68, 68)'); // 전환이 끝난 뒤
+  expect(look.bw).toBe('1px');
+  expect(look.h).toBe(44);
+  expect(look.mc).toBe('rgb(254, 202, 202)');
+  expect(look.mfs).toBe('12px');
+  expect(look.mw).toBeGreaterThan(look.iw * 1.5);
   // 연달아 잘못된 값이 와도 다시 흔들림
   await w.pressSequentially('x');
   await expect(w).toHaveClass(/shake/);
@@ -204,6 +235,11 @@ test('C24 운동 화면 무게 칸에 잘못된 값을 넣으면 그 칸이 흔�
   await expect(why).toHaveCount(0);
   await expect(w).not.toHaveAttribute('aria-invalid', 'true');
   await expect(w).toHaveValue('50');
+  // 숫자 뒤에 다른 글자가 붙어도 잘못 (저장하지 않음), '5.' 는 치는 중이라 받음
+  await w.fill('12abc');
+  await expect(w).toHaveAttribute('aria-invalid', 'true');
+  await w.fill('5.');
+  await expect(w).not.toHaveAttribute('aria-invalid', 'true');
 });
 
 test('C28 볼륨 숫자가 위로 굴러가고 화면 읽기는 전체 값을 한 번', async ({ page }) => {

@@ -377,7 +377,7 @@ export function WorkoutScreen({ s }: { s: AppState }) {
       <ScreenHeader eyebrow="운동 중" title={w.name}>
         <div class="row head-actions wk-actions">
           <button class="ghost" aria-label="운동 메모" onClick={() => setMemo({ title: '오늘 운동 메모', value: w.memo, save: (m) => void upd((cw) => setWorkoutMemo(cw, m)) })}><Icon name="note" size={18} />메모</button>
-          <button class="wk-finish" onClick={finish}>끝내기</button>
+          <button class="wk-finish" data-finish onClick={finish}>끝내기</button>
         </div>
       </ScreenHeader>
       {w.memo && <p class="sub small memo-line"><Icon name="note" size={14} />{w.memo}</p>}
@@ -448,7 +448,7 @@ export function WorkoutScreen({ s }: { s: AppState }) {
         );
       })}
       <button class="big" onClick={() => setPicker({ mode: 'add' })}>+ 운동 추가</button>
-      <button class="big wk-finish wk-finish-bottom" onClick={finish}>운동 끝내기</button>
+      <button class="big wk-finish wk-finish-bottom" data-finish onClick={finish}>운동 끝내기</button>
 
       {/* 아래 도크 하나 (D-055 2단계): 휴식 중 = [고리·남은 시간·다음] [−15] [+15] [건너뛰기] [✓ 현재 세트 완료], 아닐 때 = 넓은 완료 버튼 한 줄 */}
       <div class={`timer dock${w.timer && rem === 0 ? ' end flash' : ''}`} role="timer" aria-live="polite">
@@ -492,7 +492,7 @@ export function WorkoutScreen({ s }: { s: AppState }) {
             {mainRest ? <span class="small wd-rest">→ 휴식 {mainRest.sec}초</span> : null}
           </button>
         ) : (
-          <button class="primary wk-done" onClick={() => void askAndFinish(w.id, { plain: true })}>모든 세트 완료 · 운동 끝내기</button>
+          <button class="primary wk-done" data-finish onClick={() => void askAndFinish(w.id, { plain: true })}>모든 세트 완료 · 운동 끝내기</button>
         )}
       </div>
 

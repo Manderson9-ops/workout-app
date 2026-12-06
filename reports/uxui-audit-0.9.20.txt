@@ -1,25 +1,21 @@
-# uxui — 기준 커밋 606a5c6 + 3회 고침(커밋 전 작업 트리), 2026-12-06T19:24:16.162Z
+# uxui — 기준 커밋 e181ce4 + 4회 고침(커밋 전 작업 트리), 2026-12-06T19:57:23.719Z
+# 작업 트리 diff 지문(git diff HEAD | sha256sum): ef9ee067ae8b2c48b13e118b4d56ad40c63f4f134e72ad4b45848c407afbc2d9 *-
 # git status:
-#    M e2e/motion-nav.spec.ts
 #    M e2e/motion-records.spec.ts
-#    M e2e/motion-settings.spec.ts
 #    M e2e/motion-workout.spec.ts
+#    M reports/build-0.9.20.txt
 #    M reports/e2e-0.9.20-full.txt
 #    M reports/typecheck-0.9.20.txt
 #    M reports/unit-0.9.20.txt
+#    M src/ui/EndAskBanner.tsx
 #    M src/ui/components.tsx
 #    M src/ui/finishFlow.ts
-#    M src/ui/motion/nav.css
-#    M src/ui/motion/records.css
 #    M src/ui/motion/settings.css
 #    M src/ui/motion/workout.css
 #    M src/ui/screens/Settings.tsx
 #    M src/ui/screens/Stats.tsx
-#    M src/ui/whatsNew.tsx
-#    M tests/rating.test.ts
-#   ?? reports/build-0.9.20.txt
+#    M src/ui/screens/Workout.tsx
 #   ?? reports/e2e-0.9.19-full-rerun.txt
-#   ?? reports/e2e-0.9.20-motion-repeat3.txt
 #   ?? reports/uxui-runtime-iphone-webkit.json
 #   ?? reports/uxui-runtime.json
 
@@ -36,30 +32,30 @@
 
 Running 20 tests using 2 workers
 
-{"code_hash":"831db163e50c21e5","primary_per_screen":1,"touch_under_44":0,"hscroll_screens":0,"line_boxes":0,"focus_ring":true,"validation_on_blur":true,"punct_breaks":0}
-  ok  1 [iphone-chromium] › e2e\uxui.spec.ts:144:1 › D-079 화면 측정: 주 버튼 1개·44pt·가로 스크롤 0·상자 실선 0·초점 링·blur 뒤 검증 (34.1s)
-  ok  3 [iphone-chromium] › e2e\uxui.spec.ts:301:1 › N9 기록 정리: 아무것도 안 고르고 누르면 알림 + 첫 체크 상자로 초점 (482ms)
-  ok  4 [iphone-chromium] › e2e\uxui.spec.ts:317:1 › N9 루틴 편집: 운동 없이 [저장하고 시작] → 알림 + [+ 운동 추가]로 초점 (392ms)
-  ok  5 [iphone-chromium] › e2e\uxui.spec.ts:327:1 › N9 루틴 이름 바꾸기: 빈 이름 → 알림 + 입력 칸으로 초점 (364ms)
-  ok  6 [iphone-chromium] › e2e\uxui.spec.ts:342:1 › N9 개선 메모: 빈 내용으로 저장 → 알림 + 글 칸으로 초점 (291ms)
-  ok  7 [iphone-chromium] › e2e\uxui.spec.ts:350:1 › N9 자동 보내기: 빈 설정으로 [저장하고 연결 확인] → 알림 + 입력 칸으로 초점 (411ms)
-  ok  8 [iphone-chromium] › e2e\uxui.spec.ts:359:1 › A05 필터 결과 0건: 진짜 0건과 구분해 [필터 초기화] → 목록이 돌아옴 (430ms)
-  ok  9 [iphone-chromium] › e2e\uxui.spec.ts:372:1 › A05 루틴 검색 0건: [검색어 지우기] → 목록이 돌아오고 초점은 검색 칸 (317ms)
-  ok 10 [iphone-chromium] › e2e\uxui.spec.ts:392:1 › M1·L1·L2 루틴 편집: 끝에서 ↑↓ 는 꺼짐·펼침 유지 / 이동·삭제·묶기 뒤 펼친 번호 / ⋯ 메뉴 교체·삭제 / 초점 (1.1s)
-  ok 11 [iphone-chromium] › e2e\uxui.spec.ts:465:1 › M2·M3·L3 바로 가기·설정 묶음 기억·멈춤 경고·기록 탭 키보드 (1.4s)
-{"code_hash":"831db163e50c21e5","primary_per_screen":1,"touch_under_44":0,"hscroll_screens":0,"line_boxes":0,"focus_ring":true,"validation_on_blur":true,"punct_breaks":24}
-  ok  2 [iphone-webkit] › e2e\uxui.spec.ts:144:1 › D-079 화면 측정: 주 버튼 1개·44pt·가로 스크롤 0·상자 실선 0·초점 링·blur 뒤 검증 (1.1m)
+{"code_hash":"a12a506b92acb47a","primary_per_screen":1,"touch_under_44":0,"hscroll_screens":0,"line_boxes":0,"focus_ring":true,"validation_on_blur":true,"punct_breaks":0}
+  ok  2 [iphone-chromium] › e2e\uxui.spec.ts:144:1 › D-079 화면 측정: 주 버튼 1개·44pt·가로 스크롤 0·상자 실선 0·초점 링·blur 뒤 검증 (35.7s)
+  ok  3 [iphone-chromium] › e2e\uxui.spec.ts:301:1 › N9 기록 정리: 아무것도 안 고르고 누르면 알림 + 첫 체크 상자로 초점 (605ms)
+  ok  4 [iphone-chromium] › e2e\uxui.spec.ts:317:1 › N9 루틴 편집: 운동 없이 [저장하고 시작] → 알림 + [+ 운동 추가]로 초점 (461ms)
+  ok  5 [iphone-chromium] › e2e\uxui.spec.ts:327:1 › N9 루틴 이름 바꾸기: 빈 이름 → 알림 + 입력 칸으로 초점 (387ms)
+  ok  6 [iphone-chromium] › e2e\uxui.spec.ts:342:1 › N9 개선 메모: 빈 내용으로 저장 → 알림 + 글 칸으로 초점 (275ms)
+  ok  7 [iphone-chromium] › e2e\uxui.spec.ts:350:1 › N9 자동 보내기: 빈 설정으로 [저장하고 연결 확인] → 알림 + 입력 칸으로 초점 (465ms)
+  ok  8 [iphone-chromium] › e2e\uxui.spec.ts:359:1 › A05 필터 결과 0건: 진짜 0건과 구분해 [필터 초기화] → 목록이 돌아옴 (425ms)
+  ok  9 [iphone-chromium] › e2e\uxui.spec.ts:372:1 › A05 루틴 검색 0건: [검색어 지우기] → 목록이 돌아오고 초점은 검색 칸 (450ms)
+  ok 10 [iphone-chromium] › e2e\uxui.spec.ts:392:1 › M1·L1·L2 루틴 편집: 끝에서 ↑↓ 는 꺼짐·펼침 유지 / 이동·삭제·묶기 뒤 펼친 번호 / ⋯ 메뉴 교체·삭제 / 초점 (1.2s)
+  ok 11 [iphone-chromium] › e2e\uxui.spec.ts:465:1 › M2·M3·L3 바로 가기·설정 묶음 기억·멈춤 경고·기록 탭 키보드 (1.3s)
+{"code_hash":"a12a506b92acb47a","primary_per_screen":1,"touch_under_44":0,"hscroll_screens":0,"line_boxes":0,"focus_ring":true,"validation_on_blur":true,"punct_breaks":24}
+  ok  1 [iphone-webkit] › e2e\uxui.spec.ts:144:1 › D-079 화면 측정: 주 버튼 1개·44pt·가로 스크롤 0·상자 실선 0·초점 링·blur 뒤 검증 (1.1m)
   ok 12 [iphone-webkit] › e2e\uxui.spec.ts:301:1 › N9 기록 정리: 아무것도 안 고르고 누르면 알림 + 첫 체크 상자로 초점 (1.8s)
-  ok 13 [iphone-webkit] › e2e\uxui.spec.ts:317:1 › N9 루틴 편집: 운동 없이 [저장하고 시작] → 알림 + [+ 운동 추가]로 초점 (1.2s)
+  ok 13 [iphone-webkit] › e2e\uxui.spec.ts:317:1 › N9 루틴 편집: 운동 없이 [저장하고 시작] → 알림 + [+ 운동 추가]로 초점 (1.3s)
   ok 14 [iphone-webkit] › e2e\uxui.spec.ts:327:1 › N9 루틴 이름 바꾸기: 빈 이름 → 알림 + 입력 칸으로 초점 (1.2s)
   ok 15 [iphone-webkit] › e2e\uxui.spec.ts:342:1 › N9 개선 메모: 빈 내용으로 저장 → 알림 + 글 칸으로 초점 (1.0s)
-  ok 16 [iphone-webkit] › e2e\uxui.spec.ts:350:1 › N9 자동 보내기: 빈 설정으로 [저장하고 연결 확인] → 알림 + 입력 칸으로 초점 (1.4s)
-  ok 17 [iphone-webkit] › e2e\uxui.spec.ts:359:1 › A05 필터 결과 0건: 진짜 0건과 구분해 [필터 초기화] → 목록이 돌아옴 (897ms)
-  ok 18 [iphone-webkit] › e2e\uxui.spec.ts:372:1 › A05 루틴 검색 0건: [검색어 지우기] → 목록이 돌아오고 초점은 검색 칸 (935ms)
-  ok 19 [iphone-webkit] › e2e\uxui.spec.ts:392:1 › M1·L1·L2 루틴 편집: 끝에서 ↑↓ 는 꺼짐·펼침 유지 / 이동·삭제·묶기 뒤 펼친 번호 / ⋯ 메뉴 교체·삭제 / 초점 (5.2s)
-  ok 20 [iphone-webkit] › e2e\uxui.spec.ts:465:1 › M2·M3·L3 바로 가기·설정 묶음 기억·멈춤 경고·기록 탭 키보드 (5.8s)
+  ok 16 [iphone-webkit] › e2e\uxui.spec.ts:350:1 › N9 자동 보내기: 빈 설정으로 [저장하고 연결 확인] → 알림 + 입력 칸으로 초점 (1.6s)
+  ok 17 [iphone-webkit] › e2e\uxui.spec.ts:359:1 › A05 필터 결과 0건: 진짜 0건과 구분해 [필터 초기화] → 목록이 돌아옴 (992ms)
+  ok 18 [iphone-webkit] › e2e\uxui.spec.ts:372:1 › A05 루틴 검색 0건: [검색어 지우기] → 목록이 돌아오고 초점은 검색 칸 (993ms)
+  ok 19 [iphone-webkit] › e2e\uxui.spec.ts:392:1 › M1·L1·L2 루틴 편집: 끝에서 ↑↓ 는 꺼짐·펼침 유지 / 이동·삭제·묶기 뒤 펼친 번호 / ⋯ 메뉴 교체·삭제 / 초점 (5.8s)
+  ok 20 [iphone-webkit] › e2e\uxui.spec.ts:465:1 › M2·M3·L3 바로 가기·설정 묶음 기억·멈춤 경고·기록 탭 키보드 (5.7s)
 
-  20 passed (1.4m)
+  20 passed (1.5m)
 UX/UI 감사: PASS 22 · INFO 4 · JUDGED 11 · N/A 12
 
 EXIT 0
