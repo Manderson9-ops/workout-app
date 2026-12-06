@@ -1,21 +1,5 @@
-# unit — 커밋 5ac81becf0f8db793a048cec68b0da207299f18b 그대로 (코드 경로 src·e2e·tests·tools·package.json·CHANGELOG.json 의 작업 트리 변경 0줄), 2026-12-06T20:29:35.895Z
+# unit — 커밋 f3af51ff27ede1f4800664243f6fbf489ea3e45b 그대로 (코드 경로 src·e2e·tests·tools·package.json·CHANGELOG.json 의 변경·추적 안 하는 파일 0개, git status --porcelain), 2026-12-06T21:08:59.720Z
 # 코드 경로 diff 지문(git diff HEAD -- src e2e tests tools package.json package-lock.json CHANGELOG.json | sha256sum): e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 *-  (빈 diff 의 지문 = e3b0c442…)
-
-
-> workout-app@0.9.20-preview test:plans
-> vitest run tests/planner.test.ts
-
-(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
-  - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
-Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
-
- RUN  v5.0.2 ~/dev/workout-app
-
-
- Test Files  1 passed (1)
-      Tests  72 passed (72)
-   Start at  05:30:28
-   Duration  13.64s (tests 98%, transform 1%)
 
 
 > workout-app@0.9.20-preview test
@@ -28,27 +12,27 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
  RUN  v5.0.2 ~/dev/workout-app
       Coverage enabled with v8
 
-(node:36712) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:2420) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:36780) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:37764) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:48772) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:16344) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:15200) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:47356) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:33552) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:16188) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:31644) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:33436) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:45320) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:41124) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:29296) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(node:6028) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
 (Use `node --trace-warnings ...` to show where the warning was created)
 
  Test Files  53 passed (53)
       Tests  878 passed (878)
-   Start at  05:29:37
-   Duration  32.42s (tests 85%, transform 8%, import 6%, worker 2%)
+   Start at  06:09:01
+   Duration  29.80s (tests 83%, transform 9%, import 6%, worker 2%)
 
  % Coverage report from v8
 -------------------|---------|----------|---------|---------|------------------------------------------------------------------
@@ -104,7 +88,24 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
 
  Test Files  1 passed (1)
       Tests  72 passed (72)
-   Start at  05:30:10
-   Duration  16.27s (tests 99%, transform 1%)
+   Start at  06:09:31
+   Duration  11.38s (tests 98%, transform 1%)
+
+
+> workout-app@0.9.20-preview test:plans
+> vitest run tests/planner.test.ts
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.2 ~/dev/workout-app
+
+
+ Test Files  1 passed (1)
+      Tests  72 passed (72)
+   Start at  06:09:44
+   Duration  13.60s (tests 99%, transform 1%)
+
 
 EXIT 0

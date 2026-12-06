@@ -1,41 +1,89 @@
-# 0.9.20 일부러 고장 내 본 실행 (시험·점검기가 그 결함을 잡는지), 2026-12-07
-# 각 항목: 바꾼 것 → 명령 → 출력(요약 줄). 실행 뒤 원래 코드로 되돌림.
+# 0.9.20 일부러 고장 내 본 실행 (시험·점검기가 그 결함을 잡는지) — 6건 모두 커밋 f3af51ff27ede1f4800664243f6fbf489ea3e45b 위에서, 2026-12-06T21:36:45.112Z
+# 각 항목: 바꾼 줄(앞 → 뒤) → 명령(playwright 는 두 브라우저 iphone-chromium·iphone-webkit) → 출력 요약 줄. 실행 뒤 원래 파일로 되돌리고 git status 로 확인.
+# 3·4회 기록에서 같은 결함 1·2·4번을 먼저 확인했던 옛 출력은 git show f3d579a:reports/mutation-0.9.20.txt
 
-## 1. setRating 이 같은 값이어도 늘 쓰게 바꿈 (actions.ts `cur.rating !== rating || true`) — 3회
+## 1. setRating 이 같은 값이어도 늘 쓰게 바꿈 (src/ui/actions.ts)
+앞: if (cur.rating !== rating) await
+뒤: if (cur.rating !== rating || true) await
 명령: npx vitest run tests/rating.test.ts
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
- FAIL  tests/rating.test.ts > 별점 저장 함수 setRating (D-085 2회: 읽기·쓰기 한 트랜잭션) > 끝난 기록에 저장하고 "고침"은 남기지 않음, 같은 값이면 다시 쓰지 않음
+ ❯ tests/rating.test.ts (8 tests | 1 failed) 264ms
 AssertionError: expected "Mock" to not be called at all, but actually been called 1 times
-Number of calls: 1
+Received:
+ Test Files  1 failed (1)
       Tests  1 failed | 7 passed (8)
+EXIT 1
 
-## 2. C21 출발 판정을 3회의 "글자가 정확히 [끝내기]" 로 되돌림 (finishFlow.ts) — 4회 코드 기준
-명령: npx playwright test e2e/motion-workout.spec.ts -g "모든 세트를 마치고" --project=iphone-chromium
-[1/1] [iphone-chromium] › e2e\motion-workout.spec.ts:167:1 › C21 모든 세트를 마치고 [모든 세트 완료 · 운동 끝내기]를 누르면 그 버튼에서 조각이 출발한다
-  1) [iphone-chromium] › e2e\motion-workout.spec.ts:167:1 › C21 모든 세트를 마치고 [모든 세트 완료 · 운동 끝내기]를 누르면 그 버튼에서 조각이 출발한다 
+## 2. C21 누른 끝내기 버튼 기억을 끔(늘 화면의 첫 끝내기 버튼에서 출발) (src/ui/finishFlow.ts)
+앞: if (lastFinishAt && Date.now() - lastFinishAt.t < 120_000) return lastFinishAt;
+뒤: if (lastFinishAt && false) return lastFinishAt;
+명령: npx playwright test e2e/motion-workout.spec.ts -g "C21" --reporter=line
+  1) [iphone-chromium] › e2e\motion-workout.spec.ts:94:1 › C21 운동을 끝내면 색종이가 떨어졌다 사라진다 ──────────────
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 1.5
+    Received:   121.90625
+  2) [iphone-webkit] › e2e\motion-workout.spec.ts:94:1 › C21 운동을 끝내면 색종이가 떨어졌다 사라진다 ────────────────
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 1.5
+    Received:   121.90625
+  3) [iphone-chromium] › e2e\motion-workout.spec.ts:167:1 › C21 모든 세트를 마치고 [모든 세트 완료 · 운동 끝내기]를 누르면 그 버튼에서 조각이 출발한다 
     Error: expect(received).toBeLessThan(expected)
     Expected: < 1.5
     Received:   28
-  1 failed
-    [iphone-chromium] › e2e\motion-workout.spec.ts:167:1 › C21 모든 세트를 마치고 [모든 세트 완료 · 운동 끝내기]를 누르면 그 버튼에서 조각이 출발한다 
-EXIT: PW 1
+  4) [iphone-webkit] › e2e\motion-workout.spec.ts:167:1 › C21 모든 세트를 마치고 [모든 세트 완료 · 운동 끝내기]를 누르면 그 버튼에서 조각이 출발한다 
+    Error: expect(received).toBeLessThan(expected)
+    Expected: < 1.5
+    Received:   28
+  4 failed
+EXIT 1
 
-## 3. C24 잘못된 칸 바탕을 rgba(239,68,68,.2) 로 바꿈 (workout.css) — 점검기
-명령: py -3.14 check_applied.py
+## 3. C24 잘못된 칸 바탕을 rgba(239,68,68,.2) 로 바꿈 → 점검기 (src/ui/motion/workout.css)
+앞: background: rgba(239,68,68,.14) padding-box;
+뒤: background: rgba(239,68,68,.2) padding-box;
+명령: cd "G:/내 드라이브/WORK_OUT_APP/docs/research/motion36/mockup" && py -3.14 check_applied.py
 C24 css=OK ts=OK e2e=OK values=NG(1) warn=0
   - 목업 토큰 rgba(239,68,68,0.14) (mockup.html:67) 앱에 없음
-  missing: values
-C25 css=OK ts=OK e2e=OK values=OK warn=0
---
 FAIL 1/26
+EXIT 1
 
-## 4. 마우스 당김 뒤 click 삼키기를 뺌 (Stats.tsx) — 5회 코드 기준
-명령: npx playwright test e2e/motion-records.spec.ts -g "카드 위에서" --project=iphone-chromium
-[1/1] [iphone-chromium] › e2e\motion-records.spec.ts:256:1 › C05 마우스로 카드 위에서 끌어 내려도 카드는 열리지 않고 다시 읽는다
+## 4. 마우스 당김 뒤 click 삼키기를 뺌 (src/ui/screens/Stats.tsx)
+앞: window.addEventListener('click', eat, { capture: true, once: true });
+뒤: (줄 삭제)
+명령: npx playwright test e2e/motion-records.spec.ts -g "카드 위에서" --reporter=line
   1) [iphone-chromium] › e2e\motion-records.spec.ts:256:1 › C05 마우스로 카드 위에서 끌어 내려도 카드는 열리지 않고 다시 읽는다 
     Error: expect(locator).toHaveText(expected) failed
     Expected: "새로 읽었어요"
     Error: element(s) not found
-  1 failed
-    [iphone-chromium] › e2e\motion-records.spec.ts:256:1 › C05 마우스로 카드 위에서 끌어 내려도 카드는 열리지 않고 다시 읽는다 
-EXIT: PW 1
+  2) [iphone-webkit] › e2e\motion-records.spec.ts:256:1 › C05 마우스로 카드 위에서 끌어 내려도 카드는 열리지 않고 다시 읽는다 ─
+    Error: expect(locator).toHaveText(expected) failed
+    Expected: "새로 읽었어요"
+    Error: element(s) not found
+  2 failed
+EXIT 1
+
+## 5. click 삼키기 문턱을 0.1 로(1px 흔들려도 삼킴, 5회 결함으로 되돌림) (src/ui/screens/Stats.tsx)
+앞: const EAT_MIN = 5;
+뒤: const EAT_MIN = 0.1;
+명령: npx playwright test e2e/motion-records.spec.ts -g "카드 위에서" --reporter=line
+  1) [iphone-chromium] › e2e\motion-records.spec.ts:256:1 › C05 마우스로 카드 위에서 끌어 내려도 카드는 열리지 않고 다시 읽는다 
+    Error: expect(received).not.toBe(expected) // Object.is equality
+    Expected: not "#/stats"
+  2) [iphone-webkit] › e2e\motion-records.spec.ts:256:1 › C05 마우스로 카드 위에서 끌어 내려도 카드는 열리지 않고 다시 읽는다 ─
+    Error: expect(received).not.toBe(expected) // Object.is equality
+    Expected: not "#/stats"
+  2 failed
+EXIT 1
+
+## 6. '.' 을 치는 중으로 받는 줄을 뺌(5회 동작으로 되돌림) (src/ui/components.tsx)
+앞: else if (digitsOnly && !Number.isFinite(n)) { setBad(false); return; } // '.'·정수 칸 '.5' = 치는 중: 저장도 표시도 하지 않음 (0.9.19 처럼)
+뒤: (줄 삭제)
+명령: npx playwright test e2e/motion-workout.spec.ts -g "C24 운동 화면" --reporter=line
+  1) [iphone-chromium] › e2e\motion-workout.spec.ts:191:1 › C24 운동 화면 무게 칸에 잘못된 값을 넣으면 그 칸이 흔들린다 ───
+    Error: expect(locator).not.toHaveAttribute(expected) failed
+    Expected: not "true"
+    Received: "true"
+  2) [iphone-webkit] › e2e\motion-workout.spec.ts:191:1 › C24 운동 화면 무게 칸에 잘못된 값을 넣으면 그 칸이 흔들린다 ─────
+    Error: expect(locator).not.toHaveAttribute(expected) failed
+    Expected: not "true"
+    Received: "true"
+  2 failed
+EXIT 1

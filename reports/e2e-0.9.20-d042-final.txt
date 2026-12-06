@@ -1,4 +1,4 @@
-# d042h — 커밋 5ac81becf0f8db793a048cec68b0da207299f18b 그대로 (코드 경로 src·e2e·tests·tools·package.json·CHANGELOG.json 의 작업 트리 변경 0줄), 2026-12-06T20:57:15.702Z
+# d042h — 커밋 f3af51ff27ede1f4800664243f6fbf489ea3e45b 그대로 (코드 경로 src·e2e·tests·tools·package.json·CHANGELOG.json 의 변경·추적 안 하는 파일 0개, git status --porcelain), 2026-12-06T21:35:13.724Z
 # 코드 경로 diff 지문(git diff HEAD -- src e2e tests tools package.json package-lock.json CHANGELOG.json | sha256sum): e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 *-  (빈 diff 의 지문 = e3b0c442…)
 
 [WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
@@ -10,10 +10,10 @@
 
 Running 3 tests using 3 workers
 
-  ok 1 [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정 (40.9s)
-  ok 2 [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정 (41.2s)
-  ok 3 [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정 (41.4s)
+  ok 1 [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정 (39.0s)
+  ok 2 [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정 (39.2s)
+  ok 3 [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정 (39.6s)
 
-  3 passed (44.4s)
+  3 passed (42.5s)
 
 EXIT 0
