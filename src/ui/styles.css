@@ -114,6 +114,14 @@ label { display: block; font-size: 14px; color: var(--sub); margin: 12px 0 6px; 
 .sheet-bg { position: fixed; inset: 0; background: var(--backdrop); z-index: 40; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 80vh; overflow-y: auto; background: var(--card); border-radius: var(--r-sheet) var(--r-sheet) 0 0; padding: 16px 16px calc(16px + var(--safe-b)); z-index: 41; box-shadow: var(--shadow-float); }
 .sheet-head h3 { font-size: 20px; font-weight: 700; margin: 0; }
+/* 아이폰 키보드가 열리면 (Q1): 창이 키보드 바로 위에 앉고 보이는 만큼만 씀. 제목·검색칸은 위에 고정, 부위 칩은 한 줄로 접고, 결과만 아래에서 스크롤 */
+.sheet.kb-open { bottom: var(--kb, 0px); max-height: calc(var(--vvh, 80vh) - 8px); padding-bottom: 12px; }
+.sheet.picker.kb-open { display: flex; flex-direction: column; overflow: hidden; }
+.sheet.picker.kb-open .sheet-head, .sheet.picker.kb-open .pick-head { flex: none; }
+.sheet.picker.kb-open .pick-list { flex: 1; min-height: 0; overflow-y: auto; }
+.sheet.picker.kb-open .pick-head .row.wrap { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.sheet.picker.kb-open .pick-head .row.wrap > * { flex: none; white-space: nowrap; }
+.sheet.picker.kb-open .pick-head .similar-grp { display: none; }
 .reasons { margin: 6px 0 0; padding-left: 18px; color: var(--sub); font-size: 14px; }
 .reasons li { margin: 3px 0; }
 /* D-041: 목표보다 짧을 때 이유와 부위 추가 제안 */

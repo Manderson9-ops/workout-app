@@ -13,6 +13,7 @@ import { GRADES } from '../core/version';
 import { isBodyweight } from '../core/workoutHistory';
 import type { AppState } from './store';
 import { lsGet, lsSet, lsRemove } from './appName';
+import { useKeyboardInset } from './keyboardInset';
 
 /** D-044: 운동 추가에서 마지막으로 고른 부위 (이 기기만) */
 export const PICKER_PART_KEY = 'picker.part';
@@ -118,6 +119,7 @@ export function NumInput({ value, onChange, label, suffix, integer, pendingKey }
 export function Sheet({ onClose, title, children, modal, trap, cls, focusClose, returnFocus, noAutofocus }: { onClose: () => void; title: string; children: ComponentChildren; modal?: boolean; trap?: boolean; cls?: string; focusClose?: boolean; returnFocus?: () => HTMLElement | null; /** 창이 다시 떠도 처음 초점을 주지 않음 (바깥에서 초점을 직접 옮길 때) */ noAutofocus?: boolean }) {
   const panel = useRef<HTMLDivElement>(null);
   useDialogKeys(trap ? panel : null, onClose, returnFocus, !noAutofocus);
+  useKeyboardInset(panel);
   return (
     <>
       <div class="sheet-bg" onClick={onClose} />
@@ -329,31 +331,34 @@ export function ExercisePicker({ s, all, part, startPart, exclude, ctxParts: ctx
     </div>
   );
   return (
-    <Sheet onClose={onClose} title={title} trap focusClose returnFocus={returnFocus}>
-      <input placeholder="검색 (초성 가능: ㄹㅍㄷ)" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} aria-label="운동 검색" />
-      {onAddCustom && (
-        <button class="btn sub-btn" style={{ margin: '8px 0 0', width: '100%', justifyContent: 'center' }} onClick={onAddCustom}>
-          <Icon name="plus" size={14} /> 새 운동 직접 추가 (최고 등급 S)
-        </button>
-      )}
-      {similar.length > 0 && (
-        <div role="group" aria-label="비슷한 운동" class="similar-grp">
-          <div class="sub small similar-cap" aria-hidden="true">비슷한 운동</div>
-          {similar.map((e) => row(e, resolveGrade(e, e.part, level, undefined, s.meta.get(e.id)?.userGrade)))}
+    <Sheet onClose={onClose} title={title} trap focusClose returnFocus={returnFocus} cls="picker">
+      <div class="pick-head">
+        <input placeholder="검색 (초성 가능: ㄹㅍㄷ)" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} aria-label="운동 검색" />
+        {onAddCustom && (
+          <button class="btn sub-btn" style={{ margin: '8px 0 0', width: '100%', justifyContent: 'center' }} onClick={onAddCustom}>
+            <Icon name="plus" size={14} /> 새 운동 직접 추가 (최고 등급 S)
+          </button>
+        )}
+        {similar.length > 0 && (
+          <div role="group" aria-label="비슷한 운동" class="similar-grp">
+            <div class="sub small similar-cap" aria-hidden="true">비슷한 운동</div>
+            {similar.map((e) => row(e, resolveGrade(e, e.part, level, undefined, s.meta.get(e.id)?.userGrade)))}
+          </div>
+        )}
+        {ctxParts.length > 0 && <div class="row wrap" role="group" aria-label="지금 들어 있는 부위" style={{ margin: '8px 0 0' }}>
+          <span class="sub small">지금 들어 있는 부위</span>
+          {ctxParts.map((x) => <button key={x} class={`chip ${p === x ? 'on' : ''}`} aria-pressed={p === x} onClick={() => setP(x)}>{x}</button>)}
+        </div>}
+        <div class="row wrap" role="group" aria-label="모든 부위" style={{ margin: '8px 0' }}>
+          <button class={`chip ${!p ? 'on' : ''}`} aria-pressed={!p} onClick={() => setP(undefined)}>전체</button>
+          {PARTS.map((x) => <button key={x} class={`chip ${p === x ? 'on' : ''}`} aria-pressed={p === x} onClick={() => setP(x)}>{x}</button>)}
         </div>
-      )}
-      {ctxParts.length > 0 && <div class="row wrap" role="group" aria-label="지금 들어 있는 부위" style={{ margin: '8px 0 0' }}>
-        <span class="sub small">지금 들어 있는 부위</span>
-        {ctxParts.map((x) => <button key={x} class={`chip ${p === x ? 'on' : ''}`} aria-pressed={p === x} onClick={() => setP(x)}>{x}</button>)}
-      </div>}
-      <div class="row wrap" role="group" aria-label="모든 부위" style={{ margin: '8px 0' }}>
-        <button class={`chip ${!p ? 'on' : ''}`} aria-pressed={!p} onClick={() => setP(undefined)}>전체</button>
-        {PARTS.map((x) => <button key={x} class={`chip ${p === x ? 'on' : ''}`} aria-pressed={p === x} onClick={() => setP(x)}>{x}</button>)}
+        {widened && <p class="sub small" role="status">{p}에는 "{q.trim()}" 운동이 없어 모든 부위에서 찾았어요</p>}
       </div>
-      {widened && <p class="sub small" role="status">{p}에는 "{q.trim()}" 운동이 없어 모든 부위에서 찾았어요</p>}
-
-      {rest.map(({ e, g }) => row(e, g))}
-      {!list.length && !similar.length && <div class="empty">조건에 맞는 운동이 없어요</div>}
+      <div class="pick-list">
+        {rest.map(({ e, g }) => row(e, g))}
+        {!list.length && !similar.length && <div class="empty">조건에 맞는 운동이 없어요</div>}
+      </div>
     </Sheet>
   );
 }
