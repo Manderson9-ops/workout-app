@@ -5,13 +5,17 @@
  * - 6px 넘게 움직여야 끌기 시작 (손잡이를 톡 누르는 것만으로는 아무 일도 없음).
  * - 화면 위·아래 끝(아래는 타이머·메뉴 위)에 가까우면 자동 스크롤.
  * - 키보드: 손잡이에 초점을 두고 ↑/↓ = 한 칸, Home/End = 맨 위/맨 아래. 끝나면 옮긴 카드의 손잡이에 초점, aria-live로 읽음.
+ * - combine 을 주면 다른 카드의 가운데(위 25%~75%)에 놓을 때 "묶기"(mode 'on'), 가장자리면 지금처럼 순서만 바꿈.
  * 카드 요소에는 itemAttrs(i)를, 손잡이 버튼에는 handleProps(i)를 붙인다. 같은 화면에 목록이 하나뿐이라는 전제.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 
+/** 끌어서 겹치기 (선택). can = 묶을 수 있는 쌍인가, label = 놓기 전 표시 글자, onCombine = 놓았을 때 */
+export interface Combine { can: (from: number, over: number) => boolean; label: (from: number, over: number) => string; onCombine: (from: number, over: number) => void }
+
 interface Live {
-  from: number; over: number; pid: number; started: boolean;
+  from: number; over: number; on: boolean; pid: number; started: boolean;
   handle: HTMLElement; el: HTMLElement;
   x0: number; y0: number; sx0: number; sy0: number; px: number; py: number;
   rects: { l: number; t: number; r: number; b: number }[]; // 문서 좌표 (끄는 동안 배치는 안 바뀜)
@@ -45,12 +49,18 @@ export function nearestIndex(rects: Live['rects'], x: number, y: number): number
   return best;
 }
 
-export function useDragSort(count: number, onMove: (from: number, to: number) => void, nameOf: (i: number) => string) {
-  const [drag, setDrag] = useState<{ from: number; over: number } | null>(null);
+/** 카드 높이의 가운데 절반(위 25%~75%)에 포인터가 있는가 */
+export function inMiddle(r: { t: number; b: number }, y: number): boolean {
+  const h = r.b - r.t;
+  return y >= r.t + h * 0.25 && y <= r.t + h * 0.75;
+}
+
+export function useDragSort(count: number, onMove: (from: number, to: number) => void, nameOf: (i: number) => string, combine?: Combine) {
+  const [drag, setDrag] = useState<{ from: number; over: number; on: boolean } | null>(null);
   const [msg, setMsg] = useState('');
   const live = useRef<Live | null>(null);
-  const cb = useRef({ onMove, nameOf, count });
-  cb.current = { onMove, nameOf, count };
+  const cb = useRef({ onMove, nameOf, count, combine });
+  cb.current = { onMove, nameOf, count, combine };
   const focusTo = useRef<number | null>(null);
 
   // 키보드로 옮긴 뒤: 옮긴 카드의 손잡이에 초점 (카드가 DOM에서 옮겨지거나 다시 그려지면 초점이 풀림)
@@ -72,6 +82,8 @@ export function useDragSort(count: number, onMove: (from: number, to: number) =>
     return true;
   };
 
+  const announceCombine = (from: number, over: number) => { flip.current = !flip.current; setMsg(`${cb.current.nameOf(from)}: ${cb.current.nameOf(over)} 카드와 묶음${flip.current ? '​' : ''}`); };
+
   function reset(L: Live) {
     L.el.style.transform = ''; L.el.classList.remove('dragging');
     document.documentElement.classList.remove('sorting');
@@ -82,7 +94,10 @@ export function useDragSort(count: number, onMove: (from: number, to: number) =>
     const dy = L.py - L.y0 + (window.scrollY - L.sy0);
     L.el.style.transform = `translate(${dx}px, ${dy}px)`;
     const over = nearestIndex(L.rects, L.px + window.scrollX, L.py + window.scrollY);
-    if (over >= 0 && over !== L.over) { L.over = over; setDrag({ from: L.from, over }); }
+    if (over < 0) return;
+    const c = cb.current.combine;
+    const on = !!c && over !== L.from && c.can(L.from, over) && inMiddle(L.rects[over]!, L.py + window.scrollY);
+    if (over !== L.over || on !== L.on) { L.over = over; L.on = on; setDrag({ from: L.from, over, on }); }
   }
 
   function tick() {
@@ -105,7 +120,7 @@ export function useDragSort(count: number, onMove: (from: number, to: number) =>
     (document.activeElement as HTMLElement | null)?.blur?.(); // 입력 중이면 키보드 닫기 (아이폰은 버튼을 눌러도 초점이 안 빠짐)
     L.el.classList.add('dragging');
     document.documentElement.classList.add('sorting');
-    setDrag({ from: L.from, over: L.from });
+    setDrag({ from: L.from, over: L.from, on: false });
     L.raf = requestAnimationFrame(tick);
   }
 
@@ -118,7 +133,9 @@ export function useDragSort(count: number, onMove: (from: number, to: number) =>
     try { if (L.handle.hasPointerCapture(L.pid)) L.handle.releasePointerCapture(L.pid); } catch { /* 이미 풀림 */ }
     reset(L);
     setDrag(null);
-    if (commitIt && L.started) commit(L.from, L.over);
+    if (!commitIt || !L.started) return;
+    if (L.on && cb.current.combine) { announceCombine(L.from, L.over); cb.current.combine.onCombine(L.from, L.over); }
+    else commit(L.from, L.over);
   }
 
   const handleProps = (i: number): JSX.HTMLAttributes<HTMLButtonElement> & Record<string, unknown> => ({
@@ -136,7 +153,7 @@ export function useDragSort(count: number, onMove: (from: number, to: number) =>
       if (!el) return;
       e.preventDefault(); // 글자 선택·길게 누르기 메뉴 막기
       try { handle.setPointerCapture(e.pointerId); } catch { /* 합성 이벤트 */ }
-      live.current = { from: i, over: i, pid: e.pointerId, started: false, handle, el, x0: e.clientX, y0: e.clientY, sx0: window.scrollX, sy0: window.scrollY, px: e.clientX, py: e.clientY, rects: [], grid: false, raf: 0 };
+      live.current = { from: i, over: i, on: false, pid: e.pointerId, started: false, handle, el, x0: e.clientX, y0: e.clientY, sx0: window.scrollX, sy0: window.scrollY, px: e.clientX, py: e.clientY, rects: [], grid: false, raf: 0 };
       // 손잡이가 DOM에서 빠지면(끌기 시작 전이라도) 손잡이 이벤트가 안 옴 → 문서에서도 끝을 받음. 빠진 손잡이면 옮기지 않음
       const L = live.current;
       const up = (ev: PointerEvent) => { if (live.current === L && ev.pointerId === L.pid) end(ev.type === 'pointerup' && L.handle.isConnected); };
@@ -165,7 +182,10 @@ export function useDragSort(count: number, onMove: (from: number, to: number) =>
 
   const itemAttrs = (i: number) => ({
     'data-sort-i': String(i),
-    ...(drag && drag.over === i && drag.from !== i ? { 'data-drop': drag.from < i ? 'after' : 'before', ...(live.current?.grid ? { 'data-drop-grid': '' } : {}) } : {}),
+    ...(drag && drag.over === i && drag.from !== i
+      ? drag.on && cb.current.combine ? { 'data-drop': 'on', 'data-drop-label': cb.current.combine.label(drag.from, i) }
+        : { 'data-drop': drag.from < i ? 'after' : 'before', ...(live.current?.grid ? { 'data-drop-grid': '' } : {}) }
+      : {}),
   });
 
   return { drag, msg, handleProps, itemAttrs };

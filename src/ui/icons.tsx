@@ -3,7 +3,7 @@
  * 탭·메뉴·원형 버튼에서 이모지 대신 쓴다. 장식용이라 화면 읽기에서는 숨김(aria-hidden) — 이름은 버튼·링크에 붙인다.
  */
 export type IconName = 'home' | 'plan' | 'workout' | 'stats' | 'exercises' | 'settings' | 'feedback' | 'more' | 'back' | 'play' | 'chevron' | 'close' | 'info' | 'sparkle'
-  | 'swap' | 'skip' | 'undo' | 'note' | 'plate' | 'check' | 'star' | 'starLine' | 'plus' | 'minus' | 'alert' | 'sync' | 'video' | 'lock' | 'clock' | 'heart' | 'moon' | 'watch';
+  | 'swap' | 'skip' | 'undo' | 'note' | 'plate' | 'check' | 'star' | 'starLine' | 'plus' | 'minus' | 'alert' | 'sync' | 'video' | 'lock' | 'clock' | 'heart' | 'moon' | 'watch' | 'chain-open' | 'chain-linked';
 
 const P: Record<IconName, string[]> = {
   // 집
@@ -49,6 +49,10 @@ const P: Record<IconName, string[]> = {
   // 영상: 화면 + 재생
   video: ['M3.5 6h17v12h-17z', 'M10 9.5v5l4.5-2.5z'],
   lock: ['M6 11h12v9H6z', 'M8.5 11V8a3.5 3.5 0 0 1 7 0v3'],
+  // 맞물린 쇠사슬 고리 두 개 (묶인 상태)
+  'chain-linked': ['M10 8H7a4 4 0 0 0 0 8h3', 'M14 8h3a4 4 0 0 1 0 8h-3', 'M8.5 12h7'],
+  // 끊긴 쇠사슬: 고리 두 개가 떨어져 있고 사이에 짧은 끊김 표시 두 개 (안 묶인 상태)
+  'chain-open': ['M9.5 8H7a4 4 0 0 0 0 8h2.5', 'M14.5 8H17a4 4 0 0 1 0 8h-2.5', 'M12 4.5v3', 'M12 16.5v3'],
   plus: ['M12 5v14', 'M5 12h14'],
   minus: ['M5 12h14'],
   sparkle: ['M12 3v4', 'M12 17v4', 'M3 12h4', 'M17 12h4', 'M6 6l2.5 2.5', 'M15.5 15.5 18 18', 'M18 6l-2.5 2.5', 'M8.5 15.5 6 18'],

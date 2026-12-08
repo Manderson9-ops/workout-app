@@ -1,10 +1,12 @@
+import { Fragment } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AppState } from '../store';
 import { activeOf, historyOf, flushPending, getState } from '../store';
 import { catalog } from '../catalog';
-import type { Workout, Step, SetLog } from '../../core/session';
+import type { Workout, Step, SetLog, WorkoutBlock, BlockTiming } from '../../core/session';
 import {
   currentStep, completeSet, undoSet, updateSet, stepSet, setItemMemo, setWorkoutMemo, addSet, removeSet, skipItem, swapItem, swapSplitsGroup, appendExercise, moveWorkoutBlock,
+  canLinkWorkout, linkWorkoutBlocks, relinkWorkoutBlocks, setBlockTiming, unlinkWorkoutBlockAt, unlinkWorkoutBlock, linkKind,
   adjustTimer, clearTimer, timerRemaining, restOverSec, restOverView, progress, restAfter, completeRound, roundSteps, isGroup, roundOf,
 } from '../../core/session';
 import { isAutoWarmup, WARMUP_RULE } from '../../core/warmupGuess';
@@ -35,8 +37,15 @@ import { lsGet, lsSet } from '../appName';
 export const REST_HINT_KEY = 'hint.restSilent';
 import { remoteActiveOf } from '../store';
 import { useDragSort } from '../dragSort';
+import { useToastHold } from '../toastHold';
 import { remapIndex } from '../../core/reorder';
 import { sinceText } from '../../core/dateText';
+
+/** 이름 뒤 과/와 (마지막 글자에 받침이 있으면 과) */
+const withGwa = (name: string) => { const c = name.charCodeAt(name.length - 1); return name + (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0 ? '과' : '와'); };
+const timingOf = (b: WorkoutBlock): BlockTiming => ({ kind: b.kind, restSec: b.restSec, roundRestSec: b.roundRestSec, transitionSec: b.transitionSec });
+/** 묶기·풀기 알림이 떠 있는 시간 */
+const LINK_NOTE_MS = 6000;
 
 /** 모션 목업 v1 C19·C20·C25: 완료 세트의 안정 식별 (운동 + 완료 시각 — 순서가 바뀌거나 세트가 지워져도 그대로) */
 const doneId = (exId: string, x: { doneAt?: string }, b: number, i: number, k: number) => (x.doneAt ? `${exId}@${x.doneAt}` : `${b}-${i}-${k}`);
@@ -44,12 +53,18 @@ export function WorkoutScreen({ s }: { s: AppState }) {
   const w = activeOf(s);
   const all = catalog(s.custom);
   const byId = new Map(all.map((e) => [e.id, e]));
+  const partOf = (id: string) => byId.get(id)?.part;
+  const restFor = (id: string) => (byId.get(id)?.mechanics === 'compound' ? s.settings.rest.compound : s.settings.rest.isolation);
+  const kindWord = (items: { exerciseId: string }[]) => (linkKind(items, partOf) === 'compound' ? '컴파운드 세트' : '슈퍼세트');
   const [now, setNow] = useState(Date.now());
   const [open, setOpen] = useState<number | null>(null);
   const [picker, setPicker] = useState<{ mode: 'swap'; b: number; i: number } | { mode: 'add' } | null>(null);
   /** 교체 뒤 한 줄 알림 (묶음 다음에 따로 해요), 6초 뒤 사라짐 */
   const [swapNote, setSwapNote] = useState<string | null>(null);
   useEffect(() => { if (!swapNote) return; const t = setTimeout(() => setSwapNote(null), 6000); return () => clearTimeout(t); }, [swapNote]);
+  /** 묶기·풀기 뒤 되돌리기 알림 (6초, 알림에 초점·포인터가 있는 동안은 멈춤) */
+  const [linkNote, setLinkNote] = useState<{ id: number; text: string; undo: () => void } | null>(null);
+  const noteHold = useToastHold(!!linkNote, linkNote?.id, () => setLinkNote(null), LINK_NOTE_MS);
   const [plate, setPlate] = useState<number | null>(null);
   /** 펼친 세트 줄 (번호를 누르면 RIR·메모). 키 = "블록-운동-세트" */
   const [detail, setDetailKey] = useState<string | null>(null);
@@ -89,7 +104,11 @@ export function WorkoutScreen({ s }: { s: AppState }) {
       await updateWorkoutAfterInputs(id, (cw) => moveWorkoutBlock(cw, from, to));
       setOpen((o) => (o === null || o < 0 ? o : remapIndex(o, from, to)));
     }).catch(() => undefined);
-  }, (i) => (w?.blocks[i]?.items.map((it) => byId.get(it.exerciseId)?.name_ko ?? it.exerciseId).join(' + ') ?? ''));
+  }, (i) => (w?.blocks[i]?.items.map((it) => byId.get(it.exerciseId)?.name_ko ?? it.exerciseId).join(' + ') ?? ''), {
+    can: (from, over) => !!w && canLinkWorkout(w, from, over),
+    label: (from, over) => (w ? `놓으면 ${kindWord([...w.blocks[from]!.items, ...w.blocks[over]!.items])}` : ''),
+    onCombine: (from, over) => { void doLink(over, from, from); },
+  });
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t); }, []);
   // 지난번·기록 갱신 계산은 기록(s.workouts)·지금 운동(w)이 바뀔 때만 (1초마다 다시 그려도 전체 기록을 다시 훑지 않음, 검토 v0.9.1)
   const histMemo = useMemo(() => historyOf(s), [s.workouts]);
@@ -156,10 +175,78 @@ export function WorkoutScreen({ s }: { s: AppState }) {
   // 모든 변경은 입력 중인 값(늦춘 저장)을 먼저 저장한 뒤 적용 (아이폰은 버튼을 눌러도 입력칸 포커스가 안 빠짐)
   const upd = (fn: (x: Workout) => Workout) => updateWorkoutAfterInputs(w.id, fn);
   const cur = currentStep(w);
+  const nameOf = (id: string) => byId.get(id)?.name_ko ?? id;
+  const idsOf = (b: WorkoutBlock) => b.items.map((it) => it.exerciseId);
+  const note = (text: string, undo: () => void) => { setSwapNote(null); setLinkNote({ id: Date.now(), text, undo }); };
+  /** 저장된 최신 기록에 적용하고, 실제로 바뀌었으면 결과를 돌려줌 (그사이 끝낸 세트는 그대로) */
+  const change = async (fn: (cw: Workout) => Workout) => {
+    const out: { w?: Workout } = {};
+    await upd((cw) => { const n = fn(cw); if (n !== cw) out.w = n; return n; });
+    return out.w;
+  };
+  /** 되돌리기: 처음 운동 id 로 블록을 다시 찾음 (그사이 순서가 바뀌거나 또 묶었으면 건드리지 않음) */
+  const findAt = (cw: Workout, ids: string[]) => cw.blocks.findIndex((b) => b.items[0]?.exerciseId === ids[0]);
+  /** 묶기: other 블록이 host 블록 운동 뒤에 붙음 (host 자리). from = 끌어서 묶을 때 끈 블록의 원래 자리 (되돌리면 그 자리로) */
+  const doLink = async (host: number, other: number, from?: number) => {
+    const hb = w.blocks[host], ob = w.blocks[other];
+    if (!hb || !ob || !canLinkWorkout(w, host, other)) return;
+    const hostIds = idsOf(hb), otherIds = idsOf(ob), hostT = timingOf(hb), otherT = timingOf(ob);
+    const after = await change((cw) => linkWorkoutBlocks(cw, host, other, partOf));
+    if (!after) return;
+    const at = host - (other < host ? 1 : 0);
+    setOpen(at);
+    const c = currentStep(after);
+    const next = c && c.block === at ? ` · 다음: ${nameOf(after.blocks[c.block]!.items[c.item]!.exerciseId)} ${roundOf(after, c) ? `${roundOf(after, c)}세트` : '웜업'}` : '';
+    note(`${kindWord(after.blocks[at]!.items)}로 묶었어요${next}`, () => {
+      setLinkNote(null);
+      void change((cw) => {
+        const i = findAt(cw, hostIds), b = cw.blocks[i];
+        if (!b || b.items.length !== hostIds.length + otherIds.length) return cw;
+        let n = unlinkWorkoutBlockAt(cw, i, hostIds.length - 1, partOf, restFor);
+        n = setBlockTiming(setBlockTiming(n, i, hostT), i + 1, otherT);
+        return from === undefined ? n : moveWorkoutBlock(n, i + 1, from);
+      }).then(() => setOpen(host));
+    });
+  };
+  /** 묶음 bi 를 k 번째 운동 뒤에서 둘로 */
+  const doUnlinkAt = async (bi: number, k: number) => {
+    const b = w.blocks[bi];
+    if (!b) return;
+    const ids = idsOf(b), t = timingOf(b);
+    const after = await change((cw) => unlinkWorkoutBlockAt(cw, bi, k, partOf, restFor));
+    if (!after) return;
+    const c = currentStep(after);
+    setOpen(c && (c.block === bi || c.block === bi + 1) ? c.block : bi);
+    note('여기서 풀었어요', () => {
+      setLinkNote(null);
+      void change((cw) => {
+        const i = findAt(cw, ids);
+        if (i < 0 || cw.blocks[i]!.items.length !== k + 1 || cw.blocks[i + 1]?.items[0]?.exerciseId !== ids[k + 1]) return cw;
+        return relinkWorkoutBlocks(cw, i, 2, partOf, t);
+      }).then(() => setOpen(bi));
+    });
+  };
+  /** 묶음을 운동마다 낱개로 (⋯ 메뉴) */
+  const doUnlinkAll = async (bi: number) => {
+    const b = w.blocks[bi];
+    if (!b) return;
+    const ids = idsOf(b), t = timingOf(b);
+    const after = await change((cw) => unlinkWorkoutBlock(cw, bi, partOf, restFor));
+    if (!after) return;
+    const c = currentStep(after);
+    setOpen(c && c.block >= bi && c.block < bi + ids.length ? c.block : bi);
+    note('묶음을 풀었어요', () => {
+      setLinkNote(null);
+      void change((cw) => {
+        const i = findAt(cw, ids);
+        if (i < 0 || ids.some((id, j) => cw.blocks[i + j]?.items.length !== 1 || cw.blocks[i + j]!.items[0]!.exerciseId !== id)) return cw;
+        return relinkWorkoutBlocks(cw, i, ids.length, partOf, t);
+      }).then(() => setOpen(bi));
+    });
+  };
   const openIdx = open ?? cur?.block ?? 0;
   const history = histMemo;
   const prog = progress(w, nowMs, (id, reps) => { const e = byId.get(id); return e ? setTime(e, reps) : 40; });
-  const nameOf = (id: string) => byId.get(id)?.name_ko ?? id;
   const complete = (st: Step) => { unlockAudio(); void upd((cw) => completeSet(cw, st, Date.now())); setOpen(null); };
   /** 큰 ✓(아래 도크)만: 묶음이면 이 라운드 남은 세트를 한 번에 (D-066). 저장된 최신 기록으로 라운드를 다시 고름 */
   const completeMain = (st: Step) => { unlockAudio(); void upd((cw) => completeRound(cw, st, Date.now())); setOpen(null); };
@@ -257,6 +344,7 @@ export function WorkoutScreen({ s }: { s: AppState }) {
     return [
       { label: '교체', aria: `${n} 교체`, run: () => setPicker({ mode: 'swap', b: bi, i: ii }) },
       { label: it.skipped ? '되살리기' : '건너뛰기', aria: `${n} ${it.skipped ? '되살리기' : '건너뛰기'}`, run: () => void upd((cw) => skipItem(cw, bi, ii, !it.skipped)) },
+      ...(w.blocks[bi]!.kind !== 'single' && w.blocks[bi]!.items.length > 1 ? [{ label: '묶음 풀기', aria: `${n} 묶음 풀기`, run: () => void doUnlinkAll(bi) }] : []),
       { label: '운동 메모', aria: `${n} 메모`, run: () => setMemo({ title: `${n} 메모`, value: it.memo, save: (m) => void upd((cw) => setItemMemo(cw, bi, ii, m)) }) },
       ...(isBar(it.exerciseId) ? [{ label: '원판 계산', aria: `${n} 원판 계산기`, run: () => void openPlate(bi, ii, firstOpen) }] : []),
       { label: '정보 (영상 등급·자세 포인트)', aria: `${n} 정보 보기`, run: () => go(`#/exercises/${encodeURIComponent(it.exerciseId)}`) },
@@ -306,8 +394,10 @@ export function WorkoutScreen({ s }: { s: AppState }) {
         {items.map(({ it, ii, letter }) => {
           const ex = byId.get(it.exerciseId);
           const g = ex ? resolveGrade(ex, ex.part, s.settings.level, undefined, s.meta.get(ex.id)?.userGrade) : undefined;
+          const nextIt = b.items[ii + 1];
           return (
-            <div key={ii} class={`wk-item grp-item${it.skipped ? ' skipped' : ''}`}>
+            <Fragment key={ii}>
+            <div class={`wk-item grp-item${it.skipped ? ' skipped' : ''}`}>
               <div class="row wk-item-head">
                 {/* 묶음: 운동 글자(A·B)를 맨 앞에, 등급은 이름 뒤 "등급 S" (글자와 헷갈리지 않게) */}
                 <strong class="grow"><span class="grp-letter">{letter}.</span> {nameOf(it.exerciseId)}</strong>
@@ -320,6 +410,15 @@ export function WorkoutScreen({ s }: { s: AppState }) {
               {it.skipped && <button class="tonal" onClick={() => upd((cw) => skipItem(cw, bi, ii, false))}>되살리기</button>}
               {it.memo && <p class="sub small memo-line"><Icon name="note" size={14} />{it.memo}</p>}
             </div>
+            {nextIt && (
+              /* 이음매: 아무 곳이나 누르면 여기서 둘로 나뉨 (화면 읽기용 버튼은 왼쪽 하나) */
+              <div class="wk-seam" data-seam={ii}>
+                <button class="wk-seam-btn" aria-label={`${nameOf(it.exerciseId)}·${nameOf(nextIt.exerciseId)} 사이에서 묶음 풀기`} onClick={() => void doUnlinkAt(bi, ii)}><Icon name="chain-linked" size={26} /></button>
+                <button class="wk-seam-mid" tabIndex={-1} aria-hidden="true" onClick={() => void doUnlinkAt(bi, ii)}><span>여기서 풀기</span></button>
+                <button class="wk-seam-btn" tabIndex={-1} aria-hidden="true" onClick={() => void doUnlinkAt(bi, ii)}><Icon name="chain-linked" size={26} /></button>
+              </div>
+            )}
+            </Fragment>
           );
         })}
         {act.length > 0 && (
@@ -397,13 +496,20 @@ export function WorkoutScreen({ s }: { s: AppState }) {
         const isOpen = bi === openIdx;
         const doneAll = b.items.every((it) => it.skipped || it.sets.every((x) => x.done));
         const single = b.kind === 'single';
+        const linked = !single && isGroup(w, bi);
+        const nb = w.blocks[bi + 1];
+        const canLink = !!nb && canLinkWorkout(w, bi, bi + 1);
+        const pairWord = canLink ? kindWord([...b.items, ...nb!.items]) : '';
+        const hot = cur?.block === bi;
+        const doLinkHere = () => void doLink(bi, bi + 1);
         return (
-          <div class={`card wk-card ${cur?.block === bi ? 'active' : ''} ${doneAll ? 'all-done' : ''}`} key={bi} {...dnd.itemAttrs(bi)}>
+          <Fragment key={bi}>
+          <div class={`card wk-card ${hot ? 'active' : ''} ${doneAll ? 'all-done' : ''}${linked ? ' linked' : ''}`} {...dnd.itemAttrs(bi)}>
             <div class="row wk-head">
               {w.blocks.length > 1 && <button {...dnd.handleProps(bi)}>≡</button>}
               <div class="row between grow wk-title" onClick={() => setOpen(isOpen ? -1 : bi)} role="button" aria-expanded={isOpen}>
                 <div class="grow">
-                  {!single && <span class="badge kind">{b.kind === 'superset' ? '슈퍼세트' : '컴파운드 세트'} · 번갈아</span>}
+                  {!single && <span class="badge kind">{linked && <Icon name="chain-linked" size={16} class="kind-chain" />}{b.kind === 'superset' ? '슈퍼세트' : '컴파운드 세트'} · 번갈아</span>}
                   <div><strong>{b.items.map((it) => nameOf(it.exerciseId)).join(' + ')}</strong>{doneAll && <span class="done-chip"><Icon name="check" size={14} />완료</span>}</div>
                   <div class="pill">{single ? `세트 간 휴식 ${b.restSec}초` : `라운드 후 휴식 ${b.roundRestSec}초`}</div>
                 </div>
@@ -445,6 +551,15 @@ export function WorkoutScreen({ s }: { s: AppState }) {
               );
             })}
           </div>
+          {canLink && (
+            /* 연결줄: 왼쪽·오른쪽 쇠사슬·가운데 글 어디를 눌러도 바로 묶임 (화면 읽기용 버튼은 왼쪽 하나) */
+            <div class={`wk-link${hot ? ' hot' : ''}`} data-link={bi}>
+              <button class="wk-link-btn" aria-label={`${withGwa(b.items.map((it) => nameOf(it.exerciseId)).join(' + '))} ${nb!.items.map((it) => nameOf(it.exerciseId)).join(' + ')} ${pairWord}로 묶기`} onClick={doLinkHere}><Icon name="chain-open" size={26} /></button>
+              <button class="wk-link-mid" tabIndex={-1} aria-hidden="true" onClick={doLinkHere}><span>{hot ? `${withGwa(nameOf(nb!.items[0]!.exerciseId))} ${pairWord}로 묶기` : `${pairWord}로 묶기`}</span></button>
+              <button class="wk-link-btn" tabIndex={-1} aria-hidden="true" onClick={doLinkHere}><Icon name="chain-open" size={26} /></button>
+            </div>
+          )}
+          </Fragment>
         );
       })}
       <button class="big" onClick={() => setPicker({ mode: 'add' })}>+ 운동 추가</button>
@@ -453,6 +568,13 @@ export function WorkoutScreen({ s }: { s: AppState }) {
       {/* 아래 도크 하나 (D-055 2단계): 휴식 중 = [고리·남은 시간·다음] [−15] [+15] [건너뛰기] [✓ 현재 세트 완료], 아닐 때 = 넓은 완료 버튼 한 줄 */}
       <div class={`timer dock${w.timer && rem === 0 ? ' end flash' : ''}`} role="timer" aria-live="polite">
         {finishErr && <div class="finish-err row between" style={{ alignItems: 'flex-start' }}><p role="alert" class="err-line"><Icon name="alert" size={18} />{finishErr}</p><button class="ghost icon-btn" aria-label="알림 닫기" onClick={() => setFinishError(null)}><Icon name="close" size={18} /></button></div>}
+        {linkNote && (
+          <div class="rest-hint link-note" role="status" {...noteHold}>
+            <Icon name="chain-linked" size={20} /><span class="grow">{linkNote.text}</span>
+            <button class="ghost" onClick={linkNote.undo}>되돌리기</button>
+            <button class="ghost icon-btn" aria-label="알림 닫기" onClick={() => setLinkNote(null)}><Icon name="close" size={18} /></button>
+          </div>
+        )}
         {swapNote && (
           <div class="rest-hint" role="status">
             <Icon name="info" size={18} /><span class="grow">{swapNote}</span>

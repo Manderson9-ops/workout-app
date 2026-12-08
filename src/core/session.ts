@@ -8,6 +8,7 @@ import type { TimedBlock } from './time';
 import { moveItem } from './reorder';
 import { findItem } from './syncMerge';
 import { preMarkWarmup } from './warmupGuess';
+import { GROUP_MAX } from './planEdit';
 
 export interface RoutineItem { exerciseId: string; sets: number; reps: number; seconds?: number }
 export interface RoutineBlock { kind: 'single' | 'superset' | 'compound'; items: RoutineItem[]; restSec: number; roundRestSec: number; transitionSec: number }
@@ -441,6 +442,79 @@ export function moveRoutineBlock(r: Routine, from: number, to: number): Routine 
 export function moveWorkoutBlock(w: Workout, from: number, to: number): Workout {
   const blocks = moveItem(w.blocks, from, to);
   return blocks === w.blocks ? w : { ...w, blocks: blocks as WorkoutBlock[] };
+}
+
+type PartOf = (exerciseId: string) => string | undefined;
+export interface BlockTiming { kind: WorkoutBlock['kind']; restSec: number; roundRestSec: number; transitionSec: number }
+
+/** 묶음 종류: 모든 운동이 한 부위로 같으면 컴파운드, 아니면(부위를 모르면 포함) 슈퍼세트 (플랜 규칙, planEdit.groupKindWithNext 와 같음) */
+export function linkKind(items: readonly { exerciseId: string }[], partOf: PartOf): 'superset' | 'compound' {
+  const parts = new Set(items.map((i) => partOf(i.exerciseId)));
+  return parts.size === 1 && !parts.has(undefined) ? 'compound' : 'superset';
+}
+
+/** 건너뛰지 않은 운동의 세트가 모두 끝난 블록 */
+export function blockDone(b: WorkoutBlock): boolean {
+  return b.items.every((it) => it.skipped || it.sets.every((x) => x.done));
+}
+
+/** 운동 중 두 블록을 묶을 수 있는가: 서로 다른 블록, 운동 수 합 4개 이하, 둘 다 안 끝난 블록 */
+export function canLinkWorkout(w: Workout, a: number, b: number): boolean {
+  const x = w.blocks[a], y = w.blocks[b];
+  if (a === b || !x || !y) return false;
+  return x.items.length + y.items.length <= GROUP_MAX && !blockDone(x) && !blockDone(y);
+}
+
+/** at 부터 count 개 블록을 한 묶음으로 (검사 없음). 휴식값은 첫 블록 기준, 루틴 mergeWithNext 와 같은 기본값 */
+function mergeBlocks(w: Workout, at: number, count: number, partOf: PartOf): Workout {
+  const group = w.blocks.slice(at, at + count);
+  const host = group[0];
+  if (!host || group.length < 2) return w;
+  const items = group.flatMap((b) => b.items);
+  const merged: WorkoutBlock = { kind: linkKind(items, partOf), items, restSec: host.restSec, roundRestSec: host.kind === 'single' ? 120 : host.roundRestSec, transitionSec: host.transitionSec || 10 };
+  return { ...w, blocks: [...w.blocks.slice(0, at), merged, ...w.blocks.slice(at + count)] };
+}
+
+/**
+ * 운동 중 묶기: other 블록을 빼고 host 블록 운동 뒤에 other 운동을 붙인 묶음 하나로 (host 자리).
+ * 세트 기록·완료·타이머는 그대로라 steps() 가 아직 안 한 세트부터 번갈아 이어 감. 묶을 수 없으면 w 그대로
+ */
+export function linkWorkoutBlocks(w: Workout, host: number, other: number, partOf: PartOf): Workout {
+  if (!canLinkWorkout(w, host, other)) return w;
+  const h = w.blocks[host]!, o = w.blocks[other]!;
+  const rest = w.blocks.filter((_, i) => i !== other);
+  const at = rest.indexOf(h);
+  return mergeBlocks({ ...w, blocks: [...rest.slice(0, at), h, o, ...rest.slice(at + 1)] }, at, 2, partOf);
+}
+
+/** 되돌리기용: at 부터 count 개 블록을 다시 묶음으로 (끝난 블록도 허용), timing 을 주면 원래 휴식값·종류로 */
+export function relinkWorkoutBlocks(w: Workout, at: number, count: number, partOf: PartOf, timing?: BlockTiming): Workout {
+  const next = mergeBlocks(w, at, count, partOf);
+  return next === w || !timing ? next : setBlockTiming(next, at, timing);
+}
+
+/** 블록 하나의 종류·휴식값만 되돌려 놓음 (세트 기록은 건드리지 않음) */
+export function setBlockTiming(w: Workout, bi: number, t: BlockTiming): Workout {
+  return { ...w, blocks: w.blocks.map((b, i) => (i === bi ? { ...b, ...t } : b)) };
+}
+
+/** 묶음 bi 를 k 번째 운동 뒤에서 둘로 (앞 = 0..k, 뒤 = k+1..). 한 운동만 남은 조각은 일반 블록 (세트 간 휴식 = restFor) */
+export function unlinkWorkoutBlockAt(w: Workout, bi: number, k: number, partOf: PartOf, restFor: (exerciseId: string) => number): Workout {
+  const b = w.blocks[bi];
+  if (!b || b.kind === 'single' || !Number.isInteger(k) || k < 0 || k >= b.items.length - 1) return w;
+  const piece = (items: WorkoutItem[]): WorkoutBlock => (items.length === 1
+    ? { kind: 'single', items, restSec: restFor(items[0]!.exerciseId), roundRestSec: b.roundRestSec, transitionSec: b.transitionSec }
+    : { kind: linkKind(items, partOf), items, restSec: b.restSec, roundRestSec: b.roundRestSec, transitionSec: b.transitionSec });
+  return { ...w, blocks: [...w.blocks.slice(0, bi), piece(b.items.slice(0, k + 1)), piece(b.items.slice(k + 1)), ...w.blocks.slice(bi + 1)] };
+}
+
+/** 묶음을 운동마다 일반 블록으로 */
+export function unlinkWorkoutBlock(w: Workout, bi: number, partOf: PartOf, restFor: (exerciseId: string) => number): Workout {
+  const b = w.blocks[bi];
+  if (!b || b.kind === 'single' || b.items.length < 2) return w;
+  let cur = w;
+  for (let j = 0; j < b.items.length - 1; j++) cur = unlinkWorkoutBlockAt(cur, bi + j, 0, partOf, restFor);
+  return cur;
 }
 
 /** 묶음을 풀어 운동마다 일반 블록으로 */

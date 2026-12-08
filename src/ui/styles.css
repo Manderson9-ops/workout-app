@@ -19,6 +19,8 @@
   --video: #a78bfa; --on-video: #1b1033; --est: #64748b; --on-warn: #2b1a00;
   /* I-08: 묶음 글자 점 (ok·warn·bad·acc·video·pr 와 겹치지 않는 차분한 4색) */
   --grp-0: #f472b6; --grp-1: #22d3ee; --grp-2: #a3e635; --grp-3: #94a3b8;
+  /* 묶인 운동의 색 (카드 왼쪽 띠·쇠사슬·이음매·놓을 때 표시): 새 색이 아니라 묶음 색 --grp-1 */
+  --link: var(--grp-1);
   /* 모서리 */
   --r-in: 8px; --r-btn: 12px; --r-card: 20px; --r-sheet: 24px; --r-pill: 999px;
   /* 그림자: 떠 있는 것(탭 바·시트·알림)에만 */
@@ -199,6 +201,10 @@ html.sorting, html.sorting * { cursor: grabbing !important; user-select: none; -
 .card[data-drop="before"] { box-shadow: 0 -4px 0 0 var(--acc); }
 .card[data-drop="after"] { box-shadow: 0 4px 0 0 var(--acc); }
 .card[data-drop][data-drop-grid] { box-shadow: 0 0 0 3px var(--acc); } /* PC 2단: 위·아래 선은 좌우 이동에서 헷갈려 칸 전체 테두리로 */
+/* 다른 카드 가운데에 놓으면 묶임: 묶음 색 테두리 2px + 오른쪽 위 알약 「놓으면 슈퍼세트」 (끄는 카드도 같은 색 테두리) */
+html:has(.card[data-drop="on"]) .card.dragging { border-color: var(--link); }
+.card[data-drop="on"] { position: relative; box-shadow: 0 0 0 2px var(--link), var(--surface-ring); }
+.card[data-drop="on"]::after { content: attr(data-drop-label); position: absolute; top: -13px; right: 14px; z-index: 40; padding: 3px 12px; border-radius: var(--r-pill); background: var(--link); color: var(--on-map-light); font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; }
 
 /* D-047: 인체 근육 그림 (react-native-body-highlighter, MIT) + 우선순위 창 */
 .bodymap { display: flex; flex-direction: column; align-items: center; margin: 6px 0 4px; }
@@ -470,6 +476,24 @@ html.editing .nav-scrim { display: none; }
 .wk-delta { margin-top: 6px; }
 .wk-card { padding: 12px 12px 14px; }
 .wk-card.all-done { border-color: var(--ok-soft); }
+/* 슈퍼세트 묶기·풀기: 묶인 카드 = 왼쪽 4px 띠 + 배지 쇠사슬 / 카드 사이 연결줄(안 묶임, 양쪽 쇠사슬) / 묶음 안 이음매(맞물린 쇠사슬) */
+.wk-card.linked:not([data-drop]):not(.dragging) { box-shadow: inset 4px 0 0 0 var(--link), var(--surface-ring); }
+.wk-card.linked.dragging { box-shadow: inset 4px 0 0 0 var(--link), var(--shadow-drag); }
+.badge.kind .kind-chain { color: var(--link); margin-right: 4px; flex: none; }
+.wk-link, .wk-seam { display: flex; align-items: center; min-height: 44px; }
+.wk-link { margin: -6px 0; color: var(--sub); }
+.wk-link.hot { color: var(--acc-text); }
+.wk-seam { margin: 2px 0; color: var(--link); }
+.wk-link-btn, .wk-seam-btn { flex: none; width: 44px; height: 44px; min-width: 44px; padding: 0; border: 0; background: transparent; color: inherit; }
+.wk-link-mid, .wk-seam-mid { position: relative; flex: 1; min-width: 44px; height: 44px; padding: 0 4px; border: 0; background: transparent; color: inherit; font-size: 14px; font-weight: 600; }
+.wk-link.hot .wk-link-mid { font-weight: 700; }
+.wk-link-mid::before, .wk-seam-mid::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dotted var(--dim); }
+.wk-link.hot .wk-link-mid::before { border-top-color: var(--acc-text); }
+.wk-seam-mid::before { border-top: 2px solid var(--link); }
+.wk-link-mid > span, .wk-seam-mid > span { position: relative; display: inline-block; max-width: 100%; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; background: var(--bg); }
+.wk-seam-mid > span { background: var(--card); font-size: 12px; font-weight: 600; }
+.wk-link-btn:active, .wk-link-mid:active, .wk-seam-btn:active, .wk-seam-mid:active { color: var(--text); }
+.timer .rest-hint.link-note .icon { color: var(--link); }
 .wk-head { align-items: flex-start; gap: 4px; }
 .wk-title { min-height: 44px; cursor: pointer; padding: 2px 4px; }
 .wk-title strong { font-size: 17px; font-weight: 700; }

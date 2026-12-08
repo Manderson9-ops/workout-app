@@ -1886,8 +1886,8 @@ test('플랜 바로 고치기 (D-036): 시간 운동 초 −/+ 가 예상 시간
   await expect(planSec.getByRole('button', { name: '다시 생성 (잠금 1개 유지)' })).toBeVisible();
 });
 
-/** 손잡이(≡)를 끌어 target 카드 가운데에 놓기. Chromium은 실제 터치(CDP), 그 밖에는 마우스 */
-async function dragTo(page: Page, handle: Locator, target: Locator, useTouch = false) {
+/** 손잡이(≡)를 끌어 target 카드에 놓기 (yFrac = 카드 높이 중 놓을 높이, 기본 가운데). 운동 중 화면은 가운데(25~75%)에 놓으면 묶기라 가장자리로. Chromium은 실제 터치(CDP), 그 밖에는 마우스 */
+async function dragTo(page: Page, handle: Locator, target: Locator, useTouch = false, yFrac = 0.5) {
   await handle.scrollIntoViewIfNeeded();
   const h = (await handle.boundingBox())!;
   const x0 = h.x + h.width / 2, y0 = h.y + h.height / 2;
@@ -1896,12 +1896,12 @@ async function dragTo(page: Page, handle: Locator, target: Locator, useTouch = f
     const cdp = await page.context().newCDPSession(page);
     const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
     await touch('touchStart', x0, y0);
-    for (let k = 1; k <= 12; k++) { const t = await tb(); await touch('touchMove', x0 + ((t.x + t.width / 2 - x0) * k) / 12, y0 + ((t.y + t.height / 2 - y0) * k) / 12); }
+    for (let k = 1; k <= 12; k++) { const t = await tb(); await touch('touchMove', x0 + ((t.x + t.width / 2 - x0) * k) / 12, y0 + ((t.y + t.height * yFrac - y0) * k) / 12); }
     await touch('touchEnd', 0, 0);
     await cdp.detach();
   } else {
     await page.mouse.move(x0, y0); await page.mouse.down();
-    for (let k = 1; k <= 12; k++) { const t = await tb(); await page.mouse.move(x0 + ((t.x + t.width / 2 - x0) * k) / 12, y0 + ((t.y + t.height / 2 - y0) * k) / 12); }
+    for (let k = 1; k <= 12; k++) { const t = await tb(); await page.mouse.move(x0 + ((t.x + t.width / 2 - x0) * k) / 12, y0 + ((t.y + t.height * yFrac - y0) * k) / 12); }
     await page.mouse.up();
   }
 }
@@ -1941,7 +1941,7 @@ test('끌어서 순서 바꾸기 (D-037): 플랜 → 운동 중(끝낸 세트 �
   await expect(page.getByRole('button', { name: '현재 세트 완료' })).toContainText(`${p1[0]} 2세트`);
   // 마지막 블록을 맨 앞으로 → 현재 세트가 그 운동 1세트로, 앞서 끝낸 세트는 원래 운동에 그대로
   const last = p1[p1.length - 1]!;
-  await dragTo(page, main.getByRole('button', { name: `${last} 순서 옮기기, 지금 ${p1.length}번째 (끌거나 ↑↓ 키)` }), wcards.nth(0), touch);
+  await dragTo(page, main.getByRole('button', { name: `${last} 순서 옮기기, 지금 ${p1.length}번째 (끌거나 ↑↓ 키)` }), wcards.nth(0), touch, 0.08); // 가장자리 = 순서만 바꿈 (가운데는 묶기)
   await expect.poll(heads).toEqual([last, ...p1.slice(0, -1)]);
   await expect(page.getByRole('button', { name: '현재 세트 완료' })).toContainText(`${last} 1세트`);
   await wcards.nth(1).locator('[role=button]').click();
