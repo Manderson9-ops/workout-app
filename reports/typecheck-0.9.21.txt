@@ -1,0 +1,8 @@
+# ed512f3 typecheck + decisions:check
+> workout-app@0.9.21-preview typecheck
+> tsc --noEmit
+EXIT=0
+> workout-app@0.9.21-preview decisions:check
+> node tools/check_decisions.ts
+
+M 결정 33개 검사, 불일치 0건

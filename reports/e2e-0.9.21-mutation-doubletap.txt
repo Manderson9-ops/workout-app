@@ -1,0 +1,51 @@
+# 두 번 누름 시험이 수정 없이 실패하는지 (sameAt 가드를 잠시 뺀 코드, 실행 뒤 복원)
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+
+Running 1 test using 1 worker
+
+[1/1] [iphone-chromium] › e2e\workout-link.spec.ts:114:1 › 연결줄을 빠르게 두 번 눌러도 한 번만 묶임 (화면 번호가 낡아도 다른 블록을 묶지 않음)
+  1) [iphone-chromium] › e2e\workout-link.spec.ts:114:1 › 연결줄을 빠르게 두 번 눌러도 한 번만 묶임 (화면 번호가 낡아도 다른 블록을 묶지 않음) 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 5
+    + Received  + 0
+
+    @@ -2,14 +2,9 @@
+        Array [
+          "superset",
+          Array [
+            "bench_press",
+            "pull_up",
+    -     ],
+    -   ],
+    -   Array [
+    -     "single",
+    -     Array [
+            "leg_press",
+          ],
+        ],
+      ]
+
+      117 |   await expect(page.locator('.wk-card')).toHaveCount(2);
+      118 |   await page.waitForTimeout(300);
+    > 119 |   expect(shape(await activeWorkout(page))).toEqual([['superset', ['bench_press', 'pull_up']], ['single', ['leg_press']]]);
+          |                                            ^
+      120 |   await note(page).getByRole('button', { name: '되돌리기' }).click();
+      121 |   await expect(page.locator('.wk-card')).toHaveCount(3);
+      122 | });
+        at C:\Users\BK KIM\dev\workout-app\e2e\workout-link.spec.ts:119:44
+
+    Error Context: test-results\workout-link-연결줄을-빠르게-두-번--46e9b-묶임-화면-번호가-낡아도-다른-블록을-묶지-않음--iphone-chromium\error-context.md
+
+
+  1 failed
+    [iphone-chromium] › e2e\workout-link.spec.ts:114:1 › 연결줄을 빠르게 두 번 눌러도 한 번만 묶임 (화면 번호가 낡아도 다른 블록을 묶지 않음)
+[exit 1]

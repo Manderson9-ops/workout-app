@@ -1,0 +1,25 @@
+# ed512f3 npm run build (2026-12-09)
+Cqb-Owl8.js                 2.93 kB │ gzip:  1.40 kB
+dist/assets/About-C38x8sUj.js                 3.53 kB │ gzip:  1.72 kB
+dist/assets/dragSort-D52mbRyj.js              4.81 kB │ gzip:  2.12 kB
+dist/assets/notify-CrpdL25p.js                4.98 kB │ gzip:  2.49 kB
+dist/assets/charts-D-zFP6Mj.js               11.02 kB │ gzip:  4.16 kB
+dist/assets/actions-BVZQ8gbp.js              11.68 kB │ gzip:  4.38 kB
+dist/assets/RoutineEditor-C8MHiqbg.js        12.10 kB │ gzip:  4.46 kB
+dist/assets/WorkoutEdit-D0ME7n9p.js          12.63 kB │ gzip:  4.94 kB
+dist/assets/RecoveryCard-Ytj8qGW0.js         13.59 kB │ gzip:  5.92 kB
+dist/assets/Exercises-6RL0jOCe.js            14.45 kB │ gzip:  5.78 kB
+dist/assets/Watch-BkUbELKe.js                17.39 kB │ gzip:  6.56 kB
+dist/assets/Settings-DN8krBrc.js             17.59 kB │ gzip:  7.08 kB
+dist/assets/Workout-lMVlEWJy.js              27.08 kB │ gzip:  9.45 kB
+dist/assets/Recovery-D3Xl2T_2.js             37.82 kB │ gzip: 12.77 kB
+dist/assets/Stats-CoDRWj9T.js                47.61 kB │ gzip: 17.34 kB
+dist/assets/PlanBuilder-WuRdkoC9.js          52.74 kB │ gzip: 17.51 kB
+dist/assets/bodyMapView-aathxk4R.js          63.72 kB │ gzip: 28.91 kB
+dist/assets/index-B6aDzA-l.js                87.33 kB │ gzip: 30.91 kB
+dist/assets/catalog-BFGOC6gh.js              88.31 kB │ gzip: 20.25 kB
+dist/assets/_virtual_wk-guides-B-rMHi8B.js  246.44 kB │ gzip: 49.27 kB
+dist/assets/header-0MSZ1-pu.js              266.53 kB │ gzip: 94.04 kB
+
+[32m✓ built in 257ms[39m
+EXIT=0

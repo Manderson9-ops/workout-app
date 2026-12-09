@@ -1,0 +1,33 @@
+# ed512f3 e2e/usage2.spec.ts (2026-12-09)
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+Running 24 tests using 2 workers
+[1/24] [iphone-chromium] › e2e\usage2.spec.ts:66:1 › D-067 내 속도: 카드·편집 화면 한 줄, [맞추기] → 미리 보기(목표 바꾸기) → 적용하면 75분 안
+[2/24] [iphone-webkit] › e2e\usage2.spec.ts:66:1 › D-067 내 속도: 카드·편집 화면 한 줄, [맞추기] → 미리 보기(목표 바꾸기) → 적용하면 75분 안
+[3/24] [iphone-chromium] › e2e\usage2.spec.ts:120:1 › 맞추기 창 PC 1280×860: 높이 제한, [취소]·[적용]이 창 아래에 붙어 보임
+[4/24] [iphone-chromium] › e2e\usage2.spec.ts:141:1 › D-067 기록이 3회보다 적으면 내 속도 줄은 안 보임
+[5/24] [iphone-webkit] › e2e\usage2.spec.ts:120:1 › 맞추기 창 PC 1280×860: 높이 제한, [취소]·[적용]이 창 아래에 붙어 보임
+[6/24] [iphone-chromium] › e2e\usage2.spec.ts:152:1 › D-067 같은 이름 루틴: 오래된 것 [숨기기](묻지 않고 바로 숨김·[되돌리기]) · [이름 바꾸기]
+[7/24] [iphone-chromium] › e2e\usage2.spec.ts:194:3 › D-068 끝낼 때 루틴 반영: 운동을 더했으면 묻기 → [루틴 업데이트]
+[8/24] [iphone-chromium] › e2e\usage2.spec.ts:194:3 › D-068 끝낼 때 루틴 반영: 운동을 더했으면 묻기 → [원래대로]
+[9/24] [iphone-webkit] › e2e\usage2.spec.ts:141:1 › D-067 기록이 3회보다 적으면 내 속도 줄은 안 보임
+[10/24] [iphone-chromium] › e2e\usage2.spec.ts:194:3 › D-068 끝낼 때 루틴 반영: 운동을 더했으면 묻기 → [새 루틴으로 저장]
+[11/24] [iphone-webkit] › e2e\usage2.spec.ts:152:1 › D-067 같은 이름 루틴: 오래된 것 [숨기기](묻지 않고 바로 숨김·[되돌리기]) · [이름 바꾸기]
+[12/24] [iphone-chromium] › e2e\usage2.spec.ts:228:1 › P4 운동 중 루틴이 바뀌었으면 [루틴 업데이트] 없이 경고, 기본은 원래대로 → [새 루틴으로 저장]
+[13/24] [iphone-chromium] › e2e\usage2.spec.ts:246:1 › D-068 무게·횟수만 바뀌었으면 묻지 않음
+[14/24] [iphone-webkit] › e2e\usage2.spec.ts:194:3 › D-068 끝낼 때 루틴 반영: 운동을 더했으면 묻기 → [루틴 업데이트]
+[15/24] [iphone-chromium] › e2e\usage2.spec.ts:260:1 › 묶음 카드: 운동 글자(A·B)와 등급 배지를 구분 ("등급 S" 이름 뒤)
+[16/24] [iphone-chromium] › e2e\usage2.spec.ts:279:1 › D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가, 세트 입력, 저장 및 상세 확인)
+[17/24] [iphone-chromium] › e2e\usage2.spec.ts:319:1 › D-078 빈 기록 상태에서 직접 작성 진입 및 취소 확인
+[18/24] [iphone-webkit] › e2e\usage2.spec.ts:194:3 › D-068 끝낼 때 루틴 반영: 운동을 더했으면 묻기 → [원래대로]
+[19/24] [iphone-webkit] › e2e\usage2.spec.ts:194:3 › D-068 끝낼 때 루틴 반영: 운동을 더했으면 묻기 → [새 루틴으로 저장]
+[20/24] [iphone-webkit] › e2e\usage2.spec.ts:228:1 › P4 운동 중 루틴이 바뀌었으면 [루틴 업데이트] 없이 경고, 기본은 원래대로 → [새 루틴으로 저장]
+[21/24] [iphone-webkit] › e2e\usage2.spec.ts:246:1 › D-068 무게·횟수만 바뀌었으면 묻지 않음
+[22/24] [iphone-webkit] › e2e\usage2.spec.ts:260:1 › 묶음 카드: 운동 글자(A·B)와 등급 배지를 구분 ("등급 S" 이름 뒤)
+[23/24] [iphone-webkit] › e2e\usage2.spec.ts:279:1 › D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가, 세트 입력, 저장 및 상세 확인)
+[24/24] [iphone-webkit] › e2e\usage2.spec.ts:319:1 › D-078 빈 기록 상태에서 직접 작성 진입 및 취소 확인
+  24 passed (46.5s)

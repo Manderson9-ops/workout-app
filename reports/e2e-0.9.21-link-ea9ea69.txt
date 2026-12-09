@@ -1,0 +1,39 @@
+# ea9ea69 e2e/workout-link.spec.ts + e2e/keyboard.spec.ts (2026-12-09)
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+Running 30 tests using 4 workers
+[1/30] [iphone-webkit] › e2e\keyboard.spec.ts:47:1 › 운동 고르기 창: 키보드가 열리면 키보드 바로 위, 칩은 한 줄, 결과가 키보드 위에 보임 · 닫으면 원래대로
+[2/30] [iphone-webkit] › e2e\workout-link.spec.ts:50:1 › 다른 부위 둘을 왼쪽 쇠사슬로 묶음 → 카드 하나·슈퍼세트 배지·띠·알림, 지금 하는 줄은 강조 글
+[3/30] [iphone-chromium] › e2e\workout-link.spec.ts:50:1 › 다른 부위 둘을 왼쪽 쇠사슬로 묶음 → 카드 하나·슈퍼세트 배지·띠·알림, 지금 하는 줄은 강조 글
+[4/30] [iphone-chromium] › e2e\keyboard.spec.ts:47:1 › 운동 고르기 창: 키보드가 열리면 키보드 바로 위, 칩은 한 줄, 결과가 키보드 위에 보임 · 닫으면 원래대로
+[5/30] [iphone-webkit] › e2e\keyboard.spec.ts:84:1 › 메모 창: 키보드가 열려도 [저장] 이 키보드 위
+[6/30] [iphone-webkit] › e2e\workout-link.spec.ts:89:1 › 오른쪽 쇠사슬·가운데 점선으로도 묶임, 지금 세트가 묶음 밖이면 알림에 「다음」 없음
+[7/30] [iphone-chromium] › e2e\keyboard.spec.ts:84:1 › 메모 창: 키보드가 열려도 [저장] 이 키보드 위
+[8/30] [iphone-chromium] › e2e\workout-link.spec.ts:89:1 › 오른쪽 쇠사슬·가운데 점선으로도 묶임, 지금 세트가 묶음 밖이면 알림에 「다음」 없음
+[9/30] [iphone-chromium] › e2e\workout-link.spec.ts:102:1 › 키보드로 묶으면 초점이 알림의 [되돌리기]로 감
+[10/30] [iphone-chromium] › e2e\workout-link.spec.ts:114:1 › 연결줄을 빠르게 두 번 눌러도 한 번만 묶임 (화면 번호가 낡아도 다른 블록을 묶지 않음)
+[11/30] [iphone-webkit] › e2e\workout-link.spec.ts:102:1 › 키보드로 묶으면 초점이 알림의 [되돌리기]로 감
+[12/30] [iphone-chromium] › e2e\workout-link.spec.ts:124:1 › 강조 줄 가운데 글을 눌러도 묶이고, 이음매 오른쪽 쇠사슬로 풀림
+[13/30] [iphone-chromium] › e2e\workout-link.spec.ts:133:1 › 같은 부위는 컴파운드 세트
+[14/30] [iphone-chromium] › e2e\workout-link.spec.ts:142:1 › 3개 묶음의 이음매에서 풀기 → 블록 수·이름, 연결줄은 다시 생김
+[15/30] [iphone-webkit] › e2e\workout-link.spec.ts:114:1 › 연결줄을 빠르게 두 번 눌러도 한 번만 묶임 (화면 번호가 낡아도 다른 블록을 묶지 않음)
+[16/30] [iphone-chromium] › e2e\workout-link.spec.ts:163:1 › [되돌리기]: 묶기를 되돌리면 원래대로, 그사이 끝낸 세트는 그대로
+[17/30] [iphone-chromium] › e2e\workout-link.spec.ts:180:1 › 다 끝난 블록 옆에는 연결줄이 없음
+[18/30] [iphone-webkit] › e2e\workout-link.spec.ts:124:1 › 강조 줄 가운데 글을 눌러도 묶이고, 이음매 오른쪽 쇠사슬로 풀림
+[19/30] [iphone-chromium] › e2e\workout-link.spec.ts:189:1 › 묶음은 운동 4개까지: 4개가 되면 다음 줄이 사라짐
+[20/30] [iphone-chromium] › e2e\workout-link.spec.ts:197:1 › ≡ 를 끌어 다른 카드 가운데에 놓으면 묶임, 가장자리면 순서만 바뀜, 되돌리기는 원래 자리로
+[21/30] [iphone-webkit] › e2e\workout-link.spec.ts:133:1 › 같은 부위는 컴파운드 세트
+[22/30] [iphone-chromium] › e2e\workout-link.spec.ts:235:1 › ⋯ 메뉴 「묶음 풀기」: 운동마다 낱개로, [되돌리기]로 원래 묶음(휴식값 포함)
+[23/30] [iphone-chromium] › e2e\workout-link.spec.ts:254:1 › 연결줄·이음매 버튼은 모두 44px 이상 (가로 스크롤 없음)
+[24/30] [iphone-webkit] › e2e\workout-link.spec.ts:142:1 › 3개 묶음의 이음매에서 풀기 → 블록 수·이름, 연결줄은 다시 생김
+[25/30] [iphone-webkit] › e2e\workout-link.spec.ts:163:1 › [되돌리기]: 묶기를 되돌리면 원래대로, 그사이 끝낸 세트는 그대로
+[26/30] [iphone-webkit] › e2e\workout-link.spec.ts:180:1 › 다 끝난 블록 옆에는 연결줄이 없음
+[27/30] [iphone-webkit] › e2e\workout-link.spec.ts:189:1 › 묶음은 운동 4개까지: 4개가 되면 다음 줄이 사라짐
+[28/30] [iphone-webkit] › e2e\workout-link.spec.ts:197:1 › ≡ 를 끌어 다른 카드 가운데에 놓으면 묶임, 가장자리면 순서만 바뀜, 되돌리기는 원래 자리로
+[29/30] [iphone-webkit] › e2e\workout-link.spec.ts:235:1 › ⋯ 메뉴 「묶음 풀기」: 운동마다 낱개로, [되돌리기]로 원래 묶음(휴식값 포함)
+[30/30] [iphone-webkit] › e2e\workout-link.spec.ts:254:1 › 연결줄·이음매 버튼은 모두 44px 이상 (가로 스크롤 없음)
+  30 passed (1.1m)
