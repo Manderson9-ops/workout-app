@@ -142,7 +142,27 @@ describe('묶음 가운데 풀기 (splitPlanBlockAt)', () => {
     const s = splitPlanBlockAt(m, 0, 0);
     expect(s.blocks.map((b) => b.kind)).toEqual(['single', 'single', 'single', 'single']);
     expect(ids(s)).toEqual(['a', 'b', 'c', 'd']);
-    expect(s.blocks[0]).not.toHaveProperty('roundRestSec');
+    expect(s.blocks[0]).toMatchObject({ roundRestSec: 105, transitionSec: 10 }); // 다시 묶을 때를 위해 지님
+  });
+  it('묶기 → 같은 이음매에서 풀기 → 다시 묶기: 사용자가 바꾼 라운드 후 휴식·전환이 되살아남', () => {
+    const m = mergeWithNextBlock(plan, 0);
+    const g = { ...m, blocks: m.blocks.map((b, x) => (x === 0 ? { ...b, roundRestSec: 77, transitionSec: 25 } : b)) } as Plan;
+    const s = splitPlanBlockAt(g, 0, 0);
+    expect(s.blocks[0]).toMatchObject({ kind: 'single', roundRestSec: 77, transitionSec: 25 });
+    expect(s.blocks[1]).toMatchObject({ kind: 'single', roundRestSec: 77, transitionSec: 25 });
+    expect(mergeWithNextBlock(s, 0).blocks[0]).toMatchObject({ roundRestSec: 77, transitionSec: 25 });
+    // 뒤 조각이 값을 지닌 경우도 (앞 조각이 생성기 기본 단일 블록일 때)
+    const fresh = mergeWithNextBlock({ ...s, blocks: [plan.blocks[0]!, ...s.blocks.slice(1)] }, 0);
+    expect(fresh.blocks[0]).toMatchObject({ roundRestSec: 77, transitionSec: 25 });
+  });
+  it('모두 풀기(splitPlanBlock) 뒤 다시 묶어도 값이 되살아나고, 생성기 기본 단일 블록끼리는 플랜 값·기본 전환', () => {
+    const m = mergeWithNextBlock(mergeWithNextBlock(plan, 0), 0);
+    const g = { ...m, blocks: m.blocks.map((b, x) => (x === 0 ? { ...b, roundRestSec: 77, transitionSec: 25 } : b)) } as Plan;
+    const all = splitPlanBlock(g, 0);
+    expect(all.blocks.slice(0, 3).every((b) => b.kind === 'single' && b.roundRestSec === 77 && b.transitionSec === 25)).toBe(true);
+    expect(mergeWithNextBlock(all, 0).blocks[0]).toMatchObject({ roundRestSec: 77, transitionSec: 25 });
+    expect(plan.blocks[0]).not.toHaveProperty('roundRestSec');
+    expect(mergeWithNextBlock(plan, 2).blocks[2]).toMatchObject({ roundRestSec: 105, transitionSec: 10 });
   });
   it('운동 3개 묶음은 k=0·k=1에서 단일 + 묶음으로, 종류를 다시 정하고 휴식·전환을 물려받는다', () => {
     const m = mergeWithNextBlock(mergeWithNextBlock(plan, 0), 0); // a(가슴)+b(등)+c(등) 슈퍼세트

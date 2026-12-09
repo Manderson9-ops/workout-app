@@ -41,7 +41,13 @@ test('1단계: 카드 사이 연결줄 → 오른쪽 쇠사슬로 묶기(배지�
   // 연결줄은 카드 사이마다 하나, 카드(.card)가 아님
   await expect(planSec.locator('.wk-link')).toHaveCount(n0 - 1);
   await expect(planSec.locator('.wk-link.card')).toHaveCount(0);
+  // 글은 첫 연결줄에만 (운동 화면처럼 반복 줄이기), 나머지는 쇠사슬·점선만. 읽기용 이름표는 모든 줄에 그대로
   await expect(link(planSec, 0)).toContainText('로 묶기');
+  await expect(planSec.locator('.wk-link-mid span')).toHaveCount(1);
+  if (n0 > 2) {
+    await expect(link(planSec, 1)).toHaveText('');
+    await expect(link(planSec, 1).locator('.wk-link-btn').first()).toHaveAttribute('aria-label', /로 묶기$/);
+  }
   await expect(planSec.locator('.plan-card.linked')).toHaveCount(0);
 
   // 오른쪽 쇠사슬(화면 읽기용이 아닌 보조 버튼)도 묶임
@@ -51,12 +57,15 @@ test('1단계: 카드 사이 연결줄 → 오른쪽 쇠사슬로 묶기(배지�
   await expect(first).toHaveClass(/linked/);
   await expect(first.locator('.badge.kind')).toHaveText('컴파운드 세트');
   await expect(first.locator('.badge.kind svg')).toHaveCount(1);
-  expect(await first.evaluate((el) => getComputedStyle(el).boxShadow), '묶인 카드 왼쪽 띠').toContain('inset');
-  expect(await cards.nth(1).evaluate((el) => getComputedStyle(el).boxShadow), '안 묶인 카드에는 4px 띠 없음').not.toMatch(/4px 0px 0px 0px/);
+  // 왼쪽 띠: 묶인 카드만 4px 묶음 색(#22d3ee) 안쪽 그림자. 모든 카드에 1px 안쪽 테두리가 있어 'inset' 만으로는 못 가림 (workout-link.spec 와 같은 식)
+  const band = /rgb\(34, 211, 238\) 4px 0px 0px 0px inset|inset 4px 0px 0px 0px rgb\(34, 211, 238\)/;
+  expect(await first.evaluate((el) => getComputedStyle(el).boxShadow), '묶인 카드 왼쪽 4px 묶음 색 띠').toMatch(band);
+  expect(await cards.nth(1).evaluate((el) => getComputedStyle(el).boxShadow), '안 묶인 카드에는 띠 없음').not.toMatch(band);
   await expect(planSec.locator('p.sr-only[aria-live="polite"]')).toContainText('컴파운드 세트로 묶었어요');
   await touchTargets(page);
 
-  // 이음매 가운데를 누르면 그 자리에서 풀림
+  // 이음매 가운데를 누르면 그 자리에서 풀림 (묶자마자 풀리지 않게 막는 350ms가 지난 뒤)
+  await page.waitForTimeout(400);
   await expect(seam(planSec, 0, 0)).toBeVisible();
   await seam(planSec, 0, 0).locator('.wk-seam-mid').click();
   await expect(cards).toHaveCount(n0);
@@ -76,13 +85,14 @@ test('1단계 키보드: 왼쪽 쇠사슬에서 Enter → 새 이음매로 초�
   await expect(cards).toHaveCount(n0 - 1);
   await expect(seamBtn).toBeFocused();
   await expect(seamBtn).toHaveAttribute('aria-label', /사이에서 묶음 풀기$/);
+  await page.waitForTimeout(400); // 묶자마자 풀리지 않게 막는 350ms가 지난 뒤
   await page.keyboard.press('Enter');
   await expect(cards).toHaveCount(n0);
   await expect(linkBtn).toBeFocused();
   await expect(planSec.locator('p.sr-only[aria-live="polite"]')).toContainText('사이에서 풀었어요');
 });
 
-test('2단계: 가운데 글로 묶기, 「다음과 … 묶기」 글자 버튼은 없고 「묶음 풀기」는 그대로, 1단계에서 묶은 것도 묶음', async ({ page }) => {
+test('2단계: 가운데 글로 묶기, 「다음과 … 묶기」 글자 버튼은 없고 「모두 풀기」는 운동 3개 이상 묶음에만, 1단계에서 묶은 것도 묶음', async ({ page }) => {
   const planSec = await makePlan(page);
   const cards = planSec.locator('.plan-card');
   const n0 = await cards.count();
@@ -96,8 +106,11 @@ test('2단계: 가운데 글로 묶기, 「다음과 … 묶기」 글자 버튼
   await expect(cards.first()).toHaveClass(/linked/);
   await expect(cards.first().locator('.badge.kind')).toHaveText('컴파운드 세트');
   await expect(cards.first().locator('.badge.kind svg')).toHaveCount(1);
+  // 운동 2개 묶음은 이음매로만 풂: 「모두 풀기」 없음
+  await expect(planSec.getByRole('button', { name: /^모두 풀기/ })).toHaveCount(0);
 
   // 2단계: 묶음 뒤 연결줄 가운데로 한 번 더 묶기. 글자 버튼 「다음과 … 묶기」는 없음
+  await page.waitForTimeout(400); // 연달아 묶기·풀기를 막는 350ms가 지난 뒤
   await expect(planSec.getByRole('button', { name: /^다음과 / })).toHaveCount(0);
   await expect(link(planSec, 0)).toContainText(/(컴파운드 세트|슈퍼세트)로 묶기/);
   await link(planSec, 0).locator('.wk-link-mid').click();
@@ -105,16 +118,38 @@ test('2단계: 가운데 글로 묶기, 「다음과 … 묶기」 글자 버튼
   await expect(cards.first().locator('.badge.kind')).toBeVisible();
   await expect(cards.first().locator('.plan-item')).toHaveCount(3);
 
-  // 묶음 풀기(통째로): 운동마다 단일 블록으로
-  await cards.first().getByRole('button', { name: /^묶음 풀기: / }).click();
+  // 운동 3개 묶음에는 「모두 풀기」: 운동마다 단일 블록 셋으로, 초점은 새 연결줄로
+  const all = cards.first().getByRole('button', { name: /^모두 풀기: / });
+  await expect(all).toHaveCount(1);
+  await expect(all).toHaveText('모두 풀기');
+  await page.waitForTimeout(400);
+  await all.click();
   await expect(cards).toHaveCount(n0);
   await expect(planSec.locator('.plan-card.linked')).toHaveCount(0);
+  await expect(planSec.locator('.plan-card').locator('.plan-item')).toHaveCount(n0);
+  await expect(planSec.getByRole('button', { name: /^모두 풀기/ })).toHaveCount(0);
   expect(await order(planSec)).toEqual(names0);
+  await expect(link(planSec, 0).locator('.wk-link-btn').first()).toBeFocused();
+  await expect(planSec.locator('p.sr-only[aria-live="polite"]')).toContainText('묶음을 풀었어요');
 
   // 2단계에서도 이음매로 풀기
+  await page.waitForTimeout(400);
   await link(planSec, 0).locator('.wk-link-mid').click();
   await expect(cards).toHaveCount(n0 - 1);
+  await page.waitForTimeout(400);
   await seam(planSec, 0, 0).locator('.wk-seam-mid').click();
   await expect(cards).toHaveCount(n0);
   expect(await order(planSec)).toEqual(names0);
+});
+
+test('빠른 두 번 탭: 연결줄 가운데를 연달아 눌러도 묶인 채로 (묶자마자 풀리지 않음)', async ({ page }) => {
+  const planSec = await makePlan(page);
+  const cards = planSec.locator('.plan-card');
+  const n0 = await cards.count();
+  await link(planSec, 0).locator('.wk-link-mid').dblclick();
+  await expect(cards).toHaveCount(n0 - 1);
+  await page.waitForTimeout(600); // 막는 시간(350ms)보다 길게 기다려도 그대로
+  await expect(cards).toHaveCount(n0 - 1);
+  await expect(cards.first()).toHaveClass(/linked/);
+  await expect(cards.first().locator('.plan-item')).toHaveCount(2);
 });

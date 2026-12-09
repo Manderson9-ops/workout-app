@@ -94,26 +94,32 @@ export function mergeWithNextBlock(plan: Plan, bi: number): Plan {
   const kind = groupKindWithNext(plan, bi);
   if (!kind) return plan;
   const a = plan.blocks[bi]!, b = plan.blocks[bi + 1]!;
-  const merged: PlanBlock = { kind, items: [...a.items, ...b.items], roundRestSec: a.kind === 'single' ? plan.rest.round : (a.roundRestSec ?? plan.rest.round), transitionSec: a.transitionSec ?? DEFAULT_TIME.transitionSec, timeSec: 0 };
+  // 풀 때 단일 블록이 물려받은 값(사용자가 바꾼 라운드 휴식·전환)이 다시 묶을 때 되살아나도록 앞 블록 → 뒤 블록 → 기본값 순
+  const merged: PlanBlock = { kind, items: [...a.items, ...b.items], roundRestSec: a.roundRestSec ?? b.roundRestSec ?? plan.rest.round, transitionSec: a.transitionSec ?? b.transitionSec ?? DEFAULT_TIME.transitionSec, timeSec: 0 };
   return { ...plan, blocks: [...plan.blocks.slice(0, bi), merged, ...plan.blocks.slice(bi + 2)] };
 }
+/** 단일 블록이 들고 있는 묶음 값 (시간 계산·저장에는 쓰이지 않고, 다시 묶을 때만 되살아남) */
+const groupTiming = (b: PlanBlock) => ({
+  ...(b.roundRestSec !== undefined ? { roundRestSec: b.roundRestSec } : {}),
+  ...(b.transitionSec !== undefined ? { transitionSec: b.transitionSec } : {}),
+});
 /** 묶음 풀기: 운동마다 단일 블록으로 (세트 간 휴식은 recompute가 다관절·단관절 기본값으로) */
 export function splitPlanBlock(plan: Plan, bi: number): Plan {
   const b = plan.blocks[bi];
   if (!b || b.items.length < 2) return plan;
-  const singles: PlanBlock[] = b.items.map((i) => ({ kind: 'single', items: [i], timeSec: 0 }));
+  const singles: PlanBlock[] = b.items.map((i) => ({ kind: 'single', items: [i], ...groupTiming(b), timeSec: 0 }));
   return { ...plan, blocks: [...plan.blocks.slice(0, bi), ...singles, ...plan.blocks.slice(bi + 1)] };
 }
 /**
  * 묶음 가운데 풀기: bi번째 묶음을 k번째 운동 뒤에서 둘로 나눔 (왼쪽 0..k, 오른쪽 k+1..).
- * 운동 하나만 남는 쪽은 단일 블록, 둘 이상이면 같은 부위뿐일 때 컴파운드 세트·아니면 슈퍼세트로 종류를 다시 정하고 라운드 후 휴식·전환은 그대로 물려받음.
+ * 운동 하나만 남는 쪽은 단일 블록(라운드 후 휴식·전환 값은 다시 묶을 때를 위해 지님), 둘 이상이면 같은 부위뿐일 때 컴파운드 세트·아니면 슈퍼세트로 종류를 다시 정하고 라운드 후 휴식·전환은 그대로 물려받음.
  * 묶음이 아니거나 k가 범위(0..운동 수-2) 밖이면 같은 plan 객체. 시간은 부르는 쪽(recompute)이 다시 계산한다.
  */
 export function splitPlanBlockAt(plan: Plan, bi: number, k: number): Plan {
   const b = plan.blocks[bi];
   if (!b || b.kind === 'single' || !Number.isInteger(k) || k < 0 || k > b.items.length - 2) return plan;
   const piece = (items: PlanItem[]): PlanBlock => {
-    if (items.length === 1) return { kind: 'single', items, timeSec: 0 };
+    if (items.length === 1) return { kind: 'single', items, ...groupTiming(b), timeSec: 0 };
     const kind: PlanBlock['kind'] = new Set(items.map((i) => i.part)).size === 1 ? 'compound' : 'superset';
     return { kind, items, roundRestSec: b.roundRestSec, transitionSec: b.transitionSec, timeSec: 0 };
   };

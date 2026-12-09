@@ -4,6 +4,7 @@
  */
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 const URL_ = 'https://script.google.com/macros/s/AKfycbzTEST' + 'a'.repeat(30) + '/exec';
 const KEY = 'K'.repeat(36) + 'Z9x8';
@@ -117,7 +118,14 @@ test('C09 새로 바뀐 점: 카드를 옆으로 넘기고 점이 따라간다',
   const sheet = page.getByRole('dialog', { name: '새로 바뀐 점' });
   await expect(sheet).toBeVisible();
   // 처음엔 8줄 안에 드는 버전만(모션 이전과 같음): 카드가 하나면 점이 숨음. 모두 보기를 누르면 모든 버전이 카드로
-  await expect(sheet.locator('.wn-dots')).toHaveCount(0);
+  // 카드 수는 CHANGELOG.json 에서 계산 (app.spec 의 새로 바뀐 점 시험과 같은 방식 — 최신 버전 줄이 늘면 카드가 둘 이상이 됨)
+  const cl = (JSON.parse(readFileSync('CHANGELOG.json', 'utf8')) as { versions: { version: string; changes: string[] }[] }).versions;
+  const since = cl.slice(0, cl.findIndex((v) => v.version === '0.8.13-preview'));
+  let left = 8; let cards = 0;
+  for (const v of since) { if (left <= 0) break; left -= Math.min(left, v.changes.length); cards++; }
+  await expect(sheet.locator('.wn-entry')).toHaveCount(cards);
+  if (cards > 1) await expect(sheet.locator('.wn-dots > button')).toHaveCount(cards);
+  else await expect(sheet.locator('.wn-dots')).toHaveCount(0);
   await expect(sheet.getByRole('button', { name: '모두 보기', exact: false }).or(sheet.getByRole('button', { name: '자세히 보기' }))).toBeVisible();
   await sheet.getByRole('button', { name: '모두 보기', exact: false }).or(sheet.getByRole('button', { name: '자세히 보기' })).click();
   const n = await sheet.locator('.wn-entry').count();

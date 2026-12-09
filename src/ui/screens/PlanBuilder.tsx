@@ -53,7 +53,7 @@ export function recompute(plan: Plan, all: BuiltExercise[]): Plan {
       ? { kind: 'single', items: b.items.map((i) => ({ exercise: byId.get(i.exerciseId)!, sets: i.sets, reps: i.reps, seconds: i.seconds })), rest: restSec }
       : { kind: 'group', items: b.items.map((i) => ({ exercise: byId.get(i.exerciseId)!, sets: i.sets, reps: i.reps, seconds: i.seconds })), roundRest: b.roundRestSec ?? plan.rest.round, transition: b.transitionSec };
     const out: PlanBlock = { ...b, kind, timeSec: blockTime(tb) };
-    if (kind === 'single') { out.restSec = restSec; delete out.roundRestSec; delete out.transitionSec; }
+    if (kind === 'single') out.restSec = restSec; // 라운드 후 휴식·전환은 지움 없이 둠: 풀었다 다시 묶을 때 되살림 (시간 계산엔 안 쓰임)
     return out;
   });
   const est = plan.warmup.seconds + blocks.reduce((t, b) => t + b.timeSec, 0) + Math.max(0, blocks.length - 1) * (DEFAULT_TIME.betweenRestSec + DEFAULT_TIME.moveSec);
@@ -210,20 +210,35 @@ export function PlanBuilder({ s }: { s: AppState }) {
   };
   // 쇠사슬로 묶기·풀기 (운동 화면과 같은 방식). 카드가 다시 만들어져 초점이 풀리므로 새로 생기는 반대쪽 버튼의 선택자를 적어 둠
   const linkFocus = useRef<string | null>(null);
+  // 빠른 두 번 탭·꾹 누른 Enter가 묶자마자 풀어 버리지 않게: 직전 묶기·풀기 뒤 350ms 안의 호출은 무시
+  const lastLinkAt = useRef(0);
+  const linkTooSoon = () => {
+    const now = performance.now();
+    if (now - lastLinkAt.current < 350) return true;
+    lastLinkAt.current = now;
+    return false;
+  };
   const linkWith = (bi: number) => {
     if (!plan) return;
     const kind = groupKindWithNext(plan, bi), a = plan.blocks[bi], nx = plan.blocks[bi + 1];
-    if (!kind || !a || !nx) return;
+    if (!kind || !a || !nx || linkTooSoon()) return;
     linkFocus.current = `.wk-seam[data-seam-b="${bi}"][data-seam="${a.items.length - 1}"] .wk-seam-btn`;
     applyEdit(mergeWithNextBlock(plan, bi), `${blockName(a)} + ${blockName(nx)}: ${kind === 'compound' ? '컴파운드 세트' : '슈퍼세트'}로 묶었어요`);
   };
   const unlinkAt = (bi: number, ii: number) => {
     if (!plan) return;
     const next = splitPlanBlockAt(plan, bi, ii);
-    if (next === plan) return;
+    if (next === plan || linkTooSoon()) return;
     const items = plan.blocks[bi]!.items;
     linkFocus.current = `.wk-link[data-link="${bi}"] .wk-link-btn`;
     applyEdit(next, `${items[ii]!.name}·${items[ii + 1]!.name} 사이에서 풀었어요`);
+  };
+  const unlinkAll = (bi: number) => {
+    if (!plan) return;
+    const next = splitPlanBlock(plan, bi);
+    if (next === plan || linkTooSoon()) return;
+    linkFocus.current = `.wk-link[data-link="${bi}"] .wk-link-btn`;
+    applyEdit(next, `${blockName(plan.blocks[bi]!)}: 묶음을 풀었어요`);
   };
   useEffect(() => {
     const sel = linkFocus.current;
@@ -238,10 +253,12 @@ export function PlanBuilder({ s }: { s: AppState }) {
     if (!kind || !a || !nx) return null;
     const label = kind === 'compound' ? '컴파운드 세트' : '슈퍼세트';
     const run = () => linkWith(bi);
+    // 글은 목록의 첫 연결줄에만 (운동 화면처럼 반복 줄이기), 나머지는 쇠사슬·점선만
+    const first = plan.blocks.findIndex((_, x) => groupKindWithNext(plan, x) !== null) === bi;
     return (
       <div class="wk-link" data-link={bi}>
         <button class="wk-link-btn" aria-label={`${withGwa(blockName(a))} ${blockName(nx)} ${label}로 묶기`} onClick={run}><Icon name="chain-open" size={26} /></button>
-        <button class="wk-link-mid" tabIndex={-1} aria-hidden="true" onClick={run}><span>{label}로 묶기</span></button>
+        <button class="wk-link-mid" tabIndex={-1} aria-hidden="true" onClick={run}>{first && <span>{label}로 묶기</span>}</button>
         <button class="wk-link-btn" tabIndex={-1} aria-hidden="true" onClick={run}><Icon name="chain-open" size={26} /></button>
       </div>
     );
@@ -737,10 +754,9 @@ export function PlanBuilder({ s }: { s: AppState }) {
                   </div>
                 );
               })()}
-              {b.items.length > 1 && (
+              {b.items.length >= 3 && (
                 <div class="row wrap group-actions">
-                  <button aria-label={`묶음 풀기: ${blockName(b)}`}
-                    onClick={() => { setMoved(null); setPlan(recompute(splitPlanBlock(plan, bi), all)); setGroupMsg(`${blockName(b)}: 묶음을 풀었어요`); }}>묶음 풀기</button>
+                  <button aria-label={`모두 풀기: ${blockName(b)}`} onClick={() => unlinkAll(bi)}>모두 풀기</button>
                 </div>
               )}
             </div>
