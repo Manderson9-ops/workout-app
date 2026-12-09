@@ -202,7 +202,7 @@ for (const pick of ['루틴 업데이트', '원래대로', '새 루틴으로 저
     const dlg = page.getByRole('dialog', { name: '루틴에 반영할까요?' });
     await expect(dlg).toContainText('이번 운동이 「팔 75분」 루틴과 달라요.');
     await expect(dlg).toContainText('추가: 해머 컬');
-    await expect(dlg).toContainText('운동 목록·순서와 세트 수를 이번 운동대로 바꿔요 (무게·횟수는 넣지 않아요)');
+    await expect(dlg).toContainText('운동 목록·순서·묶음과 세트 수를 이번 운동대로 바꿔요 (무게·횟수는 넣지 않아요)');
     await expect(page.getByText('최근 운동')).toBeVisible(); // 끝내기는 이미 됨 (홈)
     if (pick === '루틴 업데이트') await checkScreen(page, 'u14-routine-update-ask');
     await dlg.getByRole('button', { name: pick }).click();
