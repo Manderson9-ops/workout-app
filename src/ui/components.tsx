@@ -167,13 +167,13 @@ export function useDialogKeys(ref: { current: HTMLElement | null } | null, onClo
 }
 
 /** ⋯ 메뉴 창 (루틴·최근 운동). 항목을 누르면 창을 먼저 닫고 실행 (확인 창과 겹치지 않게) */
-export interface MenuItem { label: string; aria: string; danger?: boolean; run: () => void }
+export interface MenuItem { label: string; aria: string; danger?: boolean; run: (e?: MouseEvent) => void }
 export function MenuSheet({ title, items, onClose }: { title: string; items: MenuItem[]; onClose: () => void }) {
   return (
     <Sheet title={title} onClose={onClose} trap>
       <div class="menu-list">
         {items.map((it, i) => (
-          <button key={it.aria} class={`big menu-item${it.danger ? ' danger' : ''}`} aria-label={it.aria} data-autofocus={i === 0 ? true : undefined} onClick={() => { onClose(); setTimeout(it.run, 0); /* 창이 닫히고 초점이 ⋯로 돌아간 뒤 실행 (확인 창이 초점을 잡게) */ }}>{it.label}</button>
+          <button key={it.aria} class={`big menu-item${it.danger ? ' danger' : ''}`} aria-label={it.aria} data-autofocus={i === 0 ? true : undefined} onClick={(e) => { onClose(); setTimeout(() => it.run(e), 0); /* 창이 닫히고 초점이 ⋯로 돌아간 뒤 실행 (확인 창이 초점을 잡게) */ }}>{it.label}</button>
         ))}
         <button class="big ghost" onClick={onClose}>취소</button>
       </div>

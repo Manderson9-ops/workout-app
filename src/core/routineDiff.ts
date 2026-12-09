@@ -11,6 +11,8 @@ export interface RoutineDiff {
   removed: string[];
   swapped: { from: string; to: string }[];
   reordered: boolean;
+  /** 묶음 구성이 바뀜 (둘 다 있는 운동끼리 같은 블록인지가 루틴과 다름). D-087: 이것만으로는 묻지 않음(changed 에 안 넣음), 다른 변경으로 창이 뜨면 「묶음 바뀜」으로 알림 — [루틴 업데이트]는 묶음 구조도 이번 운동대로 씀 */
+  regrouped: boolean;
   changed: boolean;
 }
 
@@ -94,7 +96,11 @@ export function routineDiff(r: Routine, w: Workout): RoutineDiff {
   // 블록 순서: 짝지은 루틴 블록 번호가 운동 순서대로 커지는지
   const seq = match.filter((x): x is number => x !== undefined);
   if (seq.some((x, k) => k > 0 && x < seq[k - 1]!)) reordered = true;
-  return { added, removed, swapped, reordered, changed: !!(added.length || removed.length || swapped.length || reordered) };
+  const blockOf = (bs: string[][]) => { const m = new Map<string, number>(); bs.forEach((ids, i) => ids.forEach((id) => m.set(id, i))); return m; };
+  const rOf = blockOf(rb), wOf = blockOf(wb);
+  const common = [...R].filter((id) => W.has(id));
+  const regrouped = common.some((a, x) => common.slice(x + 1).some((b) => (rOf.get(a) === rOf.get(b)) !== (wOf.get(a) === wOf.get(b))));
+  return { added, removed, swapped, reordered, regrouped, changed: !!(added.length || removed.length || swapped.length || reordered) };
 }
 
 /** 바뀐 점 한 줄 (확인 창): "추가 1개 · 교체 1개 · 순서 바뀜" */
@@ -104,6 +110,7 @@ export function diffText(d: RoutineDiff, nameOf: (id: string) => string): string
   if (d.swapped.length) parts.push(`교체: ${d.swapped.map((s) => `${nameOf(s.from)} → ${nameOf(s.to)}`).join(', ')}`);
   if (d.removed.length) parts.push(`빠짐: ${d.removed.map(nameOf).join(', ')}`);
   if (d.reordered) parts.push('순서 바뀜');
+  if (d.regrouped) parts.push('묶음 바뀜');
   return parts.join('\n');
 }
 

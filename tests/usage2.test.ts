@@ -3,7 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Routine, RoutineBlock, SetLog, Workout } from '../src/core/session';
-import { startWorkout, replaceItem, appendExercise, moveWorkoutBlock, skipItem, addSet, completeSet } from '../src/core/session';
+import { startWorkout, replaceItem, appendExercise, moveWorkoutBlock, skipItem, addSet, completeSet, linkWorkoutBlocks } from '../src/core/session';
 import {
   personalPace, paceEstimate, cutCount, paceLabel, targetMinutesOf, recentSets, fitRoutine, duplicateNames, routineSets, PACE_RULE, FIT_MIN_SETS,
 } from '../src/core/routineFit';
@@ -254,6 +254,18 @@ describe('D-068 끝낼 때 루틴 반영', () => {
     w = completeSet(start(), { block: 2, item: 0, set: 0 }, T0 + MIN);
     w = skipItem(w, 2, 0);
     expect(routineDiff(r, w).changed).toBe(false);
+  });
+
+  it('묶음 바뀜 (D-087): 묶기만 하면 묻지 않음, 다른 변경으로 창이 뜨면 「묶음 바뀜」을 알리고 [루틴 업데이트]에 묶음도 들어감', () => {
+    expect(routineDiff(r, start()).regrouped).toBe(false);
+    let w = linkWorkoutBlocks(start(), 0, 1, () => undefined);
+    expect(w.blocks[0]!.items.map((i) => i.exerciseId)).toEqual(['bench', 'incline_db', 'row']);
+    expect(routineDiff(r, w)).toMatchObject({ regrouped: true, changed: false });
+    w = appendExercise(w, 'legpress', 3, 10, 90, []);
+    const d = routineDiff(r, w);
+    expect(d).toMatchObject({ added: ['legpress'], regrouped: true, changed: true });
+    expect(diffText(d, names)).toBe('추가: 레그 프레스\n묶음 바뀜');
+    expect(routineFromWorkout(r, w, iso(T0)).blocks[0]!.items.map((i) => i.exerciseId)).toEqual(['bench', 'incline_db', 'row']);
   });
 
   it('순서: 블록 자리로 (완료 시각 아님)', () => {

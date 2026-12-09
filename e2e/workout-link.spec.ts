@@ -69,7 +69,13 @@ test('다른 부위 둘을 왼쪽 쇠사슬로 묶음 → 카드 하나·슈퍼�
   await expect(first).toHaveClass(/linked/);
   await expect(first.locator('.badge.kind')).toContainText('슈퍼세트');
   await expect(first.locator('.badge.kind svg')).toHaveCount(1);
-  expect(await first.evaluate((el) => getComputedStyle(el).boxShadow)).toContain('inset'); // 왼쪽 띠
+  // 왼쪽 띠: 묶인 카드만 4px 묶음 색(--grp-1 #22d3ee) 안쪽 그림자. 모든 카드에 1px 안쪽 테두리가 있어 'inset' 만으로는 못 가림 (검토 0.9.21)
+  const band = (el: Element) => getComputedStyle(el).boxShadow;
+  expect(await first.evaluate(band), '묶인 카드 왼쪽 4px 묶음 색 띠').toMatch(/rgb\(34, 211, 238\) 4px 0px 0px 0px inset|inset 4px 0px 0px 0px rgb\(34, 211, 238\)/);
+  expect(await page.locator('.wk-card').nth(1).evaluate(band), '안 묶인 카드에는 띠 없음').not.toMatch(/4px 0px 0px 0px/);
+  // 연결줄(끊긴 쇠사슬)과 이음매(맞물린 쇠사슬)는 다른 그림
+  const svgOf = (sel: string) => page.locator(sel).first().evaluate((el) => el.innerHTML);
+  expect(await svgOf('.wk-link .wk-link-btn svg')).not.toBe(await svgOf('.wk-seam .wk-seam-btn svg'));
   await expect(page.locator('.wk-card.linked')).toHaveCount(1); // 안 묶인 카드는 그대로
   await expect(note(page)).toHaveText(/^슈퍼세트로 묶었어요 · 다음: 바벨 벤치프레스 1세트/);
   await expect(note(page)).toHaveAttribute('role', 'status');
@@ -99,6 +105,29 @@ test('키보드로 묶으면 초점이 알림의 [되돌리기]로 감', async (
   await page.keyboard.press('Enter');
   await expect(page.locator('.wk-card')).toHaveCount(2);
   await expect(note(page).getByRole('button', { name: '되돌리기' })).toBeFocused();
+  // 키보드로 [되돌리기] 하면 초점이 다시 생긴 연결줄 버튼으로 (맨 앞으로 튀지 않게)
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.wk-card')).toHaveCount(3);
+  await expect(link(page, 0).locator('.wk-link-btn').first()).toBeFocused();
+});
+
+test('연결줄을 빠르게 두 번 눌러도 한 번만 묶임 (화면 번호가 낡아도 다른 블록을 묶지 않음)', async ({ page }) => {
+  await start(page, 'LD', [one('bench_press'), one('pull_up'), one('leg_press')]);
+  await link(page, 0).locator('.wk-link-btn').first().evaluate((el) => { (el as HTMLElement).click(); (el as HTMLElement).click(); });
+  await expect(page.locator('.wk-card')).toHaveCount(2);
+  await page.waitForTimeout(300);
+  expect(shape(await activeWorkout(page))).toEqual([['superset', ['bench_press', 'pull_up']], ['single', ['leg_press']]]);
+  await note(page).getByRole('button', { name: '되돌리기' }).click();
+  await expect(page.locator('.wk-card')).toHaveCount(3);
+});
+
+test('강조 줄 가운데 글을 눌러도 묶이고, 이음매 오른쪽 쇠사슬로 풀림', async ({ page }) => {
+  await start(page, 'LM', [one('bench_press'), one('pull_up'), one('leg_press')]);
+  await link(page, 0).locator('.wk-link-mid span').click();
+  await expect(page.locator('.wk-card')).toHaveCount(2);
+  await page.locator('.wk-seam[data-seam="0"] .wk-seam-btn').nth(1).click();
+  await expect(page.locator('.wk-card')).toHaveCount(3);
+  expect(shape(await activeWorkout(page)).map((b) => b[0])).toEqual(['single', 'single', 'single']);
 });
 
 test('같은 부위는 컴파운드 세트', async ({ page }) => {
@@ -125,7 +154,7 @@ test('3개 묶음의 이음매에서 풀기 → 블록 수·이름, 연결줄은
   expect(shape(await activeWorkout(page))).toEqual([['superset', ['bench_press', 'pull_up']], ['single', ['leg_press']]]);
   await expect(note(page)).toContainText('여기서 풀었어요');
   await expect(page.locator('.wk-link')).toHaveCount(1);
-  // 이음매 오른쪽 쇠사슬·가운데로도 풀림
+  // 이음매 가운데로도 풀림 (오른쪽 쇠사슬은 아래 「강조 줄 가운데 글…」 시험)
   await page.locator('.wk-seam[data-seam="0"] .wk-seam-mid').click();
   await expect(page.locator('.wk-card')).toHaveCount(3);
   expect(shape(await activeWorkout(page)).map((b) => b[0])).toEqual(['single', 'single', 'single']);

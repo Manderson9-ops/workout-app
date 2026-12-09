@@ -64,6 +64,7 @@ test('운동 고르기 창: 키보드가 열리면 키보드 바로 위, 칩은 
   expect(input.y + input.height).toBeLessThanOrEqual(h);
   const first = (await dlg.locator('.list-item:visible').first().boundingBox())!;
   expect(first.y + first.height, '첫 결과 줄이 키보드 위').toBeLessThanOrEqual(h);
+  await page.screenshot({ path: `${process.env.LINK_SHOT_DIR || 'reports/screens'}/${test.info().project.name}-kb-picker-open.png` }); // 화면 증거 (가짜 키보드 높이)
   const rows = dlg.locator('.pick-head .row.wrap');
   for (let i = 0; i < await rows.count(); i++) expect((await rows.nth(i).boundingBox())!.height, `칩 줄 ${i} 높이`).toBeLessThan(60);
 

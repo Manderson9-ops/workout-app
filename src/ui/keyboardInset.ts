@@ -1,8 +1,10 @@
 import { useLayoutEffect } from 'preact/hooks';
 
-/** 아이폰은 키보드가 열려도 화면 아래 끝(layout viewport)이 안 움직임: 가려진 높이 = 전체 높이 − 보이는 높이 − 위쪽 밀림 */
-export function keyboardInset(layoutH: number, vv: { height: number; offsetTop: number } | null | undefined): number {
-  return vv ? Math.max(0, Math.round(layoutH - vv.height - vv.offsetTop)) : 0;
+/** 아이폰은 키보드가 열려도 화면 아래 끝(layout viewport)이 안 움직임: 가려진 높이 = 전체 높이 − 보이는 높이 − 위쪽 밀림.
+ *  손가락으로 확대한 동안(scale > 1)은 보이는 높이가 줄어도 키보드가 아니므로 0 (검토 0.9.21) */
+export function keyboardInset(layoutH: number, vv: { height: number; offsetTop: number; scale?: number } | null | undefined): number {
+  if (!vv || (vv.scale ?? 1) > 1.01) return 0;
+  return Math.max(0, Math.round(layoutH - vv.height - vv.offsetTop));
 }
 
 /** 이 높이(px) 이상 가려지면 키보드가 열린 것으로 봄 */

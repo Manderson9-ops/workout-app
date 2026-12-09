@@ -118,7 +118,7 @@ export async function offerRoutineUpdate(id: string): Promise<void> {
   }
   const a = await askChoice({
     title: '루틴에 반영할까요?',
-    message: `이번 운동이 「${r.name}」 루틴과 달라요.\n${what}\n[루틴 업데이트]는 운동 목록·순서와 세트 수를 이번 운동대로 바꿔요 (무게·횟수는 넣지 않아요)`,
+    message: `이번 운동이 「${r.name}」 루틴과 달라요.\n${what}\n[루틴 업데이트]는 운동 목록·순서·묶음과 세트 수를 이번 운동대로 바꿔요 (무게·횟수는 넣지 않아요)`,
     ok: '루틴 업데이트', alt: '새 루틴으로 저장', cancel: '원래대로',
   });
   if (a === 'ok') {

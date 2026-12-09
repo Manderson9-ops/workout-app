@@ -63,7 +63,7 @@ export function WorkoutScreen({ s }: { s: AppState }) {
   const [swapNote, setSwapNote] = useState<string | null>(null);
   useEffect(() => { if (!swapNote) return; const t = setTimeout(() => setSwapNote(null), 6000); return () => clearTimeout(t); }, [swapNote]);
   /** 묶기·풀기 뒤 되돌리기 알림 (6초, 알림에 초점·포인터가 있는 동안은 멈춤) */
-  const [linkNote, setLinkNote] = useState<{ id: number; text: string; undo: () => void; kb?: boolean } | null>(null);
+  const [linkNote, setLinkNote] = useState<{ id: number; text: string; undo: () => Promise<unknown>; back: string; kb?: boolean } | null>(null);
   const noteHold = useToastHold(!!linkNote, linkNote?.id, () => setLinkNote(null), LINK_NOTE_MS);
   const [plate, setPlate] = useState<number | null>(null);
   /** 펼친 세트 줄 (번호를 누르면 RIR·메모). 키 = "블록-운동-세트" */
@@ -159,6 +159,16 @@ export function WorkoutScreen({ s }: { s: AppState }) {
     return () => clearTimeout(h);
   }, [doneSig, w?.id]);
 
+  // 훅은 아래 조기 return 앞에 (렌더마다 훅 개수가 같게)
+  /** 키보드(클릭 detail 0)로 묶거나 풀었으면 알림의 [되돌리기]로 초점을 옮김 (손가락으로 누른 경우는 그대로) */
+  const kbAt = useRef(0);
+  const undoRef = useRef<HTMLButtonElement>(null);
+  const byKey = (e: MouseEvent) => { kbAt.current = e.detail === 0 ? Date.now() : 0; };
+  useEffect(() => { if (linkNote?.kb) undoRef.current?.focus(); }, [linkNote?.id]);
+  /** [되돌리기]: 키보드로 묶고·푼 경우 되돌린 뒤 초점을 다시 생긴 연결줄·이음매 버튼으로 (알림이 사라져 초점이 맨 앞으로 튀지 않게) */
+  const undoNote = (n: { undo: () => Promise<unknown>; back: string; kb?: boolean }) => {
+    void n.undo().then(() => { if (n.kb) setTimeout(() => (document.querySelector(n.back) as HTMLElement | null)?.focus(), 60); });
+  };
   if (!w) {
     return (
       <main>
@@ -177,22 +187,19 @@ export function WorkoutScreen({ s }: { s: AppState }) {
   const cur = currentStep(w);
   const nameOf = (id: string) => byId.get(id)?.name_ko ?? id;
   const idsOf = (b: WorkoutBlock) => b.items.map((it) => it.exerciseId);
-  const note = (text: string, undo: () => void) => {
+  const note = (text: string, undo: () => Promise<unknown>, back: string) => {
     // 키보드로 누른 지 1초 안에 나온 알림만 초점을 옮김 (묶이지 않았던 키보드 누름이 뒤의 손가락 누름에 남지 않게)
     const kb = Date.now() - kbAt.current < 1000; kbAt.current = 0;
-    setSwapNote(null); setLinkNote({ id: Date.now(), text, undo, kb });
+    setSwapNote(null); setLinkNote({ id: Date.now(), text, undo, back, kb });
   };
-  /** 키보드(클릭 detail 0)로 묶거나 풀었으면 알림의 [되돌리기]로 초점을 옮김 (손가락으로 누른 경우는 그대로) */
-  const kbAt = useRef(0);
-  const undoRef = useRef<HTMLButtonElement>(null);
-  const byKey = (e: MouseEvent) => { kbAt.current = e.detail === 0 ? Date.now() : 0; };
-  useEffect(() => { if (linkNote?.kb) undoRef.current?.focus(); }, [linkNote?.id]);
   /** 저장된 최신 기록에 적용하고, 실제로 바뀌었으면 결과를 돌려줌 (그사이 끝낸 세트는 그대로) */
   const change = async (fn: (cw: Workout) => Workout) => {
     const out: { w?: Workout } = {};
     await upd((cw) => { const n = fn(cw); if (n !== cw) out.w = n; return n; });
     return out.w;
   };
+  /** 저장된 기록의 i 번째 블록이 화면에서 누른 그 블록(같은 운동·같은 순서)인지. 빠르게 두 번 누르면 화면 번호가 낡을 수 있어서 (검토 0.9.21) */
+  const sameAt = (cw: Workout, i: number, ids: string[]) => { const b = cw.blocks[i]; return !!b && b.items.length === ids.length && b.items.every((it, j) => it.exerciseId === ids[j]); };
   /** 되돌리기: 처음 운동 id 로 블록을 다시 찾음 (그사이 순서가 바뀌거나 또 묶었으면 건드리지 않음) */
   const findAt = (cw: Workout, ids: string[]) => cw.blocks.findIndex((b) => b.items[0]?.exerciseId === ids[0]);
   /** 묶기: other 블록이 host 블록 운동 뒤에 붙음 (host 자리). from = 끌어서 묶을 때 끈 블록의 원래 자리 (되돌리면 그 자리로) */
@@ -200,7 +207,7 @@ export function WorkoutScreen({ s }: { s: AppState }) {
     const hb = w.blocks[host], ob = w.blocks[other];
     if (!hb || !ob || !canLinkWorkout(w, host, other)) return;
     const hostIds = idsOf(hb), otherIds = idsOf(ob), hostT = timingOf(hb), otherT = timingOf(ob);
-    const after = await change((cw) => linkWorkoutBlocks(cw, host, other, partOf));
+    const after = await change((cw) => (sameAt(cw, host, hostIds) && sameAt(cw, other, otherIds) ? linkWorkoutBlocks(cw, host, other, partOf) : cw));
     if (!after) return;
     const at = host - (other < host ? 1 : 0);
     setOpen(at);
@@ -208,50 +215,50 @@ export function WorkoutScreen({ s }: { s: AppState }) {
     const next = c && c.block === at ? ` · 다음: ${nameOf(after.blocks[c.block]!.items[c.item]!.exerciseId)} ${roundOf(after, c) ? `${roundOf(after, c)}세트` : '웜업'}` : '';
     note(`${kindWord(after.blocks[at]!.items)}로 묶었어요${next}`, () => {
       setLinkNote(null);
-      void change((cw) => {
+      return change((cw) => {
         const i = findAt(cw, hostIds), b = cw.blocks[i];
         if (!b || b.items.length !== hostIds.length + otherIds.length) return cw;
         let n = unlinkWorkoutBlockAt(cw, i, hostIds.length - 1, partOf, restFor);
         n = setBlockTiming(setBlockTiming(n, i, hostT), i + 1, otherT);
         return from === undefined ? n : moveWorkoutBlock(n, i + 1, from);
       }).then(() => setOpen(host));
-    });
+    }, `.wk-link[data-link="${host}"] .wk-link-btn`);
   };
   /** 묶음 bi 를 k 번째 운동 뒤에서 둘로 */
   const doUnlinkAt = async (bi: number, k: number) => {
     const b = w.blocks[bi];
     if (!b) return;
     const ids = idsOf(b), t = timingOf(b);
-    const after = await change((cw) => unlinkWorkoutBlockAt(cw, bi, k, partOf, restFor));
+    const after = await change((cw) => (sameAt(cw, bi, ids) ? unlinkWorkoutBlockAt(cw, bi, k, partOf, restFor) : cw));
     if (!after) return;
     const c = currentStep(after);
     setOpen(c && (c.block === bi || c.block === bi + 1) ? c.block : bi);
     note('여기서 풀었어요', () => {
       setLinkNote(null);
-      void change((cw) => {
+      return change((cw) => {
         const i = findAt(cw, ids);
         if (i < 0 || cw.blocks[i]!.items.length !== k + 1 || cw.blocks[i + 1]?.items[0]?.exerciseId !== ids[k + 1]) return cw;
         return relinkWorkoutBlocks(cw, i, 2, partOf, t);
       }).then(() => setOpen(bi));
-    });
+    }, `.wk-seam[data-seam="${k}"] .wk-seam-btn`);
   };
   /** 묶음을 운동마다 낱개로 (⋯ 메뉴) */
   const doUnlinkAll = async (bi: number) => {
     const b = w.blocks[bi];
     if (!b) return;
     const ids = idsOf(b), t = timingOf(b);
-    const after = await change((cw) => unlinkWorkoutBlock(cw, bi, partOf, restFor));
+    const after = await change((cw) => (sameAt(cw, bi, ids) ? unlinkWorkoutBlock(cw, bi, partOf, restFor) : cw));
     if (!after) return;
     const c = currentStep(after);
     setOpen(c && c.block >= bi && c.block < bi + ids.length ? c.block : bi);
     note('묶음을 풀었어요', () => {
       setLinkNote(null);
-      void change((cw) => {
+      return change((cw) => {
         const i = findAt(cw, ids);
         if (i < 0 || ids.some((id, j) => cw.blocks[i + j]?.items.length !== 1 || cw.blocks[i + j]!.items[0]!.exerciseId !== id)) return cw;
         return relinkWorkoutBlocks(cw, i, ids.length, partOf, t);
       }).then(() => setOpen(bi));
-    });
+    }, '.wk-seam .wk-seam-btn');
   };
   const openIdx = open ?? cur?.block ?? 0;
   const history = histMemo;
@@ -353,7 +360,7 @@ export function WorkoutScreen({ s }: { s: AppState }) {
     return [
       { label: '교체', aria: `${n} 교체`, run: () => setPicker({ mode: 'swap', b: bi, i: ii }) },
       { label: it.skipped ? '되살리기' : '건너뛰기', aria: `${n} ${it.skipped ? '되살리기' : '건너뛰기'}`, run: () => void upd((cw) => skipItem(cw, bi, ii, !it.skipped)) },
-      ...(w.blocks[bi]!.kind !== 'single' && w.blocks[bi]!.items.length > 1 ? [{ label: '묶음 풀기', aria: `${n} 묶음 풀기`, run: () => void doUnlinkAll(bi) }] : []),
+      ...(w.blocks[bi]!.kind !== 'single' && w.blocks[bi]!.items.length > 1 ? [{ label: '묶음 풀기', aria: `${n} 묶음 풀기`, run: (e?: MouseEvent) => { if (e) byKey(e); void doUnlinkAll(bi); } }] : []),
       { label: '운동 메모', aria: `${n} 메모`, run: () => setMemo({ title: `${n} 메모`, value: it.memo, save: (m) => void upd((cw) => setItemMemo(cw, bi, ii, m)) }) },
       ...(isBar(it.exerciseId) ? [{ label: '원판 계산', aria: `${n} 원판 계산기`, run: () => void openPlate(bi, ii, firstOpen) }] : []),
       { label: '정보 (영상 등급·자세 포인트)', aria: `${n} 정보 보기`, run: () => go(`#/exercises/${encodeURIComponent(it.exerciseId)}`) },
@@ -580,7 +587,7 @@ export function WorkoutScreen({ s }: { s: AppState }) {
         {linkNote && (
           <div class="rest-hint link-note" role="status" {...noteHold}>
             <Icon name="chain-linked" size={20} /><span class="grow">{linkNote.text}</span>
-            <button class="ghost" ref={undoRef} onClick={linkNote.undo}>되돌리기</button>
+            <button class="ghost" ref={undoRef} onClick={() => undoNote(linkNote)}>되돌리기</button>
             <button class="ghost icon-btn" aria-label="알림 닫기" onClick={() => setLinkNote(null)}><Icon name="close" size={18} /></button>
           </div>
         )}
