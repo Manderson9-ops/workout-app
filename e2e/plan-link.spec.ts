@@ -122,8 +122,9 @@ test('2단계: 가운데 글로 묶기, 「다음과 … 묶기」 글자 버튼
   const all = cards.first().getByRole('button', { name: /^모두 풀기: / });
   await expect(all).toHaveCount(1);
   await expect(all).toHaveText('모두 풀기');
-  await page.waitForTimeout(400);
-  await all.click();
+  await page.waitForTimeout(400); // 같은 자리(0번 연결줄)의 연달아 누르기를 막는 350ms가 지난 뒤
+  await all.focus(); // 초점은 키보드로 누를 때만 옮겨 감 (마우스로 누르면 그대로)
+  await page.keyboard.press('Enter');
   await expect(cards).toHaveCount(n0);
   await expect(planSec.locator('.plan-card.linked')).toHaveCount(0);
   await expect(planSec.locator('.plan-card').locator('.plan-item')).toHaveCount(n0);
@@ -142,14 +143,61 @@ test('2단계: 가운데 글로 묶기, 「다음과 … 묶기」 글자 버튼
   expect(await order(planSec)).toEqual(names0);
 });
 
-test('빠른 두 번 탭: 연결줄 가운데를 연달아 눌러도 묶인 채로 (묶자마자 풀리지 않음)', async ({ page }) => {
+test('빠른 연속 누르기: 묶자마자 같은 자리의 이음매를 눌러도 묶인 채로', async ({ page }) => {
   const planSec = await makePlan(page);
   const cards = planSec.locator('.plan-card');
   const n0 = await cards.count();
-  await link(planSec, 0).locator('.wk-link-mid').dblclick();
+  expect(n0).toBeGreaterThanOrEqual(3);
+  // 0번 연결줄 가운데 → 바로 새로 생긴 이음매 가운데(50ms 뒤): 같은 자리라 무시. 도구 호출 지연이 350ms를 넘기지 않게 화면 안에서 연달아 누름
+  await link(planSec, 0).locator('.wk-link-mid').waitFor();
+  await page.evaluate(async () => {
+    document.querySelector<HTMLElement>('.wk-link[data-link="0"] .wk-link-mid')!.click();
+    await new Promise((r) => setTimeout(r, 50));
+    document.querySelector<HTMLElement>('.wk-seam[data-seam-b="0"] .wk-seam-mid')!.click();
+  });
   await expect(cards).toHaveCount(n0 - 1);
   await page.waitForTimeout(600); // 막는 시간(350ms)보다 길게 기다려도 그대로
   await expect(cards).toHaveCount(n0 - 1);
   await expect(cards.first()).toHaveClass(/linked/);
   await expect(cards.first().locator('.plan-item')).toHaveCount(2);
+});
+
+test('빠른 연속 누르기: 다른 자리 연결줄은 350ms 안에도 묶임', async ({ page }) => {
+  const planSec = await makePlan(page);
+  const cards = planSec.locator('.plan-card');
+  const n0 = await cards.count();
+  expect(n0).toBeGreaterThanOrEqual(3);
+  await link(planSec, 1).locator('.wk-link-mid').click();
+  await link(planSec, 0).locator('.wk-link-mid').click(); // 기다림 없이 다른 자리
+  await expect(cards).toHaveCount(n0 - 2);
+  await expect(cards.first()).toHaveClass(/linked/);
+  await expect(cards.first().locator('.plan-item')).toHaveCount(3);
+});
+
+test('빠른 연속 누르기 키보드: 연결줄에서 Enter 바로 뒤 이음매에서 Enter를 눌러도 묶인 채로', async ({ page }) => {
+  const planSec = await makePlan(page);
+  const cards = planSec.locator('.plan-card');
+  const n0 = await cards.count();
+  const linkBtn = link(planSec, 0).locator('.wk-link-btn').first();
+  await linkBtn.focus();
+  await expect(linkBtn).toBeFocused();
+  // 새 이음매 버튼을 50ms 뒤 바로 이어 누름 (초점 이동은 위 키보드 시험이 봄). 도구 호출 지연이 350ms를 넘기지 않게 화면 안에서 연달아 누름
+  await page.evaluate(async () => {
+    (document.activeElement as HTMLElement).click();
+    await new Promise((r) => setTimeout(r, 50));
+    document.querySelector<HTMLElement>('.wk-seam[data-seam-b="0"] .wk-seam-btn')!.click();
+  });
+  await expect(cards).toHaveCount(n0 - 1);
+  await page.waitForTimeout(600);
+  await expect(cards).toHaveCount(n0 - 1);
+  await expect(cards.first()).toHaveClass(/linked/);
+});
+
+test('마우스로 누르면 초점을 옮기지 않음 (키보드로 누를 때만 옮김)', async ({ page }) => {
+  const planSec = await makePlan(page);
+  const cards = planSec.locator('.plan-card');
+  const n0 = await cards.count();
+  await link(planSec, 0).locator('.wk-link-mid').click();
+  await expect(cards).toHaveCount(n0 - 1);
+  await expect(seam(planSec, 0, 0).locator('.wk-seam-btn').first()).not.toBeFocused();
 });

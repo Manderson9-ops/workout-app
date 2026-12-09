@@ -94,8 +94,10 @@ export function mergeWithNextBlock(plan: Plan, bi: number): Plan {
   const kind = groupKindWithNext(plan, bi);
   if (!kind) return plan;
   const a = plan.blocks[bi]!, b = plan.blocks[bi + 1]!;
-  // 풀 때 단일 블록이 물려받은 값(사용자가 바꾼 라운드 휴식·전환)이 다시 묶을 때 되살아나도록 앞 블록 → 뒤 블록 → 기본값 순
-  const merged: PlanBlock = { kind, items: [...a.items, ...b.items], roundRestSec: a.roundRestSec ?? b.roundRestSec ?? plan.rest.round, transitionSec: a.transitionSec ?? b.transitionSec ?? DEFAULT_TIME.transitionSec, timeSec: 0 };
+  // 한쪽만 묶음이면 그 묶음의 값이 먼저(단일이 지닌 옛 값이 지금 값을 덮지 않게), 둘 다 묶음이거나 둘 다 단일이면 앞 → 뒤 → 기본값 순
+  // (단일이 지닌 값은 풀 때 물려받은 라운드 휴식·전환이라 둘 다 단일일 때만 되살아남)
+  const [first, second] = a.kind === 'single' && b.kind !== 'single' ? [b, a] : [a, b];
+  const merged: PlanBlock = { kind, items: [...a.items, ...b.items], roundRestSec: first.roundRestSec ?? second.roundRestSec ?? plan.rest.round, transitionSec: first.transitionSec ?? second.transitionSec ?? DEFAULT_TIME.transitionSec, timeSec: 0 };
   return { ...plan, blocks: [...plan.blocks.slice(0, bi), merged, ...plan.blocks.slice(bi + 2)] };
 }
 /** 단일 블록이 들고 있는 묶음 값 (시간 계산·저장에는 쓰이지 않고, 다시 묶을 때만 되살아남) */

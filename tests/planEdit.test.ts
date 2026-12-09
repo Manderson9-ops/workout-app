@@ -164,7 +164,23 @@ describe('묶음 가운데 풀기 (splitPlanBlockAt)', () => {
     expect(plan.blocks[0]).not.toHaveProperty('roundRestSec');
     expect(mergeWithNextBlock(plan, 2).blocks[2]).toMatchObject({ roundRestSec: 105, transitionSec: 10 });
   });
-  it('운동 3개 묶음은 k=0·k=1에서 단일 + 묶음으로, 종류를 다시 정하고 휴식·전환을 물려받는다', () => {
+  it('한쪽만 묶음이면 그 묶음 값이 먼저: 풀면서 단일이 지닌 옛 값이 지금 묶음 값을 덮지 않음', () => {
+    const setG = (p: Plan, bi: number, rr: number, tr: number) => ({ ...p, blocks: p.blocks.map((b, x) => (x === bi ? { ...b, roundRestSec: rr, transitionSec: tr } : b)) }) as Plan;
+    let p = setG(mergeWithNextBlock(plan, 0), 0, 90, 20); // a+b = 90·20
+    p = splitPlanBlock(p, 0); // a, b (옛 값 90·20 지님), c, d
+    expect(p.blocks[1]).toMatchObject({ kind: 'single', roundRestSec: 90, transitionSec: 20 });
+    p = setG(mergeWithNextBlock(p, 2), 2, 150, 30); // a, b, [c+d]=150·30
+    const toB = mergeWithNextBlock(p, 1); // 단일 b(90·20) + [c+d](150·30)
+    expect(toB.blocks[1]).toMatchObject({ roundRestSec: 150, transitionSec: 30 });
+    expect(toB.blocks[1]!.items.map((i) => i.exerciseId)).toEqual(['b', 'c', 'd']);
+    const withE = { ...p, blocks: [...p.blocks, { ...single(it2('e', '이두')), roundRestSec: 90, transitionSec: 20 }] } as Plan; // a, b, [c+d], e(옛 값)
+    expect(mergeWithNextBlock(withE, 2).blocks[2]).toMatchObject({ roundRestSec: 150, transitionSec: 30 });
+    // 둘 다 묶음이면 앞 묶음 값
+    const g1 = setG(mergeWithNextBlock(plan, 0), 0, 60, 15); // [a+b], c, d
+    const both = setG(mergeWithNextBlock(g1, 1), 1, 120, 25); // [a+b]=60·15, [c+d]=120·25
+    expect(mergeWithNextBlock(both, 0).blocks[0]).toMatchObject({ roundRestSec: 60, transitionSec: 15 });
+  });
+  it('운동 3개 묶음은 k=0·k=1에서 단일 + 묶음으로,종류를 다시 정하고 휴식·전환을 물려받는다', () => {
     const m = mergeWithNextBlock(mergeWithNextBlock(plan, 0), 0); // a(가슴)+b(등)+c(등) 슈퍼세트
     const g = { ...m, blocks: m.blocks.map((b, x) => (x === 0 ? { ...b, roundRestSec: 77, transitionSec: 25, twoStations: true } : b)) } as Plan;
     expect(g.blocks[0]!.kind).toBe('superset');
