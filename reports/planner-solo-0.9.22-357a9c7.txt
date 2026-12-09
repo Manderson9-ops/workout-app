@@ -1,0 +1,30 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.0.2 C:/Users/BK KIM/dev/workout-app
+
+ ❯ tests/planner.test.ts (72 tests | 1 failed) 24496ms
+   ❯ 검토 지적 회귀 테스트 (6)
+     × 성능: 부위 8개 우선순위 섞음(후보 수 최대, 묶음 모두 허용, 120분) 200ms 이하 283ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/planner.test.ts > 검토 지적 회귀 테스트 > 성능: 부위 8개 우선순위 섞음(후보 수 최대, 묶음 모두 허용, 120분) 200ms 이하
+AssertionError: expected 272.7944000000025 to be less than 200
+ ❯ tests/planner.test.ts:474:23
+    472|     const q: PlanRequest = { parts: PARTS.map((part, i) => ({ part, pr…
+    473|     const t0 = performance.now(); const p = generatePlan(q, real); con…
+    474|     expect(timed(ms)).toBeLessThan(200);
+       |                       ^
+    475|     expect(p.candidateCount).toBeGreaterThan(10000);
+    476|     console.log(`성능(섞음 최악): ${ms.toFixed(1)}ms, 후보 ${p.candidateCount}…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 71 passed (72)
+   Start at  04:30:30
+   Duration  25.27s (tests 98%, transform 1%)
+

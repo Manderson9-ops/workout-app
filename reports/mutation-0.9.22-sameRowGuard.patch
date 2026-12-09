@@ -1,0 +1,13 @@
+diff --git a/src/ui/screens/PlanBuilder.tsx b/src/ui/screens/PlanBuilder.tsx
+index 21e0668..a0b96dc 100644
+--- a/src/ui/screens/PlanBuilder.tsx
++++ b/src/ui/screens/PlanBuilder.tsx
+@@ -228,7 +228,7 @@ export function PlanBuilder({ s }: { s: AppState }) {
+   const lastLink = useRef({ bi: -1, at: 0 });
+   const linkTooSoon = (bi: number) => {
+     const now = performance.now();
+-    if (bi === lastLink.current.bi && now - lastLink.current.at < 350) return true;
++    if (false && bi === lastLink.current.bi && now - lastLink.current.at < 350) return true;
+     lastLink.current = { bi, at: now };
+     return false;
+   };

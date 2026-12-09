@@ -1,0 +1,63 @@
+# HEAD 223243d89e26c16a26edc787a4bdfc0cf24a64d1 · 작업 트리(src·tests·e2e) 변경: 없음 · 2026-12-09T21:21:10.702Z
+# 명령: npx playwright test e2e/plan-link.spec.ts --project=iphone-webkit --repeat-each=3 --workers=2 --reporter=line
+# exit 0
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+
+Running 48 tests using 2 workers
+
+[1/48] [iphone-webkit] › e2e\plan-link.spec.ts:35:1 › 1단계: 카드 사이 연결줄 → 오른쪽 쇠사슬로 묶기(배지·색 띠), 이음매 가운데로 풀면 원래 순서
+[2/48] [iphone-webkit] › e2e\plan-link.spec.ts:35:1 › 1단계: 카드 사이 연결줄 → 오른쪽 쇠사슬로 묶기(배지·색 띠), 이음매 가운데로 풀면 원래 순서
+[3/48] [iphone-webkit] › e2e\plan-link.spec.ts:80:1 › 1단계 키보드: 연결줄에서 Enter → 알림의 되돌리기로 초점, 거기서 Enter → 눌렀던 연결줄로 초점·처음 카드
+[4/48] [iphone-webkit] › e2e\plan-link.spec.ts:80:1 › 1단계 키보드: 연결줄에서 Enter → 알림의 되돌리기로 초점, 거기서 Enter → 눌렀던 연결줄로 초점·처음 카드
+[5/48] [iphone-webkit] › e2e\plan-link.spec.ts:101:1 › 1단계 키보드: 이음매에서 Enter로 풀면 알림의 되돌리기로 초점, 되돌리면 그 이음매로 초점
+[6/48] [iphone-webkit] › e2e\plan-link.spec.ts:101:1 › 1단계 키보드: 이음매에서 Enter로 풀면 알림의 되돌리기로 초점, 되돌리면 그 이음매로 초점
+[7/48] [iphone-webkit] › e2e\plan-link.spec.ts:122:1 › 되돌리기 알림: 마우스로 되돌리면 초점은 그대로, 그사이 다른 고치기가 있으면 알림이 사라지고 되돌리지 않음, 6초 뒤 사라짐
+[8/48] [iphone-webkit] › e2e\plan-link.spec.ts:122:1 › 되돌리기 알림: 마우스로 되돌리면 초점은 그대로, 그사이 다른 고치기가 있으면 알림이 사라지고 되돌리지 않음, 6초 뒤 사라짐
+[9/48] [iphone-webkit] › e2e\plan-link.spec.ts:163:1 › 2단계: 가운데 글로 묶기, 「다음과 … 묶기」 글자 버튼은 없고 「모두 풀기」는 운동 3개 이상 묶음에만, 1단계에서 묶은 것도 묶음
+[10/48] [iphone-webkit] › e2e\plan-link.spec.ts:163:1 › 2단계: 가운데 글로 묶기, 「다음과 … 묶기」 글자 버튼은 없고 「모두 풀기」는 운동 3개 이상 묶음에만, 1단계에서 묶은 것도 묶음
+[11/48] [iphone-webkit] › e2e\plan-link.spec.ts:233:1 › 빠른 연속 누르기: 묶자마자 같은 자리의 이음매를 눌러도 묶인 채로
+[12/48] [iphone-webkit] › e2e\plan-link.spec.ts:233:1 › 빠른 연속 누르기: 묶자마자 같은 자리의 이음매를 눌러도 묶인 채로
+[13/48] [iphone-webkit] › e2e\plan-link.spec.ts:252:1 › 빠른 연속 누르기: 다른 자리 연결줄은 350ms 안에도 묶임
+[14/48] [iphone-webkit] › e2e\plan-link.spec.ts:252:1 › 빠른 연속 누르기: 다른 자리 연결줄은 350ms 안에도 묶임
+[15/48] [iphone-webkit] › e2e\plan-link.spec.ts:272:1 › 빠른 연속 누르기 키보드: 연결줄에서 Enter를 연달아 두 번 눌러도 한 번만 묶임
+[16/48] [iphone-webkit] › e2e\plan-link.spec.ts:272:1 › 빠른 연속 누르기 키보드: 연결줄에서 Enter를 연달아 두 번 눌러도 한 번만 묶임
+[17/48] [iphone-webkit] › e2e\plan-link.spec.ts:289:1 › 꾹 누른 키(반복): Enter 를 누른 채 반복돼도 한 번만 묶임
+[18/48] [iphone-webkit] › e2e\plan-link.spec.ts:289:1 › 꾹 누른 키(반복): Enter 를 누른 채 반복돼도 한 번만 묶임
+[19/48] [iphone-webkit] › e2e\plan-link.spec.ts:307:1 › 마우스로 누르면 초점을 옮기지 않음 (키보드로 누를 때만 옮김)
+[20/48] [iphone-webkit] › e2e\plan-link.spec.ts:307:1 › 마우스로 누르면 초점을 옮기지 않음 (키보드로 누를 때만 옮김)
+[21/48] [iphone-webkit] › e2e\plan-link.spec.ts:320:1 › 이름표 끝말 = 보이는 글 (WCAG 2.5.3): 묶음 + 낱개 연결줄은 「묶음에 넣기」로 끝나고 그 버튼으로 묶임
+[22/48] [iphone-webkit] › e2e\plan-link.spec.ts:320:1 › 이름표 끝말 = 보이는 글 (WCAG 2.5.3): 묶음 + 낱개 연결줄은 「묶음에 넣기」로 끝나고 그 버튼으로 묶임
+[23/48] [iphone-webkit] › e2e\plan-link.spec.ts:337:1 › 알림 닫기(×)를 키보드로 누르면 초점이 연결줄·이음매 버튼으로 (body 로 빠지지 않음)
+[24/48] [iphone-webkit] › e2e\plan-link.spec.ts:337:1 › 알림 닫기(×)를 키보드로 누르면 초점이 연결줄·이음매 버튼으로 (body 로 빠지지 않음)
+[25/48] [iphone-webkit] › e2e\plan-link.spec.ts:354:1 › 알림 안에서 Esc 를 누르면 알림이 닫히고 초점이 연결줄·이음매 버튼으로
+[26/48] [iphone-webkit] › e2e\plan-link.spec.ts:354:1 › 알림 안에서 Esc 를 누르면 알림이 닫히고 초점이 연결줄·이음매 버튼으로
+[27/48] [iphone-webkit] › e2e\plan-link.spec.ts:368:1 › 마우스로 묶은 뒤 [되돌리기]를 키보드로 누르면 되돌리고 초점이 연결줄 버튼으로
+[28/48] [iphone-webkit] › e2e\plan-link.spec.ts:368:1 › 마우스로 묶은 뒤 [되돌리기]를 키보드로 누르면 되돌리고 초점이 연결줄 버튼으로
+[29/48] [iphone-webkit] › e2e\plan-link.spec.ts:400:1 › 생성기가 만든 묶음: 이음매에서 풀고 되돌리면 배지(· 기구 두 개)까지 같은 묶음으로 돌아옴
+[30/48] [iphone-webkit] › e2e\plan-link.spec.ts:400:1 › 생성기가 만든 묶음: 이음매에서 풀고 되돌리면 배지(· 기구 두 개)까지 같은 묶음으로 돌아옴
+[31/48] [iphone-webkit] › e2e\plan-link.spec.ts:424:1 › 생성기가 만든 묶음 둘 사이: 1단계는 「묶음 합치기」, 4개 묶음이 되고 되돌리면 둘로 돌아옴
+[32/48] [iphone-webkit] › e2e\plan-link.spec.ts:424:1 › 생성기가 만든 묶음 둘 사이: 1단계는 「묶음 합치기」, 4개 묶음이 되고 되돌리면 둘로 돌아옴
+[33/48] [iphone-webkit] › e2e\plan-link.spec.ts:35:1 › 1단계: 카드 사이 연결줄 → 오른쪽 쇠사슬로 묶기(배지·색 띠), 이음매 가운데로 풀면 원래 순서
+[34/48] [iphone-webkit] › e2e\plan-link.spec.ts:80:1 › 1단계 키보드: 연결줄에서 Enter → 알림의 되돌리기로 초점, 거기서 Enter → 눌렀던 연결줄로 초점·처음 카드
+[35/48] [iphone-webkit] › e2e\plan-link.spec.ts:101:1 › 1단계 키보드: 이음매에서 Enter로 풀면 알림의 되돌리기로 초점, 되돌리면 그 이음매로 초점
+[36/48] [iphone-webkit] › e2e\plan-link.spec.ts:122:1 › 되돌리기 알림: 마우스로 되돌리면 초점은 그대로, 그사이 다른 고치기가 있으면 알림이 사라지고 되돌리지 않음, 6초 뒤 사라짐
+[37/48] [iphone-webkit] › e2e\plan-link.spec.ts:163:1 › 2단계: 가운데 글로 묶기, 「다음과 … 묶기」 글자 버튼은 없고 「모두 풀기」는 운동 3개 이상 묶음에만, 1단계에서 묶은 것도 묶음
+[38/48] [iphone-webkit] › e2e\plan-link.spec.ts:233:1 › 빠른 연속 누르기: 묶자마자 같은 자리의 이음매를 눌러도 묶인 채로
+[39/48] [iphone-webkit] › e2e\plan-link.spec.ts:252:1 › 빠른 연속 누르기: 다른 자리 연결줄은 350ms 안에도 묶임
+[40/48] [iphone-webkit] › e2e\plan-link.spec.ts:272:1 › 빠른 연속 누르기 키보드: 연결줄에서 Enter를 연달아 두 번 눌러도 한 번만 묶임
+[41/48] [iphone-webkit] › e2e\plan-link.spec.ts:289:1 › 꾹 누른 키(반복): Enter 를 누른 채 반복돼도 한 번만 묶임
+[42/48] [iphone-webkit] › e2e\plan-link.spec.ts:307:1 › 마우스로 누르면 초점을 옮기지 않음 (키보드로 누를 때만 옮김)
+[43/48] [iphone-webkit] › e2e\plan-link.spec.ts:320:1 › 이름표 끝말 = 보이는 글 (WCAG 2.5.3): 묶음 + 낱개 연결줄은 「묶음에 넣기」로 끝나고 그 버튼으로 묶임
+[44/48] [iphone-webkit] › e2e\plan-link.spec.ts:337:1 › 알림 닫기(×)를 키보드로 누르면 초점이 연결줄·이음매 버튼으로 (body 로 빠지지 않음)
+[45/48] [iphone-webkit] › e2e\plan-link.spec.ts:354:1 › 알림 안에서 Esc 를 누르면 알림이 닫히고 초점이 연결줄·이음매 버튼으로
+[46/48] [iphone-webkit] › e2e\plan-link.spec.ts:368:1 › 마우스로 묶은 뒤 [되돌리기]를 키보드로 누르면 되돌리고 초점이 연결줄 버튼으로
+[47/48] [iphone-webkit] › e2e\plan-link.spec.ts:400:1 › 생성기가 만든 묶음: 이음매에서 풀고 되돌리면 배지(· 기구 두 개)까지 같은 묶음으로 돌아옴
+[48/48] [iphone-webkit] › e2e\plan-link.spec.ts:424:1 › 생성기가 만든 묶음 둘 사이: 1단계는 「묶음 합치기」, 4개 묶음이 되고 되돌리면 둘로 돌아옴
+  48 passed (3.4m)

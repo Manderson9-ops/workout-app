@@ -1,0 +1,14 @@
+# HEAD 223243d89e26c16a26edc787a4bdfc0cf24a64d1 · 작업 트리(src·tests·e2e) 변경: 없음 · 2026-12-09T21:24:37.200Z
+# 명령: npx vitest run tests/planner.test.ts
+# exit 0
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.0.2 C:/Users/BK KIM/dev/workout-app
+
+
+ Test Files  1 passed (1)
+      Tests  72 passed (72)
+   Start at  06:24:39
+   Duration  15.87s (tests 99%, transform 1%)

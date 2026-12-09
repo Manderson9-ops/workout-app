@@ -1,0 +1,91 @@
+# HEAD 33bfeee77cd909b2a35526eb21b20aedb77c673e · 작업 트리(src·tests·e2e) 변경: 없음 · 2026-12-09T21:37:32.242Z
+# 명령: npm test
+# exit 0
+> workout-app@0.9.22-preview test
+> vitest run --coverage && vitest run tests/planner.test.ts
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.0.2 C:/Users/BK KIM/dev/workout-app
+      Coverage enabled with v8
+
+(node:31296) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42300) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44068) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5116) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:47872) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:38020) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:36316) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:46100) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  55 passed (55)
+      Tests  914 passed (914)
+   Start at  06:37:34
+   Duration  34.78s (tests 83%, transform 9%, import 6%, worker 2%)
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|------------------------------------------------------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                                                
+-------------------|---------|----------|---------|---------|------------------------------------------------------------------
+All files          |   97.72 |    91.88 |   98.65 |   99.53 |                                                                  
+ autoSendConfig.ts |     100 |     87.5 |     100 |     100 | 9                                                                
+ backup.ts         |   98.48 |    97.54 |   97.82 |   98.76 | 100                                                              
+ changelog.ts      |   95.91 |    84.76 |     100 |   98.33 | 127                                                              
+ dateText.ts       |     100 |    98.38 |     100 |     100 | 126                                                              
+ diag.ts           |   90.82 |       80 |      90 |    97.1 | 128-129                                                          
+ feedback.ts       |   94.44 |     87.8 |      80 |   95.83 | 36                                                               
+ finishTime.ts     |   94.89 |    91.04 |     100 |     100 | 36,104-115,133-138                                               
+ health.ts         |   97.61 |    82.46 |   94.59 |   98.38 | 138,234                                                          
+ healthIngest.ts   |   95.65 |    89.44 |   97.46 |   99.75 | 280                                                              
+ hlc.ts            |   94.59 |       70 |     100 |     100 | 14-18,34                                                         
+ notify.ts         |   88.88 |     91.3 |     100 |   85.71 | 38,40                                                            
+ periodText.ts     |   99.58 |    98.13 |   98.03 |     100 | 150,196,214,302                                                  
+ planEdit.ts       |   98.81 |    94.73 |     100 |     100 | 67-69,108-109,176,182                                            
+ planner.ts        |   99.51 |    96.49 |   99.37 |     100 | 115,128-131,172,258,322,352,433,445,467-469,496,557-559,571,587  
+ recovery.ts       |   94.93 |    84.74 |   96.15 |     100 | 58,69,84,130,135                                                 
+ recoveryData.ts   |     100 |    88.88 |     100 |     100 | 21,41                                                            
+ routineDiff.ts    |    97.6 |    90.12 |     100 |     100 | 92,111-112,132,145,149-153                                       
+ routineFit.ts     |   97.97 |     85.6 |     100 |   99.15 | 248                                                              
+ routineList.ts    |   98.38 |    66.17 |   96.15 |     100 | 26,28,30,32,60,64,67                                             
+ session.ts        |   98.48 |    95.38 |   99.25 |     100 | 58,72,161,214-220,277,295,398,431,475-477,517,545,551            
+ similar.ts        |   88.23 |    80.72 |   86.66 |   89.18 | 42-44,52                                                         
+ stats.ts          |     100 |    94.32 |     100 |     100 | 53,91,180-184,194,234-237,418                                    
+ syncMerge.ts      |   97.32 |    88.19 |     100 |     100 | 44,61,99,117-122,138,153,157,171,178,182,187-190,206-207,242,248 
+ syncStamp.ts      |    98.3 |    93.87 |     100 |     100 | 30,65                                                            
+ time.ts           |     100 |    95.74 |     100 |     100 | 71,79                                                            
+ undoWindow.ts     |     100 |       96 |     100 |     100 | 41                                                               
+ validatePlan.ts   |    97.8 |    94.97 |     100 |     100 | 36,40,52,82,92,110,122,125,128                                   
+ volume.ts         |   97.72 |    96.96 |     100 |     100 | 44                                                               
+ warmupGuess.ts    |   93.47 |    91.22 |     100 |     100 | 11,41-46,49                                                      
+ wkImport.ts       |   98.24 |    92.63 |   96.29 |     100 | 118-123,150,155,160,163,189                                      
+ workoutEdit.ts    |   96.32 |    86.48 |     100 |     100 | 43,54,69-73,86-93,101,115-117,121,130                            
+ workoutHistory.ts |   94.73 |    82.79 |     100 |     100 | 15,19-28,58-60,65,86-87,117,119,126                              
+-------------------|---------|----------|---------|---------|------------------------------------------------------------------
+
+=============================== Coverage summary ===============================
+Statements   : 97.72% ( 5161/5281 )
+Branches     : 91.88% ( 4407/4796 )
+Functions    : 98.65% ( 1318/1336 )
+Lines        : 99.53% ( 3220/3235 )
+================================================================================
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.0.2 C:/Users/BK KIM/dev/workout-app
+
+
+ Test Files  1 passed (1)
+      Tests  72 passed (72)
+   Start at  06:38:09
+   Duration  17.40s (tests 98%, transform 1%)

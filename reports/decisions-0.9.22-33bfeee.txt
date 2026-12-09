@@ -1,0 +1,7 @@
+# HEAD 33bfeee77cd909b2a35526eb21b20aedb77c673e · 작업 트리(src·tests·e2e) 변경: 없음 · 2026-12-09T21:37:27.633Z
+# 명령: npm run decisions:check
+# exit 0
+> workout-app@0.9.22-preview decisions:check
+> node tools/check_decisions.ts
+
+M 결정 33개 검사, 불일치 0건

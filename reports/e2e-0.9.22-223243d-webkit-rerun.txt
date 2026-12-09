@@ -1,0 +1,21 @@
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+
+Running 9 tests using 1 worker
+
+[1/9] [iphone-webkit] › e2e\app.spec.ts:924:3 › D-081 시각 고정 (한국 시간) › P4 기록·도구·백업: 운동 후 달력·상세·추이, 체중, 원판·1RM, 백업 → 초기화 → 복원 100% 일치
+[2/9] [iphone-webkit] › e2e\app.spec.ts:1608:1 › 앱 안 확인 창 (D-039): 삭제는 취소·Esc·닫기·화면 이동이면 그대로 / 동기화 중 초기화·불러오기 두 갈래: 닫으면 아무것도 안 바꿈, "이 기기만"은 동기화 끄고 진행
+[3/9] [iphone-webkit] › e2e\motion-records.spec.ts:280:1 › C05 당김·다시 읽는 중에 다른 탭으로 갔다 와도 도는 표시가 남지 않는다
+[4/9] [iphone-webkit] › e2e\app.spec.ts:924:3 › D-081 시각 고정 (한국 시간) › P4 기록·도구·백업: 운동 후 달력·상세·추이, 체중, 원판·1RM, 백업 → 초기화 → 복원 100% 일치
+[5/9] [iphone-webkit] › e2e\app.spec.ts:1608:1 › 앱 안 확인 창 (D-039): 삭제는 취소·Esc·닫기·화면 이동이면 그대로 / 동기화 중 초기화·불러오기 두 갈래: 닫으면 아무것도 안 바꿈, "이 기기만"은 동기화 끄고 진행
+[6/9] [iphone-webkit] › e2e\motion-records.spec.ts:280:1 › C05 당김·다시 읽는 중에 다른 탭으로 갔다 와도 도는 표시가 남지 않는다
+[7/9] [iphone-webkit] › e2e\app.spec.ts:924:3 › D-081 시각 고정 (한국 시간) › P4 기록·도구·백업: 운동 후 달력·상세·추이, 체중, 원판·1RM, 백업 → 초기화 → 복원 100% 일치
+[8/9] [iphone-webkit] › e2e\app.spec.ts:1608:1 › 앱 안 확인 창 (D-039): 삭제는 취소·Esc·닫기·화면 이동이면 그대로 / 동기화 중 초기화·불러오기 두 갈래: 닫으면 아무것도 안 바꿈, "이 기기만"은 동기화 끄고 진행
+[9/9] [iphone-webkit] › e2e\motion-records.spec.ts:280:1 › C05 당김·다시 읽는 중에 다른 탭으로 갔다 와도 도는 표시가 남지 않는다
+  9 passed (2.8m)

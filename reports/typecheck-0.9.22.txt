@@ -1,0 +1,4 @@
+
+> workout-app@0.9.22-preview typecheck
+> tsc --noEmit
+

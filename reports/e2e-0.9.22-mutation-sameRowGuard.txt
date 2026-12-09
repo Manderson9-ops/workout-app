@@ -1,0 +1,54 @@
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+
+Running 12 tests using 1 worker
+
+[1/12] [iphone-chromium] › e2e\plan-link.spec.ts:35:1 › 1단계: 카드 사이 연결줄 → 오른쪽 쇠사슬로 묶기(배지·색 띠), 이음매 가운데로 풀면 원래 순서
+[2/12] [iphone-chromium] › e2e\plan-link.spec.ts:80:1 › 1단계 키보드: 연결줄에서 Enter → 알림의 되돌리기로 초점, 거기서 Enter → 눌렀던 연결줄로 초점·처음 카드
+[3/12] [iphone-chromium] › e2e\plan-link.spec.ts:101:1 › 1단계 키보드: 이음매에서 Enter로 풀면 알림의 되돌리기로 초점, 되돌리면 그 이음매로 초점
+[4/12] [iphone-chromium] › e2e\plan-link.spec.ts:122:1 › 되돌리기 알림: 마우스로 되돌리면 초점은 그대로, 그사이 다른 고치기가 있으면 알림이 사라지고 되돌리지 않음, 6초 뒤 사라짐
+[5/12] [iphone-chromium] › e2e\plan-link.spec.ts:163:1 › 2단계: 가운데 글로 묶기, 「다음과 … 묶기」 글자 버튼은 없고 「모두 풀기」는 운동 3개 이상 묶음에만, 1단계에서 묶은 것도 묶음
+[6/12] [iphone-chromium] › e2e\plan-link.spec.ts:233:1 › 빠른 연속 누르기: 묶자마자 같은 자리의 이음매를 눌러도 묶인 채로
+  1) [iphone-chromium] › e2e\plan-link.spec.ts:233:1 › 빠른 연속 누르기: 묶자마자 같은 자리의 이음매를 눌러도 묶인 채로 ───────
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('region', { name: '생성된 플랜' }).locator('.plan-card')
+    Expected: 3
+    Received: 4
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('region', { name: '생성된 플랜' }).locator('.plan-card') with timeout 5000ms
+      - waiting for getByRole('region', { name: '생성된 플랜' }).locator('.plan-card')
+        14 × locator resolved to 4 elements
+           - unexpected value "4"
+
+
+      243 |     document.querySelector<HTMLElement>('.wk-seam[data-seam-b="0"] .wk-seam-mid')!.click();
+      244 |   });
+    > 245 |   await expect(cards).toHaveCount(n0 - 1);
+          |                       ^
+      246 |   await page.waitForTimeout(600); // 막는 시간(350ms)보다 길게 기다려도 그대로
+      247 |   await expect(cards).toHaveCount(n0 - 1);
+      248 |   await expect(cards.first()).toHaveClass(/linked/);
+        at C:\Users\BK KIM\dev\workout-app\e2e\plan-link.spec.ts:245:23
+
+    Error Context: test-results\plan-link-빠른-연속-누르기-묶자마자-같은-자리의-이음매를-눌러도-묶인-채로-iphone-chromium\error-context.md
+
+
+[7/12] [iphone-chromium] › e2e\plan-link.spec.ts:252:1 › 빠른 연속 누르기: 다른 자리 연결줄은 350ms 안에도 묶임
+[8/12] [iphone-chromium] › e2e\plan-link.spec.ts:272:1 › 빠른 연속 누르기 키보드: 연결줄에서 Enter를 연달아 두 번 눌러도 한 번만 묶임
+[9/12] [iphone-chromium] › e2e\plan-link.spec.ts:289:1 › 꾹 누른 키(반복): Enter 를 누른 채 반복돼도 한 번만 묶임
+[10/12] [iphone-chromium] › e2e\plan-link.spec.ts:307:1 › 마우스로 누르면 초점을 옮기지 않음 (키보드로 누를 때만 옮김)
+[11/12] [iphone-chromium] › e2e\plan-link.spec.ts:334:1 › 생성기가 만든 묶음: 이음매에서 풀고 되돌리면 배지(· 기구 두 개)까지 같은 묶음으로 돌아옴
+[12/12] [iphone-chromium] › e2e\plan-link.spec.ts:358:1 › 생성기가 만든 묶음 둘 사이: 1단계는 「묶음 합치기」, 4개 묶음이 되고 되돌리면 둘로 돌아옴
+  1 failed
+    [iphone-chromium] › e2e\plan-link.spec.ts:233:1 › 빠른 연속 누르기: 묶자마자 같은 자리의 이음매를 눌러도 묶인 채로 ────────
+  11 passed (54.2s)

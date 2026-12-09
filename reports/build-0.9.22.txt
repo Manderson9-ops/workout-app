@@ -1,0 +1,40 @@
+
+> workout-app@0.9.22-preview build
+> tsc --noEmit && vite build
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[36mvite v8.3.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 132 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/version.json                             1.01 kB │ gzip:  0.61 kB
+dist/index.html                               1.18 kB │ gzip:  0.49 kB
+dist/sw.js                                    6.97 kB
+dist/assets/header-xR-bLVxM.css               4.25 kB │ gzip:  1.40 kB
+dist/assets/index-CRGE-V8y.css               75.81 kB │ gzip: 15.82 kB
+dist/assets/Tools-CE1-pul6.js                 2.93 kB │ gzip:  1.40 kB
+dist/assets/About-CqjyCdIz.js                 3.53 kB │ gzip:  1.72 kB
+dist/assets/dragSort-B10poI1P.js              4.81 kB │ gzip:  2.12 kB
+dist/assets/notify-1AEOnmDW.js                4.98 kB │ gzip:  2.50 kB
+dist/assets/charts-CR9ECWT4.js               11.02 kB │ gzip:  4.14 kB
+dist/assets/actions-DIyvAodZ.js              11.68 kB │ gzip:  4.37 kB
+dist/assets/RoutineEditor-Ung8lrRi.js        12.10 kB │ gzip:  4.44 kB
+dist/assets/WorkoutEdit-DdPM21UG.js          12.63 kB │ gzip:  4.92 kB
+dist/assets/RecoveryCard-7NM-uy8E.js         13.59 kB │ gzip:  5.92 kB
+dist/assets/Exercises-DzSSRnDJ.js            14.45 kB │ gzip:  5.79 kB
+dist/assets/Watch-CIqH9O-n.js                17.39 kB │ gzip:  6.56 kB
+dist/assets/Settings-DZSX-mJP.js             17.59 kB │ gzip:  7.09 kB
+dist/assets/Workout-Fk35os4e.js              26.99 kB │ gzip:  9.40 kB
+dist/assets/Recovery-CO0l7Mqb.js             37.82 kB │ gzip: 12.77 kB
+dist/assets/Stats-D3bs0gHg.js                47.60 kB │ gzip: 17.33 kB
+dist/assets/PlanBuilder-DnWqFI69.js          56.38 kB │ gzip: 18.67 kB
+dist/assets/bodyMapView-Dquk3HZO.js          63.72 kB │ gzip: 28.92 kB
+dist/assets/index-BqTamuhF.js                87.44 kB │ gzip: 30.96 kB
+dist/assets/catalog-BhJNmDUG.js              88.31 kB │ gzip: 20.25 kB
+dist/assets/_virtual_wk-guides-B-rMHi8B.js  246.44 kB │ gzip: 49.27 kB
+dist/assets/header-CtKb9UMU.js              268.18 kB │ gzip: 94.44 kB
+
+[32m✓ built in 223ms[39m

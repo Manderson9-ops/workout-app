@@ -1,0 +1,623 @@
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./dateText" without a file extension (src/core/changelog.ts:1:26). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+
+Running 508 tests using 2 workers
+
+[1/508] [iphone-webkit] › e2e\keyboard.spec.ts:47:1 › 운동 고르기 창: 키보드가 열리면 키보드 바로 위, 칩은 한 줄, 결과가 키보드 위에 보임 · 닫으면 원래대로
+[2/508] [iphone-webkit] › e2e\app.spec.ts:124:1 › 핵심 흐름: 플랜 → 루틴 저장 → 홈에서 시작 → 세트 3개 → 종료 (탭 수 12 이하)
+[3/508] [iphone-webkit] › e2e\keyboard.spec.ts:84:1 › 메모 창: 키보드가 열려도 [저장] 이 키보드 위
+[4/508] [iphone-webkit] › e2e\motion-nav.spec.ts:34:1 › C35 아래 메뉴 선택 표시가 미끄러진다
+[5/508] [iphone-webkit] › e2e\motion-nav.spec.ts:74:1 › C11 새 기능 파란 점이 한 번 맥박친다
+[6/508] [iphone-webkit] › e2e\motion-nav.spec.ts:98:1 › C15 플랜 단계 선이 1-2-3 으로 차오른다
+[7/508] [iphone-webkit] › e2e\motion-nav.spec.ts:127:1 › C30 즐겨찾기를 켜면 별이 튄다
+[8/508] [iphone-webkit] › e2e\motion-nav.spec.ts:145:1 › C32 앞/뒤 선택 배경이 미끄러진다
+[9/508] [iphone-webkit] › e2e\motion-nav.spec.ts:162:1 › N군 움직임 줄이기: 같은 요소에서 animation-name none, 전환 0s
+[10/508] [iphone-webkit] › e2e\app.spec.ts:210:1 › 운동 끝내기 (D-038): 앱 안 확인 창(기본 확인 창 0번), 취소하면 계속, 끝내지 못하면 이유 표시·진단 기록, 새로 시작 확인
+[11/508] [iphone-webkit] › e2e\motion-records.spec.ts:101:1 › C27 별점: 고른 별까지 80ms 간격으로 차례로 채워지며 톡 튀고, 고침 없이 저장된다
+[12/508] [iphone-webkit] › e2e\motion-records.spec.ts:161:1 › C05 끌어서 다시 읽기: 평소 30px 안내 줄, 당긴 만큼 고리가 돌고(px × 5deg), 놓으면 돌며 다시 읽고 끝난 시각을 보인다
+[13/508] [iphone-webkit] › e2e\motion-records.spec.ts:221:1 › C05 동기화가 켜져 있는데 실패하면 실패 문구가 보이는 글자로 나오고 기록은 다시 읽는다
+[14/508] [iphone-webkit] › e2e\motion-records.spec.ts:239:1 › C05 마우스로 끌어 내려도 다시 읽는다 (목업 656~658줄)
+[15/508] [iphone-webkit] › e2e\motion-records.spec.ts:256:1 › C05 마우스로 카드 위에서 끌어 내려도 카드는 열리지 않고 다시 읽는다
+[16/508] [iphone-webkit] › e2e\app.spec.ts:304:1 › 운동 종목: 초성 검색, 장비·등급 필터, 상세의 영상 링크, 즐겨찾기
+[17/508] [iphone-webkit] › e2e\motion-records.spec.ts:280:1 › C05 당김·다시 읽는 중에 다른 탭으로 갔다 와도 도는 표시가 남지 않는다
+[18/508] [iphone-webkit] › e2e\app.spec.ts:329:1 › D-041 플랜 볼륨: 하체 75분 B- → 70분 이상, 가슴만 75분 → 짧은 이유·삼두 더해서 다시 만들기, 종목 탭 주/보조 근육·근육 필터
+[19/508] [iphone-webkit] › e2e\motion-records.spec.ts:304:1 › C06 끝에 닿으면 더 나타남: 20장씩, 새로 붙은 카드는 0.35초 떠오름
+[20/508] [iphone-webkit] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정
+[21/508] [iphone-webkit] › e2e\motion-records.spec.ts:336:1 › C03 빛줄기 불러오기 틀: 뼈대 막대 위로 빛 띠가 1.3초마다 지나간다
+[22/508] [iphone-webkit] › e2e\motion-records.spec.ts:343:1 › C27·C05·C06·C03 줄이기 설정: 움직임 없이 끝 상태가 바로, 기능은 그대로
+[23/508] [iphone-webkit] › e2e\motion-settings.spec.ts:50:1 › C01 버튼 안 회전 원: 지금 보내기·지금 동기화
+[24/508] [iphone-webkit] › e2e\motion-settings.spec.ts:65:1 › C01 지금 동기화 버튼에도 회전 원 + C08 점 3개 + C14 흐르는 막대
+[25/508] [iphone-webkit] › e2e\motion-settings.spec.ts:97:1 › C08 PC로 보내는 중 글 뒤 점 3개
+[26/508] [iphone-webkit] › e2e\motion-settings.spec.ts:114:1 › C09 새로 바뀐 점: 카드를 옆으로 넘기고 점이 따라간다
+[27/508] [iphone-webkit] › e2e\motion-settings.spec.ts:153:1 › C10 숫자 배지: 설정의 앱 정보 줄
+[28/508] [iphone-webkit] › e2e\motion-settings.spec.ts:175:1 › C17 읽은 만큼 차는 막대: 앱 정보 화면
+[29/508] [iphone-webkit] › e2e\motion-settings.spec.ts:192:1 › C17 새 기능 안내의 긴 글(모두 보기)에도 읽기 막대
+[30/508] [iphone-webkit] › e2e\motion-settings.spec.ts:221:1 › C18 새 버전 확인 회전 원
+[31/508] [iphone-webkit] › e2e\motion-settings.spec.ts:238:1 › C31 스위치: 칩과 체크 상자가 스위치로
+[32/508] [iphone-webkit] › e2e\motion-settings.spec.ts:275:1 › C33 라디오: 운동 수준을 화살표로 옮긴다
+[33/508] [iphone-webkit] › e2e\motion-settings.spec.ts:301:1 › S군 줄이기 설정이면 같은 요소의 animation-name 이 none
+[34/508] [iphone-webkit] › e2e\motion-workout.spec.ts:33:1 › C13 진행 막대가 차오른다
+[35/508] [iphone-webkit] › e2e\app.spec.ts:514:1 › 플랜에서 다음 운동과 묶기 (D-046): 같은 부위 컴파운드 세트, 다른 부위 슈퍼세트, 예상 시간 줄어듦, 풀기, 저장하고 시작하면 운동 화면도 묶음
+[36/508] [iphone-webkit] › e2e\motion-workout.spec.ts:44:1 › C19 C20 C25 세트 완료 때만 체크가 그려지고 초록이 퍼지고 튄다
+[37/508] [iphone-webkit] › e2e\motion-workout.spec.ts:94:1 › C21 운동을 끝내면 색종이가 떨어졌다 사라진다
+[38/508] [iphone-webkit] › e2e\app.spec.ts:559:1 › 플랜 일괄·묶음 고치기 (D-051): 모든 운동 세트·횟수, 묶음 휴식·전환·세트, 묶음에 운동 추가, 저장하고 시작
+[39/508] [iphone-webkit] › e2e\motion-workout.spec.ts:140:1 › C22 알림이 아래에서 올라오며 나타난다
+[40/508] [iphone-webkit] › e2e\motion-workout.spec.ts:153:1 › C24 잘못된 값이면 칸이 흔들리고 빨간 테두리·이유 줄은 그대로
+[41/508] [iphone-webkit] › e2e\motion-workout.spec.ts:167:1 › C21 모든 세트를 마치고 [모든 세트 완료 · 운동 끝내기]를 누르면 그 버튼에서 조각이 출발한다
+[42/508] [iphone-webkit] › e2e\app.spec.ts:644:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+[43/508] [iphone-webkit] › e2e\motion-workout.spec.ts:191:1 › C24 운동 화면 무게 칸에 잘못된 값을 넣으면 그 칸이 흔들린다
+[44/508] [iphone-webkit] › e2e\motion-workout.spec.ts:261:1 › C28 볼륨 숫자가 위로 굴러가고 화면 읽기는 전체 값을 한 번
+[45/508] [iphone-webkit] › e2e\motion-workout.spec.ts:284:1 › W 모션 줄이기: 같은 요소는 animation-name none, 기능은 그대로
+[46/508] [iphone-webkit] › e2e\plan-link.spec.ts:35:1 › 1단계: 카드 사이 연결줄 → 오른쪽 쇠사슬로 묶기(배지·색 띠), 이음매 가운데로 풀면 원래 순서
+[47/508] [iphone-webkit] › e2e\plan-link.spec.ts:80:1 › 1단계 키보드: 연결줄에서 Enter → 알림의 되돌리기로 초점, 거기서 Enter → 눌렀던 연결줄로 초점·처음 카드
+[48/508] [iphone-webkit] › e2e\plan-link.spec.ts:101:1 › 1단계 키보드: 이음매에서 Enter로 풀면 알림의 되돌리기로 초점, 되돌리면 그 이음매로 초점
+[49/508] [iphone-webkit] › e2e\plan-link.spec.ts:122:1 › 되돌리기 알림: 마우스로 되돌리면 초점은 그대로, 그사이 다른 고치기가 있으면 알림이 사라지고 되돌리지 않음, 6초 뒤 사라짐
+[50/508] [iphone-webkit] › e2e\app.spec.ts:734:1 › I-16 바꾼 것 지우고 다시 추천: 교체·삭제한 뒤 누르면 같은 입력으로 처음 추천과 같은 운동 목록
+[51/508] [iphone-webkit] › e2e\app.spec.ts:755:1 › 직접 추가한 운동을 플랜에서 최고 등급 S(D-074)로 반영 및 교체 쓰기, 설정의 기본 휴식
+[52/508] [iphone-webkit] › e2e\plan-link.spec.ts:163:1 › 2단계: 가운데 글로 묶기, 「다음과 … 묶기」 글자 버튼은 없고 「모두 풀기」는 운동 3개 이상 묶음에만, 1단계에서 묶은 것도 묶음
+[53/508] [iphone-webkit] › e2e\app.spec.ts:782:1 › 루틴 직접 만들기·편집: 운동 추가, 목표 횟수, 슈퍼세트로 묶기, 저장
+[54/508] [iphone-webkit] › e2e\plan-link.spec.ts:233:1 › 빠른 연속 누르기: 묶자마자 같은 자리의 이음매를 눌러도 묶인 채로
+[55/508] [iphone-webkit] › e2e\app.spec.ts:802:1 › 루틴 편집 (D-052): 부위 눌러 추가, 모든 운동·이 묶음 세트·횟수
+[56/508] [iphone-webkit] › e2e\plan-link.spec.ts:252:1 › 빠른 연속 누르기: 다른 자리 연결줄은 350ms 안에도 묶임
+[57/508] [iphone-webkit] › e2e\plan-link.spec.ts:272:1 › 빠른 연속 누르기 키보드: 연결줄에서 Enter를 연달아 두 번 눌러도 한 번만 묶임
+[58/508] [iphone-webkit] › e2e\app.spec.ts:880:1 › 시간이 너무 짧으면 이유를 보여줌, 부위 없이 만들 수 없음
+[59/508] [iphone-webkit] › e2e\plan-link.spec.ts:289:1 › 꾹 누른 키(반복): Enter 를 누른 채 반복돼도 한 번만 묶임
+[60/508] [iphone-webkit] › e2e\app.spec.ts:892:1 › 설정의 기본 휴식이 루틴·운동까지 이어짐, 입력 직후 −/+
+[61/508] [iphone-webkit] › e2e\plan-link.spec.ts:307:1 › 마우스로 누르면 초점을 옮기지 않음 (키보드로 누를 때만 옮김)
+[62/508] [iphone-webkit] › e2e\plan-link.spec.ts:334:1 › 생성기가 만든 묶음: 이음매에서 풀고 되돌리면 배지(· 기구 두 개)까지 같은 묶음으로 돌아옴
+[63/508] [iphone-webkit] › e2e\app.spec.ts:924:3 › D-081 시각 고정 (한국 시간) › P4 기록·도구·백업: 운동 후 달력·상세·추이, 체중, 원판·1RM, 백업 → 초기화 → 복원 100% 일치
+[64/508] [iphone-webkit] › e2e\plan-link.spec.ts:358:1 › 생성기가 만든 묶음 둘 사이: 1단계는 「묶음 합치기」, 4개 묶음이 되고 되돌리면 둘로 돌아옴
+[65/508] [iphone-webkit] › e2e\records.spec.ts:47:1 › 기본 주 보기: 7칸, 이번 주 이름, 비교 문장, 카드 4개
+[66/508] [iphone-webkit] › e2e\records.spec.ts:61:1 › 월·년으로 바꾸면 칸 수와 이름이 바뀐다
+[67/508] [iphone-webkit] › e2e\records.spec.ts:72:1 › 이전·다음 이동과 끝 비활성
+[68/508] [iphone-webkit] › e2e\records.spec.ts:90:1 › 볼륨 카드를 누르면 그래프 지표가 바뀐다
+[69/508] [iphone-webkit] › e2e\records.spec.ts:101:1 › 슬라이더: 화살표로 칸을 고르고 Esc 로 해제
+[70/508] [iphone-webkit] › e2e\records.spec.ts:123:1 › 고른 단위·지표는 새로 열어도 기억 (이동한 기간은 이번으로)
+[71/508] [iphone-webkit] › e2e\app.spec.ts:1086:1 › P5a 진단 → PC로 보내기 → sync:check 왕복, 비밀 값 없음, 끄기
+[72/508] [iphone-webkit] › e2e\records.spec.ts:134:1 › 390px 가로 스크롤 없음 (주·월·년·전체)
+[73/508] [iphone-webkit] › e2e\records.spec.ts:160:1 › 터치: 세로로 끌면 고르지 않고(스크롤), 가로로 끌면 훑고, 탭은 고름·다시 탭하면 해제, 취소는 원래대로
+[74/508] [iphone-webkit] › e2e\records.spec.ts:199:1 › 운동한 날 점·평균 범례·큰 숫자 쉼표·이동줄
+[75/508] [iphone-webkit] › e2e\app.spec.ts:1125:1 › 서비스 워커 없이 (Playwright WebKit은 서비스 워커가 있으면 다른 주소 요청을 가짜 서버로 못 돌림) › P5a 자동 보내기(T2): 연결 확인 → 운동 끝나면 보냄 ✓, 실패하면 다음에 열 때 다시, 키는 어디에도 안 보임
+[76/508] [iphone-webkit] › e2e\records.spec.ts:210:1 › 지난 주 운동 안 한 날을 고르면 "운동 안 함", 일요일 라벨은 빨강·토요일은 파랑
+[77/508] [iphone-webkit] › e2e\records.spec.ts:222:1 › 운동한 칸이 하나뿐이면 평균 범례 없음, 기록 없는 기간은 한 줄 안내
+[78/508] [iphone-webkit] › e2e\records.spec.ts:233:1 › 볼륨 100만 kg 이상이면 카드가 톤으로, 한 줄에 들어감
+[79/508] [iphone-webkit] › e2e\records.spec.ts:253:1 › 좁은 화면(320px)에서도 한 문장 안의 값·라벨이 줄 중간에서 갈리지 않는다
+[80/508] [iphone-webkit] › e2e\records.spec.ts:265:1 › 자정을 넘기면 고른 칸만 비우고 보던 기간은 그대로 (N3·R5)
+[81/508] [iphone-webkit] › e2e\records.spec.ts:285:1 › 주가 바뀌는 자정: 지난 기간을 보던 중이면 같은 날짜 범위를 계속 보여 준다 (R5)
+[82/508] [iphone-webkit] › e2e\records.spec.ts:298:1 › 자정에 기간이 바뀌어도 이번 기간을 보던 중이면 새 이번 주·이번 달로 간다 (S1)
+[83/508] [iphone-webkit] › e2e\app.spec.ts:1239:1 › S2a 실제 브라우저에서 예전 저장소(v3) → v4 옮김: 기록 그대로, 지우기는 지움 표시
+[84/508] [iphone-webkit] › e2e\records.spec.ts:315:1 › 오늘 운동 전이면 지난주는 어제 같은 요일까지만 견준다 (P2)
+[85/508] [iphone-webkit] › e2e\app.spec.ts:1292:1 › S2b 양방향 동기화 (두 브라우저 + 가짜 서버, 실제 합치기 코드) › PC에서 만든 루틴 → 폰, 폰 운동 진행 중 → PC 읽기 전용, 끝낸 운동 → PC 기록, 지움 전파
+[86/508] [iphone-webkit] › e2e\records.spec.ts:332:1 › 320px: 네 카드의 큰 숫자 줄과 작은 줄이 모두 한 줄이고 안내 글이 보인다 (현재 주의 세 자리 시간·지난 주·지난 달의 16시간 28분) (Q4·R2)
+[87/508] [iphone-webkit] › e2e\records.spec.ts:367:1 › 기간 첫날 운동 전(일요일 아침): 배지·증감 없이 "운동하면 비교해요", 홈도 증감 없음 (Q2)
+[88/508] [iphone-webkit] › e2e\records.spec.ts:381:1 › 오늘 뒤 날짜로 적힌 기록은 기록 탭·홈 어디서도 이번 주에 안 센다 (Q3·P6)
+[89/508] [iphone-webkit] › e2e\records.spec.ts:391:1 › 월말: 이번 달이 더 길면 지난달 전체와 견주고 모든 문구가 같은 말을 한다 (3/30, 운동 전·후) (T1·U4)
+[90/508] [iphone-webkit] › e2e\records.spec.ts:411:1 › 320px 년 보기: 평균 안내의 값과 각주 날짜가 줄 중간에서 갈리지 않는다 (U1·U2)
+[91/508] [iphone-webkit] › e2e\records.spec.ts:432:1 › 320px: 1,000시간이 넘는 시간 카드도 카드 안에 한 줄 (W7)
+[92/508] [iphone-webkit] › e2e\records.spec.ts:463:1 › 년 보기 슬라이더 안내는 달별, 고른 칸이 있어도 미래 칸은 흐림 그대로 (W1·X2)
+[93/508] [iphone-webkit] › e2e\records.spec.ts:475:1 › 마우스: 버튼을 이미 뗀 채 움직이면 제스처가 끝나 선택이 바뀌지 않는다 (W6)
+[94/508] [iphone-webkit] › e2e\records.spec.ts:496:3 › 320px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 320)
+[iphone-webkit] › e2e\records.spec.ts:496:3 › 320px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 320)
+MEASURE w=320 이번 주(세 자리) m-val=17.8 pm-prev#0=13.0 valRight=228.0 prevRight=222.3 cardRight=283.0
+
+MEASURE w=320 올해(1,000시간+) m-val=13.2 pm-prev#0=11.0 valRight=255.6 prevRight=271.0 cardRight=283.0
+
+MEASURE w=320 올해(1,000시간+) m-val=13.2 pm-prev#1=11.0 valRight=255.6 prevRight=242.6 cardRight=283.0
+
+[95/508] [iphone-webkit] › e2e\records.spec.ts:496:3 › 341px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 341)
+[iphone-webkit] › e2e\records.spec.ts:496:3 › 341px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 341)
+MEASURE w=341 이번 주(세 자리) m-val=22.0 pm-prev#0=14.0 valRight=254.7 prevRight=241.3 cardRight=304.0
+
+MEASURE w=341 올해(1,000시간+) m-val=13.2 pm-prev#0=11.0 valRight=270.1 prevRight=285.5 cardRight=304.0
+
+MEASURE w=341 올해(1,000시간+) m-val=13.2 pm-prev#1=11.0 valRight=270.1 prevRight=257.1 cardRight=304.0
+
+[96/508] [iphone-webkit] › e2e\records.spec.ts:496:3 › 360px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 360)
+[iphone-webkit] › e2e\records.spec.ts:496:3 › 360px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 360)
+MEASURE w=360 이번 주(세 자리) m-val=22.0 pm-prev#0=14.0 valRight=264.2 prevRight=250.8 cardRight=323.0
+
+MEASURE w=360 올해(1,000시간+) m-val=13.2 pm-prev#0=11.0 valRight=279.6 prevRight=295.0 cardRight=323.0
+
+MEASURE w=360 올해(1,000시간+) m-val=13.2 pm-prev#1=11.0 valRight=279.6 prevRight=266.6 cardRight=323.0
+
+[97/508] [iphone-webkit] › e2e\records.spec.ts:496:3 › 375px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 375)
+[iphone-webkit] › e2e\records.spec.ts:496:3 › 375px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 375)
+MEASURE w=375 이번 주(세 자리) m-val=22.0 pm-prev#0=14.0 valRight=271.7 prevRight=258.3 cardRight=338.0
+
+MEASURE w=375 올해(1,000시간+) m-val=13.2 pm-prev#0=11.0 valRight=287.1 prevRight=302.5 cardRight=338.0
+
+MEASURE w=375 올해(1,000시간+) m-val=13.2 pm-prev#1=11.0 valRight=287.1 prevRight=274.1 cardRight=338.0
+
+[98/508] [iphone-webkit] › e2e\records.spec.ts:496:3 › 390px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 390)
+[iphone-webkit] › e2e\records.spec.ts:496:3 › 390px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 390)
+MEASURE w=390 이번 주(세 자리) m-val=22.0 pm-prev#0=14.0 valRight=279.2 prevRight=265.8 cardRight=353.0
+
+MEASURE w=390 올해(1,000시간+) m-val=17.8 pm-prev#0=14.0 valRight=332.5 prevRight=329.6 cardRight=353.0
+
+MEASURE w=390 올해(1,000시간+) m-val=17.8 pm-prev#1=14.0 valRight=332.5 prevRight=295.6 cardRight=353.0
+
+[99/508] [iphone-webkit] › e2e\records2.spec.ts:185:3 › normal: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[100/508] [iphone-webkit] › e2e\app.spec.ts:1390:1 › S1 PC 넓은 화면: 왼쪽 메뉴, 플랜 2단, Enter·Ctrl+Enter, 폰 화면으로 보기
+[101/508] [iphone-webkit] › e2e\records2.spec.ts:215:3 › normal: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[102/508] [iphone-webkit] › e2e\records2.spec.ts:185:3 › rest: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[103/508] [iphone-webkit] › e2e\app.spec.ts:1449:1 › S3 개선 메모: 운동 중 어디서든 적기 → 화면·운동이 붙음 → 설정에서 상태 보기·지우기
+[104/508] [iphone-webkit] › e2e\records2.spec.ts:215:3 › rest: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[105/508] [iphone-webkit] › e2e\app.spec.ts:1478:1 › 최근 운동 고치기·지우기 (D-035): 홈 카드 → 수정 → 무게·시간·세트 → 저장 → 상세·통계 반영, 홈에서 삭제
+[106/508] [iphone-webkit] › e2e\records2.spec.ts:185:3 › first: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[107/508] [iphone-webkit] › e2e\app.spec.ts:1563:1 › 수정 화면: 입력 중 세트를 지워도 값이 옆 세트로 가지 않음, 시작을 옮겨도 운동 시간 그대로, 편집 중 메뉴 숨김
+[108/508] [iphone-webkit] › e2e\records2.spec.ts:215:3 › first: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[109/508] [iphone-webkit] › e2e\app.spec.ts:1590:1 › 수정 화면: 취소하면 기록 그대로
+[110/508] [iphone-webkit] › e2e\records2.spec.ts:185:3 › back1: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[111/508] [iphone-webkit] › e2e\app.spec.ts:1608:1 › 앱 안 확인 창 (D-039): 삭제는 취소·Esc·닫기·화면 이동이면 그대로 / 동기화 중 초기화·불러오기 두 갈래: 닫으면 아무것도 안 바꿈, "이 기기만"은 동기화 끄고 진행
+[112/508] [iphone-webkit] › e2e\records2.spec.ts:215:3 › back1: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[113/508] [iphone-webkit] › e2e\records2.spec.ts:185:3 › back2: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[114/508] [iphone-webkit] › e2e\app.spec.ts:1708:1 › 기록 고치기 저장 (D-039): 고치는 동안 다른 기기에서 바뀌면 묻고, 묻는 동안 또 바뀌면 다시 물음 / 지워졌으면 되살려 저장
+[115/508] [iphone-webkit] › e2e\app.spec.ts:1765:1 › 플랜 바로 고치기 (D-036): 세트·횟수 따로 −/+, 순서 바꾸기, 운동 추가 → 저장하고 시작, 내 운동 DB 정보 버튼
+[116/508] [iphone-webkit] › e2e\records2.spec.ts:215:3 › back2: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[117/508] [iphone-webkit] › e2e\records2.spec.ts:185:3 › deload: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[118/508] [iphone-webkit] › e2e\app.spec.ts:1852:1 › 플랜 바로 고치기 (D-036): 시간 운동 초 −/+ 가 예상 시간에 반영, 잠금 다시 생성해도 바꾼 횟수·다른 부위 추가 운동 유지
+[119/508] [iphone-webkit] › e2e\app.spec.ts:1912:1 › 끌어서 순서 바꾸기 (D-037): 플랜 → 운동 중(끝낸 세트 유지, 현재 세트 따라감, 키보드) → 루틴 편집
+[120/508] [iphone-webkit] › e2e\records2.spec.ts:215:3 › deload: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[121/508] [iphone-webkit] › e2e\records2.spec.ts:185:3 › week3: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[122/508] [iphone-webkit] › e2e\app.spec.ts:1991:1 › 끌어서 순서 바꾸기 (D-037) PC 2단: 오른쪽 카드를 왼쪽으로, 놓을 칸 테두리, 끄는 도중 카드가 사라져도 멈추지 않음
+[123/508] [iphone-webkit] › e2e\app.spec.ts:2030:3 › D-081 시각 고정 (한국 시간) › 기록 탭 빈 이번 주 (D-054): 지난주에만 운동이 있으면 안내·지난주 요약·"운동 시작" → 운동 화면, 타일 증감 한 줄
+[124/508] [iphone-webkit] › e2e\app.spec.ts:2060:1 › D-055 탭 5개·위 원형 버튼·빈 홈, 새로 바뀐 점(예전 버전에서 올라왔을 때)·보러 가기·새 기능 점, 앱 정보, version.json
+[125/508] [iphone-webkit] › e2e\records2.spec.ts:215:3 › week3: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[126/508] [iphone-webkit] › e2e\records2.spec.ts:185:3 › day20: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[127/508] [iphone-webkit] › e2e\app.spec.ts:2174:1 › D-055 0.8.x 에서 올라옴: 마지막 본 버전 기록이 없고 루틴이 있으면 "새로 바뀐 점"(이번 버전만)을 보여 줌
+[128/508] [iphone-webkit] › e2e\app.spec.ts:2191:3 › D-055 실제 업데이트 경로 (흉내 이벤트 없이 서버 version.json 비교) › 서버가 더 새 버전(9.9.9)이면 배너 + 앱 정보 "새 버전 9.9.9가 있어요", 적용은 한 번만 새로 고침(무한 새로 고침 없음)
+[129/508] [iphone-webkit] › e2e\records2.spec.ts:215:3 › day20: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[130/508] [iphone-webkit] › e2e\app.spec.ts:2223:1 › D-055 sw.js 는 빌드 이름(버전 포함)을 담음 (배포마다 바뀌어 새 서비스 워커가 설치됨)
+[131/508] [iphone-webkit] › e2e\app.spec.ts:2230:1 › D-055 새 버전 배너: 버전·바뀐 점 한 줄·[지금 적용][나중에], 파일을 못 읽으면 "새 버전이 있어요", 운동 중엔 작게·확인 후 적용
+[132/508] [iphone-webkit] › e2e\records2.spec.ts:185:3 › newbie: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[133/508] [iphone-webkit] › e2e\app.spec.ts:2260:1 › D-055 홈: 이번 주·다음 운동 [▶ 시작], 루틴 ⋯ 창(편집·지우기, Esc·초점 되돌림), 최근 운동은 기록 탭과 같은 카드
+[134/508] [iphone-webkit] › e2e\records2.spec.ts:215:3 › newbie: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[135/508] [iphone-webkit] › e2e\app.spec.ts:2323:1 › D-055 검토 R2: 서비스 워커를 켠 채 새 워커가 대기할 때, 서버 version.json 이 같은 버전이면 배너·새로 고침 없이 조용히 교체, 더 새로우면 배너 (배너 단계는 Chromium 만)
+[136/508] [iphone-webkit] › e2e\app.spec.ts:2361:1 › D-055 2단계 운동 화면: 숫자 3개·세트 표(지난번)·완료 줄 초록·휴식 알약(고리·±15)·기록 갱신 배지·⋯ 메뉴·끝낼 때 갱신 알림
+[137/508] [iphone-webkit] › e2e\records2.spec.ts:185:3 › monthend: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[138/508] [iphone-webkit] › e2e\app.spec.ts:2441:1 › D-055 3단계 플랜 단계 카드(1 부위 → 2 시간·등급 → 3 결과 숫자)·종목 줄 배지·상세 숫자
+[139/508] [iphone-webkit] › e2e\app.spec.ts:2476:1 › D-055 3단계 설정 묶음 카드: 운동·소리·화면·동기화·백업·데이터·앱 정보, 컨트롤 그대로
+[140/508] [iphone-webkit] › e2e\app.spec.ts:2490:1 › D-055 3단계 기록 탭: 부위 막대·몸 그림을 누르면 그 주 그 부위 운동 창, 10~20 참고 띠
+[141/508] [iphone-webkit] › e2e\records2.spec.ts:215:3 › monthend: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[142/508] [iphone-webkit] › e2e\app.spec.ts:2516:1 › D-055 3단계 운동 화면: 시간 운동 지난번(초), 고친 지난 기록 기준 기록 갱신, 번호 펼침 표시·[끝내기] 보통 버튼
+[143/508] [iphone-webkit] › e2e\records2.spec.ts:185:3 › newyear: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[144/508] [iphone-webkit] › e2e\app.spec.ts:2561:1 › 0.9.3 성능 관문: 화면을 나눠 받아도 한 번 연 뒤에는 인터넷 없이 안 열어 본 화면(종목·기록·플랜)까지 열림 (서비스 워커가 모든 묶음을 미리 담음, 오프라인 단계는 Chromium 만)
+[145/508] [iphone-webkit] › e2e\app.spec.ts:2588:3 › 0.9.3 검토: 나눠 받는 화면을 못 받으면 › "새 버전이 나왔거나 인터넷이 끊겼을 수 있어요" + [다시 시도], 다시 받을 수 있게 되면 다시 시도로 열림 (다시 시도 단계는 Chromium 만)
+[146/508] [iphone-webkit] › e2e\app.spec.ts:2608:3 › D-056 휴식 끝 진동 › 설정: 휴식 끝 진동 켜기/끄기(이 기기만), [소리·진동 시험] 결과 글, 숨긴 스위치는 초점·스크롤에 영향 없음, 안내 카드
+[147/508] [iphone-webkit] › e2e\app.spec.ts:2652:3 › D-056 휴식 끝 진동 › 휴식: 첫 휴식에 안내 한 줄(닫기), 10초 전 짧게 1번·끝에 3번 진동(한 번만), 늦게 돌아오면 진동 안 함
+[148/508] [iphone-webkit] › e2e\records2.spec.ts:215:3 › newyear: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[149/508] [iphone-webkit] › e2e\records2.spec.ts:222:1 › normal 주·막대+누적: 그래프 초점 → ArrowRight → SPEC #7 문구(지난주 값 포함)·aria-valuetext·내역 제목, 지표 바꿔도 고른 칸 유지
+[150/508] [iphone-webkit] › e2e\app.spec.ts:2689:3 › D-056 휴식 끝 진동 › I-01 휴식 넘김: 끝나면 +m:ss, 홈에 갔다 와도 그대로, 1분 넘으면 분 표시, 2분 넘으면 over, 모든 세트 끝내면 사라짐
+[151/508] [iphone-webkit] › e2e\records2.spec.ts:262:1 › normal 내역: 행·5개씩 더 보기·초점·행을 누르면 그 기록 상세
+[152/508] [iphone-webkit] › e2e\app.spec.ts:2739:3 › D-056 휴식 끝 진동 › 안내 한 줄은 닫을 수 있음
+[153/508] [iphone-webkit] › e2e\app.spec.ts:2755:3 › D-056 검토: 진동 끔·소리 끔, 실험 알림 › 진동 끔이면 첫 휴식 안내는 벨소리 이야기, 소리 끔 + 진동 켬이면 10초 전 진동은 그대로
+[154/508] [iphone-webkit] › e2e\records2.spec.ts:288:1 › 시간 지표: 보이는 분 끼리 방향·차이·같음이 문장·카드·남은 양에서 같은 말을 한다 (주 2분 짧아요, 월 같아요)
+[155/508] [iphone-webkit] › e2e\app.spec.ts:2777:3 › D-056 검토: 진동 끔·소리 끔, 실험 알림 › 실험 알림: 켜면 권한을 묻고, [알림 시험]·휴식 끝에 한 번 보냄, 늦게 돌아오면 안 보냄 (Chromium, 권한 허용) / WebKit 은 안내만
+[156/508] [iphone-webkit] › e2e\records2.spec.ts:307:1 › 보기 저장: 처음 막대+누적 → 막대 → 새로 고침 → 막대, 옛 값(mode 없음)은 막대+누적
+[157/508] [iphone-webkit] › e2e\app.spec.ts:2834:3 › D-057 회복 › 하체를 많이 하면 기록 탭 회복 중(남은 시간)·설명 창, 80시간 뒤 회복됨 · 홈 한 줄·다음 운동 안내 · 플랜 안내
+[158/508] [iphone-webkit] › e2e\records2.spec.ts:353:1 › 지난달 전체 비교 + 일부 기록 (첫 기록 2/10, 오늘 3/30 운동함): 둘째 줄·각주·카드 읽기 문구가 같은 범위(10~28일)
+[159/508] [iphone-webkit] › e2e\app.spec.ts:2892:3 › D-057 회복 › 기록 없음: 회복 카드는 빈 안내, 홈 한 줄 없음
+[160/508] [iphone-webkit] › e2e\app.spec.ts:2898:3 › D-057 회복 › 회복 팁: 체중이 없으면 안내, 기록하면 단백질 1.6 g/kg 계산 · 근거 논문: 인용순·최신순·주제·규칙 거르기·DOI 링크
+[161/508] [iphone-webkit] › e2e\records2.spec.ts:372:1 › 지난달 전체 비교 · 전체 기록 (오늘 12/31, 지난달은 30일까지): 범위 1~30일, 이번 달 구간 1~31일이 하루 더 김
+[162/508] [iphone-webkit] › e2e\app.spec.ts:2956:3 › D-058 애플워치 연동 › 기록이 없으면 운동 카드에 심박 줄 없음, 연동 화면은 빈 안내
+[163/508] [iphone-webkit] › e2e\app.spec.ts:2970:3 › D-058 애플워치 연동 › 받은 심박·에너지가 운동 시간과 겹치면 카드·상세에 평균·최고 심박·kcal, 회복 카드에 어젯밤 수면(짧으면 팁), 연동 화면 상태
+[164/508] [iphone-webkit] › e2e\records2.spec.ts:385:1 › 월 첫날 운동 전 + 지난달 일부 기록 (오늘 12/1 화, 첫 기록 11/10): 운동해도 비교 끝(11/1)이 첫 기록 앞이라 "운동하면 비교해요" 대신 이전 기록 없음 (SPEC #13 셋째 줄)
+[165/508] [iphone-webkit] › e2e\app.spec.ts:3061:3 › D-058 애플워치 연동 › D-061 iOS 27 설명으로 만들기: 설명 복사(주소·키는 클립보드에만, 화면·DOM에 키 없음), 영어 전환, 복사 실패 안내
+[166/508] [iphone-webkit] › e2e\records2.spec.ts:404:1 › 현재 기간에서 통째로 첫 기록일 전인 칸은 "기록 전" (오늘 목 11/19, 첫 기록 수 11/18): 일~화 칸, 첫 기록일 당일 이후 0 은 "운동 안 함"
+[167/508] [iphone-webkit] › e2e\app.spec.ts:3102:3 › D-058 애플워치 연동 › D-064 자동 보내기: 홈 화면 앱이 아니면 기본 꺼짐, 켜기 저장, 운동 끝내기 뒤 단축어 실행 링크(NFD 이름)
+[168/508] [iphone-webkit] › e2e\records2.spec.ts:421:1 › 지난 기간: 작년(normal) 보기 = 전년이 기록 전 (이번 기간이 아닌 곳의 기록 전 비교)
+[169/508] [iphone-webkit] › e2e\records2.spec.ts:432:1 › 지난 기간: 일부 기록의 같은 구간이 이번 기간이 아닌 곳에서도 (첫 기록 2/10 화, 오늘 3/30 월 — 6주 전 주의 지난주(2/8~14)가 2/10 부터)
+[170/508] [iphone-webkit] › e2e\app.spec.ts:3145:3 › D-058 애플워치 연동 › D-059 서버가 저장한 운동별 요약(ws-운동ID)만 있고 원본 심박이 없어도(120일 정리 뒤) 카드·상세에 그대로
+[171/508] [iphone-webkit] › e2e\records2.spec.ts:450:1 › 기록이 하나도 없는 새 설치: 한 문장은 "아직 운동 기록이 없어요", 기록 전 각주 없음, 전체 탭도 같은 말, 카드 작은 줄은 "이전 기록 없음"
+[172/508] [iphone-webkit] › e2e\app.spec.ts:3194:3 › D-060 날짜·시각 표시 (고정 시각, 한국 시간) › 어제 한 운동: 홈·기록·상세·연동·앱 정보, 주가 바뀌면 날짜, 해가 바뀌면 연도
+[173/508] [iphone-webkit] › e2e\records2.spec.ts:469:1 › 새 설치 + 주 첫날(일요일): 각주는 0.9.17 대기 문구
+[174/508] [iphone-webkit] › e2e\records2.spec.ts:478:1 › 홈 "이번 주" ▲▼: 2주차 새 사용자(첫 기록 목 11/12, 오늘 목 11/19)는 기록 탭만 같은 구간 ▼ 1세트(설명 있음), 홈은 ▲▼ 없음 — 1주차(첫 기록 11/18)도 홈 없음
+[175/508] [iphone-webkit] › e2e\records2.spec.ts:513:1 › 부하: 4주 창에 세트가 없으면(비율 0.00) 숫자·구간은 그대로, 해설·지난주 줄은 안내 문구
+[176/508] [iphone-webkit] › e2e\swap.spec.ts:63:1 › D-080 운동 중 ⇄: 비슷한 운동 구역 + 지난 기록 → 완료 2세트는 그대로, 남은 2세트만 새 운동 카드로
+[177/508] [iphone-webkit] › e2e\records2.spec.ts:525:1 › 부하 7일 점 그래프: 오늘 값(1.35)이 1.3 선 바로 위면 그 기준값 글씨는 그리지 않음 (선은 그대로)
+[178/508] [iphone-webkit] › e2e\records2.spec.ts:534:1 › 부하: 창 안에 세트가 있고 최근 7일만 쉬었으면 기존 문장 (비율 0.00)
+[179/508] [iphone-webkit] › e2e\records2.spec.ts:544:1 › 전체 탭 긴 기록(60달, 320px): x 라벨은 1월·첫 칸만, 파랑 막대가 칸보다 좁다
+[180/508] [iphone-webkit] › e2e\swap.spec.ts:112:1 › D-080 운동 중 ⇄ 묶음: 완료 세트가 있으면 새 운동은 묶음 다음에 따로, 알림 한 줄
+[181/508] [iphone-webkit] › e2e\records2.spec.ts:567:3 › 전체 탭 첫 기록 2025-12 · 오늘 2026-11-20 (12달, 320px): 누적·막대+누적 둘 다 x 라벨 글씨 상자가 겹치지 않고, 1월(26.1)이 남는다
+[182/508] [iphone-webkit] › e2e\swap.spec.ts:134:1 › D-080 루틴 카드 → 내용 보기 → ⇄ 바로 교체: 루틴에 저장, [되돌리기]로 복구
+[183/508] [iphone-webkit] › e2e\records2.spec.ts:567:3 › 전체 탭 첫 기록 2025-12 · 오늘 2026-11-20 (12달, 375px): 누적·막대+누적 둘 다 x 라벨 글씨 상자가 겹치지 않고, 1월(26.1)이 남는다
+[184/508] [iphone-webkit] › e2e\swap.spec.ts:187:1 › D-080 홈 다음 운동 카드: 기존 한 줄은 그대로, 아래에 운동 줄 전부 + ⇄
+[185/508] [iphone-webkit] › e2e\records2.spec.ts:586:5 › 375px normal: 단위 4 × 막대+누적 — 가로 스크롤 없음, 카드·범례·둘째 줄이 카드 안, 월 파랑 막대 ≥5px, 터치 44pt
+[186/508] [iphone-webkit] › e2e\swap.spec.ts:206:1 › D-080 루틴 편집: 펼친 운동 이름 옆 ⇄ 로 ⋯ 메뉴 없이 교체 (세트 수 유지), 기존 ⋯ 메뉴 교체도 그대로
+[187/508] [iphone-webkit] › e2e\swap.spec.ts:223:1 › D-080 검토: 4세트 중 2세트 하고 ⇄ → 끝낼 때 "교체:" 로 묻고, [루틴 업데이트] 뒤 루틴은 제자리·세트 수 그대로
+[188/508] [iphone-webkit] › e2e\records2.spec.ts:586:5 › 375px monthend: 단위 4 × 막대+누적 — 가로 스크롤 없음, 카드·범례·둘째 줄이 카드 안, 월 파랑 막대 ≥5px, 터치 44pt
+[189/508] [iphone-webkit] › e2e\swap.spec.ts:257:1 › D-080 검토 2차: 긴 루틴 미리보기에서 7번째 ⇄ → 고른 뒤 바뀐 줄·[되돌리기]가 화면 안, 초점은 그 줄 ⇄, 되돌리면 옛 줄 ⇄ 와 수정 시각 그대로
+[190/508] [iphone-webkit] › e2e\swap.spec.ts:287:1 › D-080 검토 2차: 플랜 교체 → 새 운동 직접 추가 → 추가하면 그 자리에 반영, 추가 없이 닫으면 고르기 창이 다시 보임
+[191/508] [iphone-webkit] › e2e\records2.spec.ts:586:5 › 320px normal: 단위 4 × 막대+누적 — 가로 스크롤 없음, 카드·범례·둘째 줄이 카드 안, 월 파랑 막대 ≥5px, 터치 44pt
+[192/508] [iphone-webkit] › e2e\swap.spec.ts:310:1 › D-080 검토 2차: 고르기 창 줄의 읽는 이름에 지난 기록, Tab 으로 비슷한 운동 줄에 닿고 Enter 로 고름
+[193/508] [iphone-webkit] › e2e\swap.spec.ts:346:1 › D-080 검토 3차: 플랜 [운동 추가] → 새 운동 직접 추가 → 추가하면 맨 뒤에 붙고 초점은 [운동 추가] 로
+[194/508] [iphone-webkit] › e2e\swap.spec.ts:363:1 › D-080 검토 3차: 플랜 [묶음에 운동 추가] → 새 운동 직접 추가 → 추가하면 그 묶음 안에 들어감
+[195/508] [iphone-webkit] › e2e\records2.spec.ts:586:5 › 320px monthend: 단위 4 × 막대+누적 — 가로 스크롤 없음, 카드·범례·둘째 줄이 카드 안, 월 파랑 막대 ≥5px, 터치 44pt
+[196/508] [iphone-webkit] › e2e\swap.spec.ts:377:1 › D-080 검토 3차: 플랜 교체 → 검색어 입력 → 새 운동 직접 추가 → 닫으면 같은 검색어, 고르기 창을 닫으면 초점은 [교체] 로
+[197/508] [iphone-webkit] › e2e\swap.spec.ts:397:1 › D-080 검토 3차: 홈 ⇄ → 고르기 → [되돌리기] 로 원래 운동, 초점은 그 ⇄; 고르지 않고 닫으면 ⇄ 초점·스크롤 그대로
+[198/508] [iphone-webkit] › e2e\swap.spec.ts:422:1 › D-080 검토 4차: 미리보기에서 한 번 교체한 뒤 닫으면 초점은 그 루틴 카드의 내용 보기 버튼
+[199/508] [iphone-webkit] › e2e\usage.spec.ts:52:1 › D-065 "운동 끝났나요?" 띠: 휴식 중엔 안 뜸, 30분 지나면 뜸, 아직 하는 중이면 다시 안 뜸 · 끝내기(마지막 세트 + 3분)
+[200/508] [iphone-webkit] › e2e\swap.spec.ts:445:1 › D-080 5차: 미리보기 ⇄ → 고르기 → 다시 뜬 창에서 [시작]은 초점을 받지 않고 바뀐 줄 ⇄ 로 곧장
+[201/508] [iphone-webkit] › e2e\usage.spec.ts:81:1 › D-065 끝내기: 마지막 세트 뒤 15분 넘으면 "마지막 세트 + 3분 / 지금" 고르기
+[202/508] [iphone-webkit] › e2e\swap.spec.ts:470:1 › D-080 5차: 알림 시간 안에 두 번 바꾸면 "2개 바꿨어요", [되돌리기] 한 번에 처음 모습(수정 시각까지)으로, 초점은 첫 줄 ⇄
+[203/508] [iphone-webkit] › e2e\swap.spec.ts:496:1 › D-080 5차: 알림에 초점이 있는 동안 5초 타이머는 멈추고, 벗어나면 새 5초 (WCAG 2.2.1)
+[204/508] [iphone-webkit] › e2e\usage.spec.ts:100:1 › D-065·D-070·D-072 기록 정리 카드: 목록 → 확인 → 끝난 시각·긴 기록·빈 기록·웜업 고침, 고르지 않은 것은 다시 안 물음
+[205/508] [iphone-webkit] › e2e\usage.spec.ts:158:1 › D-072 빈 운동: 새로 시작하면 "버리고 새로 시작", 끝내기는 "기록하지 않고 버리기"가 기본, 기록 남기기도 가능
+[206/508] [iphone-webkit] › e2e\swap.spec.ts:516:1 › D-080 5차: 홈에서 루틴 숨기기 알림과 교체 알림이 함께 뜨면 겹치지 않고 세로로 쌓임
+[207/508] [iphone-webkit] › e2e\usage.spec.ts:192:1 › D-070 웜업 미리 표시: 지난번 가벼운 첫 세트(50% 이하·15회 이상)는 W로, [웜업 W]로 끄고 켜기, 뒤 세트 무게는 그대로
+[208/508] [iphone-webkit] › e2e\swap.spec.ts:540:1 › D-080 6차: 교체 창을 느리게 골라도(6초) 되돌리기 창이 이어져 "2개 바꿨어요", [되돌리기] 한 번에 둘 다 복구
+[209/508] [iphone-webkit] › e2e\usage.spec.ts:219:1 › D-066 묶음: 큰 ✓ 한 번에 라운드(A1+B1) 완료·라운드 휴식 한 번, 라운드 묶음 표시, 줄 ✓ 되돌리기
+[210/508] [iphone-webkit] › e2e\swap.spec.ts:561:1 › D-080 6차: 교체 창이 떠 있는 동안 초점은 교체 창 안, 미리보기가 다시 뜨면 창 안 ⇄ (배경 카드로 가지 않음)
+[211/508] [iphone-webkit] › e2e\usage.spec.ts:255:1 › B1 묶음: 현재 줄의 ✓ 도 그 세트만 (줄마다 체크는 그대로), 라운드 한 번에는 아래 큰 ✓ 만
+[212/508] [iphone-webkit] › e2e\swap.spec.ts:593:1 › D-080 6차: 같은 줄을 A → B → A 로 되돌려 놓으면 "원래대로예요", [되돌리기] 없음
+[213/508] [iphone-webkit] › e2e\usage2.spec.ts:66:1 › D-067 내 속도: 카드·편집 화면 한 줄, [맞추기] → 미리 보기(목표 바꾸기) → 적용하면 75분 안
+[214/508] [iphone-webkit] › e2e\swap.spec.ts:612:1 › D-080 7차: 시간 운동(플랭크 60초) → 횟수 운동 → 플랭크로 돌아오면 저장된 루틴이 처음과 똑같음 (60초·수정 시각)
+[215/508] [iphone-webkit] › e2e\swap.spec.ts:633:1 › I-08 운동 중 묶음: 세트 번호 앞 색 점 A·B 가 서로 다른 색이고, 글자 A·B 도 그대로
+[216/508] [iphone-webkit] › e2e\usage2.spec.ts:120:1 › 맞추기 창 PC 1280×860: 높이 제한, [취소]·[적용]이 창 아래에 붙어 보임
+[217/508] [iphone-webkit] › e2e\swap.spec.ts:650:1 › I-12 루틴 편집: 이름이 길어 줄이 바뀌어도 화살표(.rt-chev)가 제목 맨 위 오른쪽에 있음
+[218/508] [iphone-webkit] › e2e\swap.spec.ts:669:1 › I-12 루틴 편집: 묶음 블록 배지가 넘치지 않고 화살표와 겹치지 않음
+[219/508] [iphone-webkit] › e2e\usage2.spec.ts:141:1 › D-067 기록이 3회보다 적으면 내 속도 줄은 안 보임
+[220/508] [iphone-webkit] › e2e\swap.spec.ts:688:1 › I-10 무게 없는 세트: 기록 상세·지난번 칸·교체 창이 같은 규칙 (기구 = 무게 미기록/—, 맨몸 = 맨몸)
+[221/508] [iphone-webkit] › e2e\usage2.spec.ts:152:1 › D-067 같은 이름 루틴: 오래된 것 [숨기기](묻지 않고 바로 숨김·[되돌리기]) · [이름 바꾸기]
+[222/508] [iphone-webkit] › e2e\uxui.spec.ts:144:1 › D-079 화면 측정: 주 버튼 1개·44pt·가로 스크롤 0·상자 실선 0·초점 링·blur 뒤 검증
+[223/508] [iphone-webkit] › e2e\usage2.spec.ts:194:3 › D-068 끝낼 때 루틴 반영: 운동을 더했으면 묻기 → [루틴 업데이트]
+[224/508] [iphone-webkit] › e2e\usage2.spec.ts:194:3 › D-068 끝낼 때 루틴 반영: 운동을 더했으면 묻기 → [원래대로]
+[225/508] [iphone-webkit] › e2e\usage2.spec.ts:194:3 › D-068 끝낼 때 루틴 반영: 운동을 더했으면 묻기 → [새 루틴으로 저장]
+[226/508] [iphone-webkit] › e2e\usage2.spec.ts:228:1 › P4 운동 중 루틴이 바뀌었으면 [루틴 업데이트] 없이 경고, 기본은 원래대로 → [새 루틴으로 저장]
+[227/508] [iphone-webkit] › e2e\usage2.spec.ts:246:1 › D-068 무게·횟수만 바뀌었으면 묻지 않음
+[228/508] [iphone-webkit] › e2e\usage2.spec.ts:260:1 › 묶음 카드: 운동 글자(A·B)와 등급 배지를 구분 ("등급 S" 이름 뒤)
+[229/508] [iphone-webkit] › e2e\usage2.spec.ts:279:1 › D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가, 세트 입력, 저장 및 상세 확인)
+[230/508] [iphone-webkit] › e2e\usage2.spec.ts:319:1 › D-078 빈 기록 상태에서 직접 작성 진입 및 취소 확인
+[231/508] [iphone-webkit] › e2e\workout-link.spec.ts:50:1 › 다른 부위 둘을 왼쪽 쇠사슬로 묶음 → 카드 하나·슈퍼세트 배지·띠·알림, 지금 하는 줄은 강조 글
+[232/508] [iphone-webkit] › e2e\workout-link.spec.ts:89:1 › 오른쪽 쇠사슬·가운데 점선으로도 묶임, 지금 세트가 묶음 밖이면 알림에 「다음」 없음
+[233/508] [iphone-webkit] › e2e\workout-link.spec.ts:102:1 › 키보드로 묶으면 초점이 알림의 [되돌리기]로 감
+[234/508] [iphone-webkit] › e2e\workout-link.spec.ts:114:1 › 묶음이 둘일 때 키보드로 둘째 묶음을 풀고 되돌리면 초점이 그 묶음의 이음매로
+[235/508] [iphone-webkit] › e2e\workout-link.spec.ts:128:1 › 연결줄을 빠르게 두 번 눌러도 한 번만 묶임 (화면 번호가 낡아도 다른 블록을 묶지 않음)
+[236/508] [iphone-webkit] › e2e\workout-link.spec.ts:138:1 › 강조 줄 가운데 글을 눌러도 묶이고, 이음매 오른쪽 쇠사슬로 풀림
+[237/508] [iphone-webkit] › e2e\workout-link.spec.ts:147:1 › 같은 부위는 컴파운드 세트
+[238/508] [iphone-webkit] › e2e\workout-link.spec.ts:156:1 › 3개 묶음의 이음매에서 풀기 → 블록 수·이름, 연결줄은 다시 생김
+[239/508] [iphone-webkit] › e2e\workout-link.spec.ts:177:1 › [되돌리기]: 묶기를 되돌리면 원래대로, 그사이 끝낸 세트는 그대로
+[iphone-webkit] › e2e\uxui.spec.ts:144:1 › D-079 화면 측정: 주 버튼 1개·44pt·가로 스크롤 0·상자 실선 0·초점 링·blur 뒤 검증
+{"code_hash":"947324bdafe4a426","primary_per_screen":1,"touch_under_44":0,"hscroll_screens":0,"line_boxes":0,"focus_ring":true,"validation_on_blur":true,"punct_breaks":25}
+
+  1) [iphone-webkit] › e2e\uxui.spec.ts:144:1 › D-079 화면 측정: 주 버튼 1개·44pt·가로 스크롤 0·상자 실선 0·초점 링·blur 뒤 검증 
+
+    Error: WebKit 줄 끝 문장부호 상한 (L-01)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 24
+    Received:    25
+
+      293 |   // Chromium 은 0, WebKit(아이폰 엔진)은 늘지 않게 상한 (3차 검토 D4: 엔진이 다르면 실제 대상 엔진도 판정)
+      294 |   if (info.project.name === 'iphone-chromium') expect(out.punct_breaks.evidence, '줄머리 닫는 부호·줄끝 여는 따옴표/괄호').toEqual([]);
+    > 295 |   else expect(out.punct_breaks.value, 'WebKit 줄 끝 문장부호 상한 (L-01)').toBeLessThanOrEqual(WEBKIT_PUNCT_MAX);
+          |                                                                    ^
+      296 |   mkdirSync('reports', { recursive: true });
+      297 |   writeFileSync(info.project.name === 'iphone-chromium' ? 'reports/uxui-runtime.json' : `reports/uxui-runtime-${info.project.name}.json`, JSON.stringify(out, null, 2) + '\n');
+      298 | });
+        at C:\Users\BK KIM\dev\workout-app\e2e\uxui.spec.ts:295:68
+
+    Error Context: test-results\uxui-D-079-화면-측정-주-버튼-1개·4-5208c-크롤-0·상자-실선-0·초점-링·blur-뒤-검증-iphone-webkit\error-context.md
+
+
+[240/508] [iphone-webkit] › e2e\uxui.spec.ts:301:1 › N9 기록 정리: 아무것도 안 고르고 누르면 알림 + 첫 체크 상자로 초점
+[241/508] [iphone-webkit] › e2e\uxui.spec.ts:317:1 › N9 루틴 편집: 운동 없이 [저장하고 시작] → 알림 + [+ 운동 추가]로 초점
+[242/508] [iphone-webkit] › e2e\workout-link.spec.ts:194:1 › 다 끝난 블록 옆에는 연결줄이 없음
+[243/508] [iphone-webkit] › e2e\uxui.spec.ts:327:1 › N9 루틴 이름 바꾸기: 빈 이름 → 알림 + 입력 칸으로 초점
+[244/508] [iphone-webkit] › e2e\workout-link.spec.ts:203:1 › 묶음은 운동 4개까지: 4개가 되면 다음 줄이 사라짐
+[245/508] [iphone-webkit] › e2e\uxui.spec.ts:342:1 › N9 개선 메모: 빈 내용으로 저장 → 알림 + 글 칸으로 초점
+[246/508] [iphone-webkit] › e2e\uxui.spec.ts:350:1 › N9 자동 보내기: 빈 설정으로 [저장하고 연결 확인] → 알림 + 입력 칸으로 초점
+[247/508] [iphone-webkit] › e2e\uxui.spec.ts:359:1 › A05 필터 결과 0건: 진짜 0건과 구분해 [필터 초기화] → 목록이 돌아옴
+[248/508] [iphone-webkit] › e2e\uxui.spec.ts:372:1 › A05 루틴 검색 0건: [검색어 지우기] → 목록이 돌아오고 초점은 검색 칸
+[249/508] [iphone-webkit] › e2e\workout-link.spec.ts:211:1 › ≡ 를 끌어 다른 카드 가운데에 놓으면 묶임, 가장자리면 순서만 바뀜, 되돌리기는 원래 자리로
+[250/508] [iphone-webkit] › e2e\uxui.spec.ts:392:1 › M1·L1·L2 루틴 편집: 끝에서 ↑↓ 는 꺼짐·펼침 유지 / 이동·삭제·묶기 뒤 펼친 번호 / ⋯ 메뉴 교체·삭제 / 초점
+[251/508] [iphone-webkit] › e2e\workout-link.spec.ts:249:1 › 손가락으로 끌어 위 카드 가운데에 놓아도 묶임(아래→위), 되돌리면 원래 자리로 — chromium 터치 흉내
+[252/508] [iphone-webkit] › e2e\workout-link.spec.ts:267:1 › ⋯ 메뉴 「묶음 풀기」: 운동마다 낱개로, [되돌리기]로 원래 묶음(휴식값 포함)
+[253/508] [iphone-webkit] › e2e\uxui.spec.ts:465:1 › M2·M3·L3 바로 가기·설정 묶음 기억·멈춤 경고·기록 탭 키보드
+[254/508] [iphone-webkit] › e2e\workout-link.spec.ts:286:1 › 연결줄·이음매 버튼은 모두 44px 이상 (가로 스크롤 없음)
+[255/508] [iphone-chromium] › e2e\app.spec.ts:124:1 › 핵심 흐름: 플랜 → 루틴 저장 → 홈에서 시작 → 세트 3개 → 종료 (탭 수 12 이하)
+[256/508] [iphone-chromium] › e2e\keyboard.spec.ts:47:1 › 운동 고르기 창: 키보드가 열리면 키보드 바로 위, 칩은 한 줄, 결과가 키보드 위에 보임 · 닫으면 원래대로
+[257/508] [iphone-chromium] › e2e\keyboard.spec.ts:84:1 › 메모 창: 키보드가 열려도 [저장] 이 키보드 위
+[258/508] [iphone-chromium] › e2e\motion-nav.spec.ts:34:1 › C35 아래 메뉴 선택 표시가 미끄러진다
+[259/508] [iphone-chromium] › e2e\motion-nav.spec.ts:74:1 › C11 새 기능 파란 점이 한 번 맥박친다
+[260/508] [iphone-chromium] › e2e\motion-nav.spec.ts:98:1 › C15 플랜 단계 선이 1-2-3 으로 차오른다
+[261/508] [iphone-chromium] › e2e\app.spec.ts:210:1 › 운동 끝내기 (D-038): 앱 안 확인 창(기본 확인 창 0번), 취소하면 계속, 끝내지 못하면 이유 표시·진단 기록, 새로 시작 확인
+[262/508] [iphone-chromium] › e2e\motion-nav.spec.ts:127:1 › C30 즐겨찾기를 켜면 별이 튄다
+[263/508] [iphone-chromium] › e2e\motion-nav.spec.ts:145:1 › C32 앞/뒤 선택 배경이 미끄러진다
+[264/508] [iphone-chromium] › e2e\motion-nav.spec.ts:162:1 › N군 움직임 줄이기: 같은 요소에서 animation-name none, 전환 0s
+[265/508] [iphone-chromium] › e2e\motion-records.spec.ts:101:1 › C27 별점: 고른 별까지 80ms 간격으로 차례로 채워지며 톡 튀고, 고침 없이 저장된다
+[266/508] [iphone-chromium] › e2e\app.spec.ts:304:1 › 운동 종목: 초성 검색, 장비·등급 필터, 상세의 영상 링크, 즐겨찾기
+[267/508] [iphone-chromium] › e2e\motion-records.spec.ts:161:1 › C05 끌어서 다시 읽기: 평소 30px 안내 줄, 당긴 만큼 고리가 돌고(px × 5deg), 놓으면 돌며 다시 읽고 끝난 시각을 보인다
+[268/508] [iphone-chromium] › e2e\app.spec.ts:329:1 › D-041 플랜 볼륨: 하체 75분 B- → 70분 이상, 가슴만 75분 → 짧은 이유·삼두 더해서 다시 만들기, 종목 탭 주/보조 근육·근육 필터
+[269/508] [iphone-chromium] › e2e\app.spec.ts:370:1 › 개선 메모 (D-042~D-045): 인체 그림으로 부위 고르기·우선순위 선택 상자(기본 높음), 세트 8 넘게, 운동 추가 부위 기억·들어 있는 부위, 음악과 같이 듣기 설정
+[270/508] [iphone-chromium] › e2e\motion-records.spec.ts:221:1 › C05 동기화가 켜져 있는데 실패하면 실패 문구가 보이는 글자로 나오고 기록은 다시 읽는다
+[271/508] [iphone-chromium] › e2e\app.spec.ts:514:1 › 플랜에서 다음 운동과 묶기 (D-046): 같은 부위 컴파운드 세트, 다른 부위 슈퍼세트, 예상 시간 줄어듦, 풀기, 저장하고 시작하면 운동 화면도 묶음
+[272/508] [iphone-chromium] › e2e\motion-records.spec.ts:239:1 › C05 마우스로 끌어 내려도 다시 읽는다 (목업 656~658줄)
+[273/508] [iphone-chromium] › e2e\app.spec.ts:559:1 › 플랜 일괄·묶음 고치기 (D-051): 모든 운동 세트·횟수, 묶음 휴식·전환·세트, 묶음에 운동 추가, 저장하고 시작
+[274/508] [iphone-chromium] › e2e\motion-records.spec.ts:256:1 › C05 마우스로 카드 위에서 끌어 내려도 카드는 열리지 않고 다시 읽는다
+[275/508] [iphone-chromium] › e2e\app.spec.ts:644:1 › 내 루틴 (D-048): 홈은 최근 한 순 3개 + 모두 보기, 카드에 부위·마지막 날짜·횟수, 목록에서만 숨기기 ↔ 다시 보이기, 완전 삭제, 운동 탭에서 바로 고르기
+[276/508] [iphone-chromium] › e2e\motion-records.spec.ts:280:1 › C05 당김·다시 읽는 중에 다른 탭으로 갔다 와도 도는 표시가 남지 않는다
+[277/508] [iphone-chromium] › e2e\motion-records.spec.ts:304:1 › C06 끝에 닿으면 더 나타남: 20장씩, 새로 붙은 카드는 0.35초 떠오름
+[278/508] [iphone-chromium] › e2e\motion-records.spec.ts:336:1 › C03 빛줄기 불러오기 틀: 뼈대 막대 위로 빛 띠가 1.3초마다 지나간다
+[279/508] [iphone-chromium] › e2e\app.spec.ts:734:1 › I-16 바꾼 것 지우고 다시 추천: 교체·삭제한 뒤 누르면 같은 입력으로 처음 추천과 같은 운동 목록
+[280/508] [iphone-chromium] › e2e\motion-records.spec.ts:343:1 › C27·C05·C06·C03 줄이기 설정: 움직임 없이 끝 상태가 바로, 기능은 그대로
+[281/508] [iphone-chromium] › e2e\app.spec.ts:755:1 › 직접 추가한 운동을 플랜에서 최고 등급 S(D-074)로 반영 및 교체 쓰기, 설정의 기본 휴식
+[282/508] [iphone-chromium] › e2e\motion-settings.spec.ts:50:1 › C01 버튼 안 회전 원: 지금 보내기·지금 동기화
+[283/508] [iphone-chromium] › e2e\motion-settings.spec.ts:65:1 › C01 지금 동기화 버튼에도 회전 원 + C08 점 3개 + C14 흐르는 막대
+[284/508] [iphone-chromium] › e2e\app.spec.ts:782:1 › 루틴 직접 만들기·편집: 운동 추가, 목표 횟수, 슈퍼세트로 묶기, 저장
+[285/508] [iphone-chromium] › e2e\app.spec.ts:802:1 › 루틴 편집 (D-052): 부위 눌러 추가, 모든 운동·이 묶음 세트·횟수
+[286/508] [iphone-chromium] › e2e\motion-settings.spec.ts:97:1 › C08 PC로 보내는 중 글 뒤 점 3개
+[287/508] [iphone-chromium] › e2e\motion-settings.spec.ts:114:1 › C09 새로 바뀐 점: 카드를 옆으로 넘기고 점이 따라간다
+[288/508] [iphone-chromium] › e2e\app.spec.ts:880:1 › 시간이 너무 짧으면 이유를 보여줌, 부위 없이 만들 수 없음
+[289/508] [iphone-chromium] › e2e\motion-settings.spec.ts:153:1 › C10 숫자 배지: 설정의 앱 정보 줄
+[290/508] [iphone-chromium] › e2e\app.spec.ts:892:1 › 설정의 기본 휴식이 루틴·운동까지 이어짐, 입력 직후 −/+
+[291/508] [iphone-chromium] › e2e\motion-settings.spec.ts:175:1 › C17 읽은 만큼 차는 막대: 앱 정보 화면
+[292/508] [iphone-chromium] › e2e\motion-settings.spec.ts:192:1 › C17 새 기능 안내의 긴 글(모두 보기)에도 읽기 막대
+[293/508] [iphone-chromium] › e2e\app.spec.ts:924:3 › D-081 시각 고정 (한국 시간) › P4 기록·도구·백업: 운동 후 달력·상세·추이, 체중, 원판·1RM, 백업 → 초기화 → 복원 100% 일치
+[294/508] [iphone-chromium] › e2e\motion-settings.spec.ts:221:1 › C18 새 버전 확인 회전 원
+[295/508] [iphone-chromium] › e2e\motion-settings.spec.ts:238:1 › C31 스위치: 칩과 체크 상자가 스위치로
+[296/508] [iphone-chromium] › e2e\motion-settings.spec.ts:275:1 › C33 라디오: 운동 수준을 화살표로 옮긴다
+[297/508] [iphone-chromium] › e2e\motion-settings.spec.ts:301:1 › S군 줄이기 설정이면 같은 요소의 animation-name 이 none
+[298/508] [iphone-chromium] › e2e\motion-workout.spec.ts:33:1 › C13 진행 막대가 차오른다
+[299/508] [iphone-chromium] › e2e\app.spec.ts:1086:1 › P5a 진단 → PC로 보내기 → sync:check 왕복, 비밀 값 없음, 끄기
+[300/508] [iphone-chromium] › e2e\motion-workout.spec.ts:44:1 › C19 C20 C25 세트 완료 때만 체크가 그려지고 초록이 퍼지고 튄다
+[301/508] [iphone-chromium] › e2e\app.spec.ts:1125:1 › 서비스 워커 없이 (Playwright WebKit은 서비스 워커가 있으면 다른 주소 요청을 가짜 서버로 못 돌림) › P5a 자동 보내기(T2): 연결 확인 → 운동 끝나면 보냄 ✓, 실패하면 다음에 열 때 다시, 키는 어디에도 안 보임
+[302/508] [iphone-chromium] › e2e\motion-workout.spec.ts:94:1 › C21 운동을 끝내면 색종이가 떨어졌다 사라진다
+[303/508] [iphone-chromium] › e2e\motion-workout.spec.ts:140:1 › C22 알림이 아래에서 올라오며 나타난다
+[304/508] [iphone-chromium] › e2e\motion-workout.spec.ts:153:1 › C24 잘못된 값이면 칸이 흔들리고 빨간 테두리·이유 줄은 그대로
+[305/508] [iphone-chromium] › e2e\motion-workout.spec.ts:167:1 › C21 모든 세트를 마치고 [모든 세트 완료 · 운동 끝내기]를 누르면 그 버튼에서 조각이 출발한다
+[306/508] [iphone-chromium] › e2e\motion-workout.spec.ts:191:1 › C24 운동 화면 무게 칸에 잘못된 값을 넣으면 그 칸이 흔들린다
+[307/508] [iphone-chromium] › e2e\app.spec.ts:1239:1 › S2a 실제 브라우저에서 예전 저장소(v3) → v4 옮김: 기록 그대로, 지우기는 지움 표시
+[308/508] [iphone-chromium] › e2e\app.spec.ts:1292:1 › S2b 양방향 동기화 (두 브라우저 + 가짜 서버, 실제 합치기 코드) › PC에서 만든 루틴 → 폰, 폰 운동 진행 중 → PC 읽기 전용, 끝낸 운동 → PC 기록, 지움 전파
+[309/508] [iphone-chromium] › e2e\motion-workout.spec.ts:261:1 › C28 볼륨 숫자가 위로 굴러가고 화면 읽기는 전체 값을 한 번
+[310/508] [iphone-chromium] › e2e\motion-workout.spec.ts:284:1 › W 모션 줄이기: 같은 요소는 animation-name none, 기능은 그대로
+[311/508] [iphone-chromium] › e2e\plan-link.spec.ts:35:1 › 1단계: 카드 사이 연결줄 → 오른쪽 쇠사슬로 묶기(배지·색 띠), 이음매 가운데로 풀면 원래 순서
+[312/508] [iphone-chromium] › e2e\plan-link.spec.ts:80:1 › 1단계 키보드: 연결줄에서 Enter → 알림의 되돌리기로 초점, 거기서 Enter → 눌렀던 연결줄로 초점·처음 카드
+[313/508] [iphone-chromium] › e2e\app.spec.ts:1390:1 › S1 PC 넓은 화면: 왼쪽 메뉴, 플랜 2단, Enter·Ctrl+Enter, 폰 화면으로 보기
+[314/508] [iphone-chromium] › e2e\plan-link.spec.ts:101:1 › 1단계 키보드: 이음매에서 Enter로 풀면 알림의 되돌리기로 초점, 되돌리면 그 이음매로 초점
+[315/508] [iphone-chromium] › e2e\plan-link.spec.ts:122:1 › 되돌리기 알림: 마우스로 되돌리면 초점은 그대로, 그사이 다른 고치기가 있으면 알림이 사라지고 되돌리지 않음, 6초 뒤 사라짐
+[316/508] [iphone-chromium] › e2e\app.spec.ts:1449:1 › S3 개선 메모: 운동 중 어디서든 적기 → 화면·운동이 붙음 → 설정에서 상태 보기·지우기
+[317/508] [iphone-chromium] › e2e\plan-link.spec.ts:163:1 › 2단계: 가운데 글로 묶기, 「다음과 … 묶기」 글자 버튼은 없고 「모두 풀기」는 운동 3개 이상 묶음에만, 1단계에서 묶은 것도 묶음
+[318/508] [iphone-chromium] › e2e\app.spec.ts:1478:1 › 최근 운동 고치기·지우기 (D-035): 홈 카드 → 수정 → 무게·시간·세트 → 저장 → 상세·통계 반영, 홈에서 삭제
+[319/508] [iphone-chromium] › e2e\plan-link.spec.ts:233:1 › 빠른 연속 누르기: 묶자마자 같은 자리의 이음매를 눌러도 묶인 채로
+[320/508] [iphone-chromium] › e2e\app.spec.ts:1563:1 › 수정 화면: 입력 중 세트를 지워도 값이 옆 세트로 가지 않음, 시작을 옮겨도 운동 시간 그대로, 편집 중 메뉴 숨김
+[321/508] [iphone-chromium] › e2e\plan-link.spec.ts:252:1 › 빠른 연속 누르기: 다른 자리 연결줄은 350ms 안에도 묶임
+[322/508] [iphone-chromium] › e2e\app.spec.ts:1590:1 › 수정 화면: 취소하면 기록 그대로
+[323/508] [iphone-chromium] › e2e\plan-link.spec.ts:272:1 › 빠른 연속 누르기 키보드: 연결줄에서 Enter를 연달아 두 번 눌러도 한 번만 묶임
+[324/508] [iphone-chromium] › e2e\app.spec.ts:1608:1 › 앱 안 확인 창 (D-039): 삭제는 취소·Esc·닫기·화면 이동이면 그대로 / 동기화 중 초기화·불러오기 두 갈래: 닫으면 아무것도 안 바꿈, "이 기기만"은 동기화 끄고 진행
+[325/508] [iphone-chromium] › e2e\plan-link.spec.ts:289:1 › 꾹 누른 키(반복): Enter 를 누른 채 반복돼도 한 번만 묶임
+[326/508] [iphone-chromium] › e2e\plan-link.spec.ts:307:1 › 마우스로 누르면 초점을 옮기지 않음 (키보드로 누를 때만 옮김)
+[327/508] [iphone-chromium] › e2e\app.spec.ts:1708:1 › 기록 고치기 저장 (D-039): 고치는 동안 다른 기기에서 바뀌면 묻고, 묻는 동안 또 바뀌면 다시 물음 / 지워졌으면 되살려 저장
+[328/508] [iphone-chromium] › e2e\plan-link.spec.ts:334:1 › 생성기가 만든 묶음: 이음매에서 풀고 되돌리면 배지(· 기구 두 개)까지 같은 묶음으로 돌아옴
+[329/508] [iphone-chromium] › e2e\plan-link.spec.ts:358:1 › 생성기가 만든 묶음 둘 사이: 1단계는 「묶음 합치기」, 4개 묶음이 되고 되돌리면 둘로 돌아옴
+[330/508] [iphone-chromium] › e2e\app.spec.ts:1765:1 › 플랜 바로 고치기 (D-036): 세트·횟수 따로 −/+, 순서 바꾸기, 운동 추가 → 저장하고 시작, 내 운동 DB 정보 버튼
+[331/508] [iphone-chromium] › e2e\records.spec.ts:47:1 › 기본 주 보기: 7칸, 이번 주 이름, 비교 문장, 카드 4개
+[332/508] [iphone-chromium] › e2e\records.spec.ts:61:1 › 월·년으로 바꾸면 칸 수와 이름이 바뀐다
+[333/508] [iphone-chromium] › e2e\app.spec.ts:1852:1 › 플랜 바로 고치기 (D-036): 시간 운동 초 −/+ 가 예상 시간에 반영, 잠금 다시 생성해도 바꾼 횟수·다른 부위 추가 운동 유지
+[334/508] [iphone-chromium] › e2e\records.spec.ts:72:1 › 이전·다음 이동과 끝 비활성
+[335/508] [iphone-chromium] › e2e\records.spec.ts:90:1 › 볼륨 카드를 누르면 그래프 지표가 바뀐다
+[336/508] [iphone-chromium] › e2e\app.spec.ts:1912:1 › 끌어서 순서 바꾸기 (D-037): 플랜 → 운동 중(끝낸 세트 유지, 현재 세트 따라감, 키보드) → 루틴 편집
+[337/508] [iphone-chromium] › e2e\records.spec.ts:101:1 › 슬라이더: 화살표로 칸을 고르고 Esc 로 해제
+[338/508] [iphone-chromium] › e2e\records.spec.ts:123:1 › 고른 단위·지표는 새로 열어도 기억 (이동한 기간은 이번으로)
+[339/508] [iphone-chromium] › e2e\records.spec.ts:134:1 › 390px 가로 스크롤 없음 (주·월·년·전체)
+[340/508] [iphone-chromium] › e2e\records.spec.ts:160:1 › 터치: 세로로 끌면 고르지 않고(스크롤), 가로로 끌면 훑고, 탭은 고름·다시 탭하면 해제, 취소는 원래대로
+[341/508] [iphone-chromium] › e2e\app.spec.ts:1991:1 › 끌어서 순서 바꾸기 (D-037) PC 2단: 오른쪽 카드를 왼쪽으로, 놓을 칸 테두리, 끄는 도중 카드가 사라져도 멈추지 않음
+[342/508] [iphone-chromium] › e2e\records.spec.ts:199:1 › 운동한 날 점·평균 범례·큰 숫자 쉼표·이동줄
+[343/508] [iphone-chromium] › e2e\records.spec.ts:210:1 › 지난 주 운동 안 한 날을 고르면 "운동 안 함", 일요일 라벨은 빨강·토요일은 파랑
+[344/508] [iphone-chromium] › e2e\app.spec.ts:2030:3 › D-081 시각 고정 (한국 시간) › 기록 탭 빈 이번 주 (D-054): 지난주에만 운동이 있으면 안내·지난주 요약·"운동 시작" → 운동 화면, 타일 증감 한 줄
+[345/508] [iphone-chromium] › e2e\records.spec.ts:222:1 › 운동한 칸이 하나뿐이면 평균 범례 없음, 기록 없는 기간은 한 줄 안내
+[346/508] [iphone-chromium] › e2e\app.spec.ts:2060:1 › D-055 탭 5개·위 원형 버튼·빈 홈, 새로 바뀐 점(예전 버전에서 올라왔을 때)·보러 가기·새 기능 점, 앱 정보, version.json
+[347/508] [iphone-chromium] › e2e\records.spec.ts:233:1 › 볼륨 100만 kg 이상이면 카드가 톤으로, 한 줄에 들어감
+[348/508] [iphone-chromium] › e2e\records.spec.ts:253:1 › 좁은 화면(320px)에서도 한 문장 안의 값·라벨이 줄 중간에서 갈리지 않는다
+[349/508] [iphone-chromium] › e2e\records.spec.ts:265:1 › 자정을 넘기면 고른 칸만 비우고 보던 기간은 그대로 (N3·R5)
+[350/508] [iphone-chromium] › e2e\app.spec.ts:2174:1 › D-055 0.8.x 에서 올라옴: 마지막 본 버전 기록이 없고 루틴이 있으면 "새로 바뀐 점"(이번 버전만)을 보여 줌
+[351/508] [iphone-chromium] › e2e\app.spec.ts:2191:3 › D-055 실제 업데이트 경로 (흉내 이벤트 없이 서버 version.json 비교) › 서버가 더 새 버전(9.9.9)이면 배너 + 앱 정보 "새 버전 9.9.9가 있어요", 적용은 한 번만 새로 고침(무한 새로 고침 없음)
+[352/508] [iphone-chromium] › e2e\records.spec.ts:285:1 › 주가 바뀌는 자정: 지난 기간을 보던 중이면 같은 날짜 범위를 계속 보여 준다 (R5)
+[353/508] [iphone-chromium] › e2e\app.spec.ts:2223:1 › D-055 sw.js 는 빌드 이름(버전 포함)을 담음 (배포마다 바뀌어 새 서비스 워커가 설치됨)
+[354/508] [iphone-chromium] › e2e\app.spec.ts:2230:1 › D-055 새 버전 배너: 버전·바뀐 점 한 줄·[지금 적용][나중에], 파일을 못 읽으면 "새 버전이 있어요", 운동 중엔 작게·확인 후 적용
+[355/508] [iphone-chromium] › e2e\records.spec.ts:298:1 › 자정에 기간이 바뀌어도 이번 기간을 보던 중이면 새 이번 주·이번 달로 간다 (S1)
+[356/508] [iphone-chromium] › e2e\app.spec.ts:2260:1 › D-055 홈: 이번 주·다음 운동 [▶ 시작], 루틴 ⋯ 창(편집·지우기, Esc·초점 되돌림), 최근 운동은 기록 탭과 같은 카드
+[357/508] [iphone-chromium] › e2e\records.spec.ts:315:1 › 오늘 운동 전이면 지난주는 어제 같은 요일까지만 견준다 (P2)
+[358/508] [iphone-chromium] › e2e\records.spec.ts:332:1 › 320px: 네 카드의 큰 숫자 줄과 작은 줄이 모두 한 줄이고 안내 글이 보인다 (현재 주의 세 자리 시간·지난 주·지난 달의 16시간 28분) (Q4·R2)
+[359/508] [iphone-chromium] › e2e\app.spec.ts:2323:1 › D-055 검토 R2: 서비스 워커를 켠 채 새 워커가 대기할 때, 서버 version.json 이 같은 버전이면 배너·새로 고침 없이 조용히 교체, 더 새로우면 배너 (배너 단계는 Chromium 만)
+[360/508] [iphone-chromium] › e2e\records.spec.ts:367:1 › 기간 첫날 운동 전(일요일 아침): 배지·증감 없이 "운동하면 비교해요", 홈도 증감 없음 (Q2)
+[361/508] [iphone-chromium] › e2e\records.spec.ts:381:1 › 오늘 뒤 날짜로 적힌 기록은 기록 탭·홈 어디서도 이번 주에 안 센다 (Q3·P6)
+[362/508] [iphone-chromium] › e2e\app.spec.ts:2361:1 › D-055 2단계 운동 화면: 숫자 3개·세트 표(지난번)·완료 줄 초록·휴식 알약(고리·±15)·기록 갱신 배지·⋯ 메뉴·끝낼 때 갱신 알림
+[363/508] [iphone-chromium] › e2e\records.spec.ts:391:1 › 월말: 이번 달이 더 길면 지난달 전체와 견주고 모든 문구가 같은 말을 한다 (3/30, 운동 전·후) (T1·U4)
+[364/508] [iphone-chromium] › e2e\records.spec.ts:411:1 › 320px 년 보기: 평균 안내의 값과 각주 날짜가 줄 중간에서 갈리지 않는다 (U1·U2)
+[365/508] [iphone-chromium] › e2e\app.spec.ts:2441:1 › D-055 3단계 플랜 단계 카드(1 부위 → 2 시간·등급 → 3 결과 숫자)·종목 줄 배지·상세 숫자
+[366/508] [iphone-chromium] › e2e\records.spec.ts:432:1 › 320px: 1,000시간이 넘는 시간 카드도 카드 안에 한 줄 (W7)
+[367/508] [iphone-chromium] › e2e\records.spec.ts:463:1 › 년 보기 슬라이더 안내는 달별, 고른 칸이 있어도 미래 칸은 흐림 그대로 (W1·X2)
+[368/508] [iphone-chromium] › e2e\app.spec.ts:2476:1 › D-055 3단계 설정 묶음 카드: 운동·소리·화면·동기화·백업·데이터·앱 정보, 컨트롤 그대로
+[369/508] [iphone-chromium] › e2e\records.spec.ts:475:1 › 마우스: 버튼을 이미 뗀 채 움직이면 제스처가 끝나 선택이 바뀌지 않는다 (W6)
+[370/508] [iphone-chromium] › e2e\app.spec.ts:2490:1 › D-055 3단계 기록 탭: 부위 막대·몸 그림을 누르면 그 주 그 부위 운동 창, 10~20 참고 띠
+[371/508] [iphone-chromium] › e2e\records.spec.ts:496:3 › 320px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 320)
+[iphone-chromium] › e2e\records.spec.ts:496:3 › 320px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 320)
+MEASURE w=320 이번 주(세 자리) m-val=18.0 pm-prev#0=15.0 valRight=231.0 prevRight=221.3 cardRight=283.0
+
+MEASURE w=320 올해(1,000시간+) m-val=13.2 pm-prev#0=13.0 valRight=260.0 prevRight=264.5 cardRight=283.0
+
+MEASURE w=320 올해(1,000시간+) m-val=13.2 pm-prev#1=13.0 valRight=260.0 prevRight=240.8 cardRight=283.0
+
+[372/508] [iphone-chromium] › e2e\records.spec.ts:496:3 › 341px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 341)
+[373/508] [iphone-chromium] › e2e\app.spec.ts:2516:1 › D-055 3단계 운동 화면: 시간 운동 지난번(초), 고친 지난 기록 기준 기록 갱신, 번호 펼침 표시·[끝내기] 보통 버튼
+[iphone-chromium] › e2e\records.spec.ts:496:3 › 341px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 341)
+MEASURE w=341 이번 주(세 자리) m-val=22.0 pm-prev#0=16.0 valRight=258.5 prevRight=240.2 cardRight=304.0
+
+MEASURE w=341 올해(1,000시간+) m-val=13.2 pm-prev#0=13.0 valRight=274.5 prevRight=279.0 cardRight=304.0
+
+MEASURE w=341 올해(1,000시간+) m-val=13.2 pm-prev#1=13.0 valRight=274.5 prevRight=255.3 cardRight=304.0
+
+[374/508] [iphone-chromium] › e2e\records.spec.ts:496:3 › 360px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 360)
+[iphone-chromium] › e2e\records.spec.ts:496:3 › 360px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 360)
+MEASURE w=360 이번 주(세 자리) m-val=22.0 pm-prev#0=16.0 valRight=268.0 prevRight=249.7 cardRight=323.0
+
+MEASURE w=360 올해(1,000시간+) m-val=13.2 pm-prev#0=13.0 valRight=284.0 prevRight=288.5 cardRight=323.0
+
+MEASURE w=360 올해(1,000시간+) m-val=13.2 pm-prev#1=13.0 valRight=284.0 prevRight=264.8 cardRight=323.0
+
+[375/508] [iphone-chromium] › e2e\records.spec.ts:496:3 › 375px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 375)
+[376/508] [iphone-chromium] › e2e\app.spec.ts:2561:1 › 0.9.3 성능 관문: 화면을 나눠 받아도 한 번 연 뒤에는 인터넷 없이 안 열어 본 화면(종목·기록·플랜)까지 열림 (서비스 워커가 모든 묶음을 미리 담음, 오프라인 단계는 Chromium 만)
+[iphone-chromium] › e2e\records.spec.ts:496:3 › 375px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 375)
+MEASURE w=375 이번 주(세 자리) m-val=22.0 pm-prev#0=16.0 valRight=275.5 prevRight=257.2 cardRight=338.0
+
+MEASURE w=375 올해(1,000시간+) m-val=13.2 pm-prev#0=13.0 valRight=291.5 prevRight=296.0 cardRight=338.0
+
+MEASURE w=375 올해(1,000시간+) m-val=13.2 pm-prev#1=13.0 valRight=291.5 prevRight=272.3 cardRight=338.0
+
+[377/508] [iphone-chromium] › e2e\records.spec.ts:496:3 › 390px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 390)
+[378/508] [iphone-chromium] › e2e\app.spec.ts:2588:3 › 0.9.3 검토: 나눠 받는 화면을 못 받으면 › "새 버전이 나왔거나 인터넷이 끊겼을 수 있어요" + [다시 시도], 다시 받을 수 있게 되면 다시 시도로 열림 (다시 시도 단계는 Chromium 만)
+[iphone-chromium] › e2e\records.spec.ts:496:3 › 390px: 시간 카드 큰 숫자(세 자리 시간·1,000시간 이상)와 이전 값이 한 줄이고 카드 안 (폭 390)
+MEASURE w=390 이번 주(세 자리) m-val=22.0 pm-prev#0=16.0 valRight=283.0 prevRight=264.7 cardRight=353.0
+
+MEASURE w=390 올해(1,000시간+) m-val=18.0 pm-prev#0=16.0 valRight=338.4 prevRight=321.7 cardRight=353.0
+
+MEASURE w=390 올해(1,000시간+) m-val=18.0 pm-prev#1=16.0 valRight=338.4 prevRight=293.4 cardRight=353.0
+
+[379/508] [iphone-chromium] › e2e\records2.spec.ts:185:3 › normal: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[380/508] [iphone-chromium] › e2e\app.spec.ts:2608:3 › D-056 휴식 끝 진동 › 설정: 휴식 끝 진동 켜기/끄기(이 기기만), [소리·진동 시험] 결과 글, 숨긴 스위치는 초점·스크롤에 영향 없음, 안내 카드
+[381/508] [iphone-chromium] › e2e\app.spec.ts:2652:3 › D-056 휴식 끝 진동 › 휴식: 첫 휴식에 안내 한 줄(닫기), 10초 전 짧게 1번·끝에 3번 진동(한 번만), 늦게 돌아오면 진동 안 함
+[382/508] [iphone-chromium] › e2e\records2.spec.ts:215:3 › normal: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[383/508] [iphone-chromium] › e2e\records2.spec.ts:185:3 › rest: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[384/508] [iphone-chromium] › e2e\app.spec.ts:2689:3 › D-056 휴식 끝 진동 › I-01 휴식 넘김: 끝나면 +m:ss, 홈에 갔다 와도 그대로, 1분 넘으면 분 표시, 2분 넘으면 over, 모든 세트 끝내면 사라짐
+[385/508] [iphone-chromium] › e2e\records2.spec.ts:215:3 › rest: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[386/508] [iphone-chromium] › e2e\records2.spec.ts:185:3 › first: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[387/508] [iphone-chromium] › e2e\app.spec.ts:2739:3 › D-056 휴식 끝 진동 › 안내 한 줄은 닫을 수 있음
+[388/508] [iphone-chromium] › e2e\records2.spec.ts:215:3 › first: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[389/508] [iphone-chromium] › e2e\app.spec.ts:2755:3 › D-056 검토: 진동 끔·소리 끔, 실험 알림 › 진동 끔이면 첫 휴식 안내는 벨소리 이야기, 소리 끔 + 진동 켬이면 10초 전 진동은 그대로
+[390/508] [iphone-chromium] › e2e\records2.spec.ts:185:3 › back1: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[391/508] [iphone-chromium] › e2e\app.spec.ts:2777:3 › D-056 검토: 진동 끔·소리 끔, 실험 알림 › 실험 알림: 켜면 권한을 묻고, [알림 시험]·휴식 끝에 한 번 보냄, 늦게 돌아오면 안 보냄 (Chromium, 권한 허용) / WebKit 은 안내만
+[392/508] [iphone-chromium] › e2e\records2.spec.ts:215:3 › back1: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[393/508] [iphone-chromium] › e2e\records2.spec.ts:185:3 › back2: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[394/508] [iphone-chromium] › e2e\app.spec.ts:2834:3 › D-057 회복 › 하체를 많이 하면 기록 탭 회복 중(남은 시간)·설명 창, 80시간 뒤 회복됨 · 홈 한 줄·다음 운동 안내 · 플랜 안내
+[395/508] [iphone-chromium] › e2e\records2.spec.ts:215:3 › back2: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[396/508] [iphone-chromium] › e2e\app.spec.ts:2892:3 › D-057 회복 › 기록 없음: 회복 카드는 빈 안내, 홈 한 줄 없음
+[397/508] [iphone-chromium] › e2e\records2.spec.ts:185:3 › deload: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[398/508] [iphone-chromium] › e2e\app.spec.ts:2898:3 › D-057 회복 › 회복 팁: 체중이 없으면 안내, 기록하면 단백질 1.6 g/kg 계산 · 근거 논문: 인용순·최신순·주제·규칙 거르기·DOI 링크
+[399/508] [iphone-chromium] › e2e\app.spec.ts:2956:3 › D-058 애플워치 연동 › 기록이 없으면 운동 카드에 심박 줄 없음, 연동 화면은 빈 안내
+[400/508] [iphone-chromium] › e2e\records2.spec.ts:215:3 › deload: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[401/508] [iphone-chromium] › e2e\app.spec.ts:2970:3 › D-058 애플워치 연동 › 받은 심박·에너지가 운동 시간과 겹치면 카드·상세에 평균·최고 심박·kcal, 회복 카드에 어젯밤 수면(짧으면 팁), 연동 화면 상태
+[402/508] [iphone-chromium] › e2e\records2.spec.ts:185:3 › week3: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[403/508] [iphone-chromium] › e2e\records2.spec.ts:215:3 › week3: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[404/508] [iphone-chromium] › e2e\records2.spec.ts:185:3 › day20: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[405/508] [iphone-chromium] › e2e\app.spec.ts:3061:3 › D-058 애플워치 연동 › D-061 iOS 27 설명으로 만들기: 설명 복사(주소·키는 클립보드에만, 화면·DOM에 키 없음), 영어 전환, 복사 실패 안내
+[406/508] [iphone-chromium] › e2e\records2.spec.ts:215:3 › day20: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[407/508] [iphone-chromium] › e2e\app.spec.ts:3102:3 › D-058 애플워치 연동 › D-064 자동 보내기: 홈 화면 앱이 아니면 기본 꺼짐, 켜기 저장, 운동 끝내기 뒤 단축어 실행 링크(NFD 이름)
+[408/508] [iphone-chromium] › e2e\records2.spec.ts:185:3 › newbie: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[409/508] [iphone-chromium] › e2e\records2.spec.ts:215:3 › newbie: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[410/508] [iphone-chromium] › e2e\records2.spec.ts:185:3 › monthend: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[411/508] [iphone-chromium] › e2e\app.spec.ts:3145:3 › D-058 애플워치 연동 › D-059 서버가 저장한 운동별 요약(ws-운동ID)만 있고 원본 심박이 없어도(120일 정리 뒤) 카드·상세에 그대로
+[412/508] [iphone-chromium] › e2e\records2.spec.ts:215:3 › monthend: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[413/508] [iphone-chromium] › e2e\app.spec.ts:3194:3 › D-060 날짜·시각 표시 (고정 시각, 한국 시간) › 어제 한 운동: 홈·기록·상세·연동·앱 정보, 주가 바뀌면 날짜, 해가 바뀌면 연도
+[414/508] [iphone-chromium] › e2e\records2.spec.ts:185:3 › newyear: 단위 4 × 보기 3 (이름·범위·큰 숫자·한 문장·둘째 줄·카드·범례·막대 수·내역)
+[415/508] [iphone-chromium] › e2e\swap.spec.ts:63:1 › D-080 운동 중 ⇄: 비슷한 운동 구역 + 지난 기록 → 완료 2세트는 그대로, 남은 2세트만 새 운동 카드로
+[416/508] [iphone-chromium] › e2e\records2.spec.ts:215:3 › newyear: 훈련 부하 카드 (숫자·구간·지난주 줄·해설 괄호·7일 점)
+[417/508] [iphone-chromium] › e2e\swap.spec.ts:112:1 › D-080 운동 중 ⇄ 묶음: 완료 세트가 있으면 새 운동은 묶음 다음에 따로, 알림 한 줄
+[418/508] [iphone-chromium] › e2e\records2.spec.ts:222:1 › normal 주·막대+누적: 그래프 초점 → ArrowRight → SPEC #7 문구(지난주 값 포함)·aria-valuetext·내역 제목, 지표 바꿔도 고른 칸 유지
+[419/508] [iphone-chromium] › e2e\swap.spec.ts:134:1 › D-080 루틴 카드 → 내용 보기 → ⇄ 바로 교체: 루틴에 저장, [되돌리기]로 복구
+[420/508] [iphone-chromium] › e2e\records2.spec.ts:262:1 › normal 내역: 행·5개씩 더 보기·초점·행을 누르면 그 기록 상세
+[421/508] [iphone-chromium] › e2e\records2.spec.ts:288:1 › 시간 지표: 보이는 분 끼리 방향·차이·같음이 문장·카드·남은 양에서 같은 말을 한다 (주 2분 짧아요, 월 같아요)
+[422/508] [iphone-chromium] › e2e\swap.spec.ts:187:1 › D-080 홈 다음 운동 카드: 기존 한 줄은 그대로, 아래에 운동 줄 전부 + ⇄
+[423/508] [iphone-chromium] › e2e\records2.spec.ts:307:1 › 보기 저장: 처음 막대+누적 → 막대 → 새로 고침 → 막대, 옛 값(mode 없음)은 막대+누적
+[424/508] [iphone-chromium] › e2e\swap.spec.ts:206:1 › D-080 루틴 편집: 펼친 운동 이름 옆 ⇄ 로 ⋯ 메뉴 없이 교체 (세트 수 유지), 기존 ⋯ 메뉴 교체도 그대로
+[425/508] [iphone-chromium] › e2e\swap.spec.ts:223:1 › D-080 검토: 4세트 중 2세트 하고 ⇄ → 끝낼 때 "교체:" 로 묻고, [루틴 업데이트] 뒤 루틴은 제자리·세트 수 그대로
+[426/508] [iphone-chromium] › e2e\records2.spec.ts:353:1 › 지난달 전체 비교 + 일부 기록 (첫 기록 2/10, 오늘 3/30 운동함): 둘째 줄·각주·카드 읽기 문구가 같은 범위(10~28일)
+[427/508] [iphone-chromium] › e2e\swap.spec.ts:257:1 › D-080 검토 2차: 긴 루틴 미리보기에서 7번째 ⇄ → 고른 뒤 바뀐 줄·[되돌리기]가 화면 안, 초점은 그 줄 ⇄, 되돌리면 옛 줄 ⇄ 와 수정 시각 그대로
+[428/508] [iphone-chromium] › e2e\records2.spec.ts:372:1 › 지난달 전체 비교 · 전체 기록 (오늘 12/31, 지난달은 30일까지): 범위 1~30일, 이번 달 구간 1~31일이 하루 더 김
+[429/508] [iphone-chromium] › e2e\swap.spec.ts:287:1 › D-080 검토 2차: 플랜 교체 → 새 운동 직접 추가 → 추가하면 그 자리에 반영, 추가 없이 닫으면 고르기 창이 다시 보임
+[430/508] [iphone-chromium] › e2e\swap.spec.ts:310:1 › D-080 검토 2차: 고르기 창 줄의 읽는 이름에 지난 기록, Tab 으로 비슷한 운동 줄에 닿고 Enter 로 고름
+[431/508] [iphone-chromium] › e2e\swap.spec.ts:346:1 › D-080 검토 3차: 플랜 [운동 추가] → 새 운동 직접 추가 → 추가하면 맨 뒤에 붙고 초점은 [운동 추가] 로
+[432/508] [iphone-chromium] › e2e\records2.spec.ts:385:1 › 월 첫날 운동 전 + 지난달 일부 기록 (오늘 12/1 화, 첫 기록 11/10): 운동해도 비교 끝(11/1)이 첫 기록 앞이라 "운동하면 비교해요" 대신 이전 기록 없음 (SPEC #13 셋째 줄)
+[433/508] [iphone-chromium] › e2e\swap.spec.ts:363:1 › D-080 검토 3차: 플랜 [묶음에 운동 추가] → 새 운동 직접 추가 → 추가하면 그 묶음 안에 들어감
+[434/508] [iphone-chromium] › e2e\records2.spec.ts:404:1 › 현재 기간에서 통째로 첫 기록일 전인 칸은 "기록 전" (오늘 목 11/19, 첫 기록 수 11/18): 일~화 칸, 첫 기록일 당일 이후 0 은 "운동 안 함"
+[435/508] [iphone-chromium] › e2e\records2.spec.ts:421:1 › 지난 기간: 작년(normal) 보기 = 전년이 기록 전 (이번 기간이 아닌 곳의 기록 전 비교)
+[436/508] [iphone-chromium] › e2e\swap.spec.ts:377:1 › D-080 검토 3차: 플랜 교체 → 검색어 입력 → 새 운동 직접 추가 → 닫으면 같은 검색어, 고르기 창을 닫으면 초점은 [교체] 로
+[437/508] [iphone-chromium] › e2e\swap.spec.ts:397:1 › D-080 검토 3차: 홈 ⇄ → 고르기 → [되돌리기] 로 원래 운동, 초점은 그 ⇄; 고르지 않고 닫으면 ⇄ 초점·스크롤 그대로
+[438/508] [iphone-chromium] › e2e\records2.spec.ts:432:1 › 지난 기간: 일부 기록의 같은 구간이 이번 기간이 아닌 곳에서도 (첫 기록 2/10 화, 오늘 3/30 월 — 6주 전 주의 지난주(2/8~14)가 2/10 부터)
+[439/508] [iphone-chromium] › e2e\swap.spec.ts:422:1 › D-080 검토 4차: 미리보기에서 한 번 교체한 뒤 닫으면 초점은 그 루틴 카드의 내용 보기 버튼
+[440/508] [iphone-chromium] › e2e\records2.spec.ts:450:1 › 기록이 하나도 없는 새 설치: 한 문장은 "아직 운동 기록이 없어요", 기록 전 각주 없음, 전체 탭도 같은 말, 카드 작은 줄은 "이전 기록 없음"
+[441/508] [iphone-chromium] › e2e\swap.spec.ts:445:1 › D-080 5차: 미리보기 ⇄ → 고르기 → 다시 뜬 창에서 [시작]은 초점을 받지 않고 바뀐 줄 ⇄ 로 곧장
+[442/508] [iphone-chromium] › e2e\swap.spec.ts:470:1 › D-080 5차: 알림 시간 안에 두 번 바꾸면 "2개 바꿨어요", [되돌리기] 한 번에 처음 모습(수정 시각까지)으로, 초점은 첫 줄 ⇄
+[443/508] [iphone-chromium] › e2e\swap.spec.ts:496:1 › D-080 5차: 알림에 초점이 있는 동안 5초 타이머는 멈추고, 벗어나면 새 5초 (WCAG 2.2.1)
+[444/508] [iphone-chromium] › e2e\records2.spec.ts:469:1 › 새 설치 + 주 첫날(일요일): 각주는 0.9.17 대기 문구
+[445/508] [iphone-chromium] › e2e\records2.spec.ts:478:1 › 홈 "이번 주" ▲▼: 2주차 새 사용자(첫 기록 목 11/12, 오늘 목 11/19)는 기록 탭만 같은 구간 ▼ 1세트(설명 있음), 홈은 ▲▼ 없음 — 1주차(첫 기록 11/18)도 홈 없음
+[446/508] [iphone-chromium] › e2e\records2.spec.ts:513:1 › 부하: 4주 창에 세트가 없으면(비율 0.00) 숫자·구간은 그대로, 해설·지난주 줄은 안내 문구
+[447/508] [iphone-chromium] › e2e\records2.spec.ts:525:1 › 부하 7일 점 그래프: 오늘 값(1.35)이 1.3 선 바로 위면 그 기준값 글씨는 그리지 않음 (선은 그대로)
+[448/508] [iphone-chromium] › e2e\records2.spec.ts:534:1 › 부하: 창 안에 세트가 있고 최근 7일만 쉬었으면 기존 문장 (비율 0.00)
+[449/508] [iphone-chromium] › e2e\records2.spec.ts:544:1 › 전체 탭 긴 기록(60달, 320px): x 라벨은 1월·첫 칸만, 파랑 막대가 칸보다 좁다
+[450/508] [iphone-chromium] › e2e\records2.spec.ts:567:3 › 전체 탭 첫 기록 2025-12 · 오늘 2026-11-20 (12달, 320px): 누적·막대+누적 둘 다 x 라벨 글씨 상자가 겹치지 않고, 1월(26.1)이 남는다
+[451/508] [iphone-chromium] › e2e\records2.spec.ts:567:3 › 전체 탭 첫 기록 2025-12 · 오늘 2026-11-20 (12달, 375px): 누적·막대+누적 둘 다 x 라벨 글씨 상자가 겹치지 않고, 1월(26.1)이 남는다
+[452/508] [iphone-chromium] › e2e\records2.spec.ts:586:5 › 375px normal: 단위 4 × 막대+누적 — 가로 스크롤 없음, 카드·범례·둘째 줄이 카드 안, 월 파랑 막대 ≥5px, 터치 44pt
+[453/508] [iphone-chromium] › e2e\swap.spec.ts:516:1 › D-080 5차: 홈에서 루틴 숨기기 알림과 교체 알림이 함께 뜨면 겹치지 않고 세로로 쌓임
+[454/508] [iphone-chromium] › e2e\swap.spec.ts:540:1 › D-080 6차: 교체 창을 느리게 골라도(6초) 되돌리기 창이 이어져 "2개 바꿨어요", [되돌리기] 한 번에 둘 다 복구
+[455/508] [iphone-chromium] › e2e\records2.spec.ts:586:5 › 375px monthend: 단위 4 × 막대+누적 — 가로 스크롤 없음, 카드·범례·둘째 줄이 카드 안, 월 파랑 막대 ≥5px, 터치 44pt
+[456/508] [iphone-chromium] › e2e\records2.spec.ts:586:5 › 320px normal: 단위 4 × 막대+누적 — 가로 스크롤 없음, 카드·범례·둘째 줄이 카드 안, 월 파랑 막대 ≥5px, 터치 44pt
+[457/508] [iphone-chromium] › e2e\records2.spec.ts:586:5 › 320px monthend: 단위 4 × 막대+누적 — 가로 스크롤 없음, 카드·범례·둘째 줄이 카드 안, 월 파랑 막대 ≥5px, 터치 44pt
+[458/508] [iphone-chromium] › e2e\swap.spec.ts:561:1 › D-080 6차: 교체 창이 떠 있는 동안 초점은 교체 창 안, 미리보기가 다시 뜨면 창 안 ⇄ (배경 카드로 가지 않음)
+[459/508] [iphone-chromium] › e2e\swap.spec.ts:593:1 › D-080 6차: 같은 줄을 A → B → A 로 되돌려 놓으면 "원래대로예요", [되돌리기] 없음
+[460/508] [iphone-chromium] › e2e\usage.spec.ts:52:1 › D-065 "운동 끝났나요?" 띠: 휴식 중엔 안 뜸, 30분 지나면 뜸, 아직 하는 중이면 다시 안 뜸 · 끝내기(마지막 세트 + 3분)
+[461/508] [iphone-chromium] › e2e\swap.spec.ts:612:1 › D-080 7차: 시간 운동(플랭크 60초) → 횟수 운동 → 플랭크로 돌아오면 저장된 루틴이 처음과 똑같음 (60초·수정 시각)
+[462/508] [iphone-chromium] › e2e\usage.spec.ts:81:1 › D-065 끝내기: 마지막 세트 뒤 15분 넘으면 "마지막 세트 + 3분 / 지금" 고르기
+[463/508] [iphone-chromium] › e2e\swap.spec.ts:633:1 › I-08 운동 중 묶음: 세트 번호 앞 색 점 A·B 가 서로 다른 색이고, 글자 A·B 도 그대로
+[464/508] [iphone-chromium] › e2e\usage.spec.ts:100:1 › D-065·D-070·D-072 기록 정리 카드: 목록 → 확인 → 끝난 시각·긴 기록·빈 기록·웜업 고침, 고르지 않은 것은 다시 안 물음
+[465/508] [iphone-chromium] › e2e\swap.spec.ts:650:1 › I-12 루틴 편집: 이름이 길어 줄이 바뀌어도 화살표(.rt-chev)가 제목 맨 위 오른쪽에 있음
+[466/508] [iphone-chromium] › e2e\swap.spec.ts:669:1 › I-12 루틴 편집: 묶음 블록 배지가 넘치지 않고 화살표와 겹치지 않음
+[467/508] [iphone-chromium] › e2e\usage.spec.ts:158:1 › D-072 빈 운동: 새로 시작하면 "버리고 새로 시작", 끝내기는 "기록하지 않고 버리기"가 기본, 기록 남기기도 가능
+[468/508] [iphone-chromium] › e2e\swap.spec.ts:688:1 › I-10 무게 없는 세트: 기록 상세·지난번 칸·교체 창이 같은 규칙 (기구 = 무게 미기록/—, 맨몸 = 맨몸)
+[469/508] [iphone-chromium] › e2e\usage2.spec.ts:66:1 › D-067 내 속도: 카드·편집 화면 한 줄, [맞추기] → 미리 보기(목표 바꾸기) → 적용하면 75분 안
+[470/508] [iphone-chromium] › e2e\usage.spec.ts:192:1 › D-070 웜업 미리 표시: 지난번 가벼운 첫 세트(50% 이하·15회 이상)는 W로, [웜업 W]로 끄고 켜기, 뒤 세트 무게는 그대로
+[471/508] [iphone-chromium] › e2e\usage.spec.ts:219:1 › D-066 묶음: 큰 ✓ 한 번에 라운드(A1+B1) 완료·라운드 휴식 한 번, 라운드 묶음 표시, 줄 ✓ 되돌리기
+[472/508] [iphone-chromium] › e2e\usage2.spec.ts:120:1 › 맞추기 창 PC 1280×860: 높이 제한, [취소]·[적용]이 창 아래에 붙어 보임
+[473/508] [iphone-chromium] › e2e\usage.spec.ts:255:1 › B1 묶음: 현재 줄의 ✓ 도 그 세트만 (줄마다 체크는 그대로), 라운드 한 번에는 아래 큰 ✓ 만
+[474/508] [iphone-chromium] › e2e\usage2.spec.ts:141:1 › D-067 기록이 3회보다 적으면 내 속도 줄은 안 보임
+[475/508] [iphone-chromium] › e2e\usage2.spec.ts:152:1 › D-067 같은 이름 루틴: 오래된 것 [숨기기](묻지 않고 바로 숨김·[되돌리기]) · [이름 바꾸기]
+[476/508] [iphone-chromium] › e2e\uxui.spec.ts:144:1 › D-079 화면 측정: 주 버튼 1개·44pt·가로 스크롤 0·상자 실선 0·초점 링·blur 뒤 검증
+[477/508] [iphone-chromium] › e2e\usage2.spec.ts:194:3 › D-068 끝낼 때 루틴 반영: 운동을 더했으면 묻기 → [루틴 업데이트]
+[478/508] [iphone-chromium] › e2e\usage2.spec.ts:194:3 › D-068 끝낼 때 루틴 반영: 운동을 더했으면 묻기 → [원래대로]
+[479/508] [iphone-chromium] › e2e\usage2.spec.ts:194:3 › D-068 끝낼 때 루틴 반영: 운동을 더했으면 묻기 → [새 루틴으로 저장]
+[480/508] [iphone-chromium] › e2e\usage2.spec.ts:228:1 › P4 운동 중 루틴이 바뀌었으면 [루틴 업데이트] 없이 경고, 기본은 원래대로 → [새 루틴으로 저장]
+[481/508] [iphone-chromium] › e2e\usage2.spec.ts:246:1 › D-068 무게·횟수만 바뀌었으면 묻지 않음
+[482/508] [iphone-chromium] › e2e\usage2.spec.ts:260:1 › 묶음 카드: 운동 글자(A·B)와 등급 배지를 구분 ("등급 S" 이름 뒤)
+[483/508] [iphone-chromium] › e2e\usage2.spec.ts:279:1 › D-078 기록 탭에서 운동 기록 직접 작성 (진입, 종목 추가, 세트 입력, 저장 및 상세 확인)
+[484/508] [iphone-chromium] › e2e\usage2.spec.ts:319:1 › D-078 빈 기록 상태에서 직접 작성 진입 및 취소 확인
+[485/508] [iphone-chromium] › e2e\workout-link.spec.ts:50:1 › 다른 부위 둘을 왼쪽 쇠사슬로 묶음 → 카드 하나·슈퍼세트 배지·띠·알림, 지금 하는 줄은 강조 글
+[486/508] [iphone-chromium] › e2e\workout-link.spec.ts:89:1 › 오른쪽 쇠사슬·가운데 점선으로도 묶임, 지금 세트가 묶음 밖이면 알림에 「다음」 없음
+[487/508] [iphone-chromium] › e2e\workout-link.spec.ts:102:1 › 키보드로 묶으면 초점이 알림의 [되돌리기]로 감
+[488/508] [iphone-chromium] › e2e\workout-link.spec.ts:114:1 › 묶음이 둘일 때 키보드로 둘째 묶음을 풀고 되돌리면 초점이 그 묶음의 이음매로
+[489/508] [iphone-chromium] › e2e\workout-link.spec.ts:128:1 › 연결줄을 빠르게 두 번 눌러도 한 번만 묶임 (화면 번호가 낡아도 다른 블록을 묶지 않음)
+[490/508] [iphone-chromium] › e2e\workout-link.spec.ts:138:1 › 강조 줄 가운데 글을 눌러도 묶이고, 이음매 오른쪽 쇠사슬로 풀림
+[491/508] [iphone-chromium] › e2e\workout-link.spec.ts:147:1 › 같은 부위는 컴파운드 세트
+[492/508] [iphone-chromium] › e2e\workout-link.spec.ts:156:1 › 3개 묶음의 이음매에서 풀기 → 블록 수·이름, 연결줄은 다시 생김
+[493/508] [iphone-chromium] › e2e\workout-link.spec.ts:177:1 › [되돌리기]: 묶기를 되돌리면 원래대로, 그사이 끝낸 세트는 그대로
+[494/508] [iphone-chromium] › e2e\workout-link.spec.ts:194:1 › 다 끝난 블록 옆에는 연결줄이 없음
+[495/508] [iphone-chromium] › e2e\workout-link.spec.ts:203:1 › 묶음은 운동 4개까지: 4개가 되면 다음 줄이 사라짐
+[496/508] [iphone-chromium] › e2e\workout-link.spec.ts:211:1 › ≡ 를 끌어 다른 카드 가운데에 놓으면 묶임, 가장자리면 순서만 바뀜, 되돌리기는 원래 자리로
+[497/508] [iphone-chromium] › e2e\workout-link.spec.ts:249:1 › 손가락으로 끌어 위 카드 가운데에 놓아도 묶임(아래→위), 되돌리면 원래 자리로 — chromium 터치 흉내
+[498/508] [iphone-chromium] › e2e\workout-link.spec.ts:267:1 › ⋯ 메뉴 「묶음 풀기」: 운동마다 낱개로, [되돌리기]로 원래 묶음(휴식값 포함)
+[499/508] [iphone-chromium] › e2e\workout-link.spec.ts:286:1 › 연결줄·이음매 버튼은 모두 44px 이상 (가로 스크롤 없음)
+[iphone-chromium] › e2e\uxui.spec.ts:144:1 › D-079 화면 측정: 주 버튼 1개·44pt·가로 스크롤 0·상자 실선 0·초점 링·blur 뒤 검증
+{"code_hash":"947324bdafe4a426","primary_per_screen":1,"touch_under_44":0,"hscroll_screens":0,"line_boxes":0,"focus_ring":true,"validation_on_blur":true,"punct_breaks":0}
+
+[500/508] [iphone-chromium] › e2e\uxui.spec.ts:301:1 › N9 기록 정리: 아무것도 안 고르고 누르면 알림 + 첫 체크 상자로 초점
+[501/508] [iphone-chromium] › e2e\uxui.spec.ts:317:1 › N9 루틴 편집: 운동 없이 [저장하고 시작] → 알림 + [+ 운동 추가]로 초점
+[502/508] [iphone-chromium] › e2e\uxui.spec.ts:327:1 › N9 루틴 이름 바꾸기: 빈 이름 → 알림 + 입력 칸으로 초점
+[503/508] [iphone-chromium] › e2e\uxui.spec.ts:342:1 › N9 개선 메모: 빈 내용으로 저장 → 알림 + 글 칸으로 초점
+[504/508] [iphone-chromium] › e2e\uxui.spec.ts:350:1 › N9 자동 보내기: 빈 설정으로 [저장하고 연결 확인] → 알림 + 입력 칸으로 초점
+[505/508] [iphone-chromium] › e2e\uxui.spec.ts:359:1 › A05 필터 결과 0건: 진짜 0건과 구분해 [필터 초기화] → 목록이 돌아옴
+[506/508] [iphone-chromium] › e2e\uxui.spec.ts:372:1 › A05 루틴 검색 0건: [검색어 지우기] → 목록이 돌아오고 초점은 검색 칸
+[507/508] [iphone-chromium] › e2e\uxui.spec.ts:392:1 › M1·L1·L2 루틴 편집: 끝에서 ↑↓ 는 꺼짐·펼침 유지 / 이동·삭제·묶기 뒤 펼친 번호 / ⋯ 메뉴 교체·삭제 / 초점
+[508/508] [iphone-chromium] › e2e\uxui.spec.ts:465:1 › M2·M3·L3 바로 가기·설정 묶음 기억·멈춤 경고·기록 탭 키보드
+  Slow test file: [iphone-webkit] › e2e\app.spec.ts (14.0m)
+  Slow test file: [iphone-webkit] › e2e\records2.spec.ts (9.0m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 failed
+    [iphone-webkit] › e2e\uxui.spec.ts:144:1 › D-079 화면 측정: 주 버튼 1개·44pt·가로 스크롤 0·상자 실선 0·초점 링·blur 뒤 검증 
+  1 skipped
+  506 passed (23.7m)

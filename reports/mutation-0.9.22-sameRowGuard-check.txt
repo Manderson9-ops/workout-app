@@ -1,0 +1,9 @@
+# HEAD 33bfeee77cd909b2a35526eb21b20aedb77c673e
+# git apply --check (깨끗한 트리)
+APPLY_OK
+error: patch failed: src/ui/screens/PlanBuilder.tsx:228
+error: src/ui/screens/PlanBuilder.tsx: patch does not apply
+REVERSE_NOT_APPLICABLE_ON_CLEAN_TREE  ← 예상된 결과: 깨끗한 트리에는 되돌릴 변경이 없으므로 -R --check 는 실패해야 정상
+# git apply → 바뀐 줄 수 → git apply -R → git status --porcelain src
+바뀐 줄 수 = 1
+git status --porcelain src = (비어 있음 — 깨끗)

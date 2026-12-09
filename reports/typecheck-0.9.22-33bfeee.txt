@@ -1,0 +1,5 @@
+# HEAD 33bfeee77cd909b2a35526eb21b20aedb77c673e · 작업 트리(src·tests·e2e) 변경: 없음 · 2026-12-09T21:37:22.436Z
+# 명령: npm run typecheck
+# exit 0
+> workout-app@0.9.22-preview typecheck
+> tsc --noEmit
