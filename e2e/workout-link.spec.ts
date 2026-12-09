@@ -111,6 +111,20 @@ test('키보드로 묶으면 초점이 알림의 [되돌리기]로 감', async (
   await expect(link(page, 0).locator('.wk-link-btn').first()).toBeFocused();
 });
 
+test('묶음이 둘일 때 키보드로 둘째 묶음을 풀고 되돌리면 초점이 그 묶음의 이음매로', async ({ page }) => {
+  await start(page, 'LF', [pair('bench_press', 'pull_up'), pair('leg_press', 'barbell_curl')]);
+  const second = page.locator('.wk-card').nth(1);
+  if ((await second.locator('.wk-seam').count()) === 0) await second.locator('.wk-title').click();
+  const seamBtn = page.getByRole('button', { name: '레그 프레스·바벨 컬 사이에서 묶음 풀기', exact: true });
+  await seamBtn.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.wk-card')).toHaveCount(3);
+  await expect(note(page).getByRole('button', { name: '되돌리기' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.wk-card')).toHaveCount(2);
+  await expect(page.locator('.wk-seam[data-seam-b="1"][data-seam="0"] .wk-seam-btn').first()).toBeFocused();
+});
+
 test('연결줄을 빠르게 두 번 눌러도 한 번만 묶임 (화면 번호가 낡아도 다른 블록을 묶지 않음)', async ({ page }) => {
   await start(page, 'LD', [one('bench_press'), one('pull_up'), one('leg_press')]);
   await link(page, 0).locator('.wk-link-btn').first().evaluate((el) => { (el as HTMLElement).click(); (el as HTMLElement).click(); });
@@ -230,6 +244,24 @@ test('≡ 를 끌어 다른 카드 가운데에 놓으면 묶임, 가장자리�
   await page.mouse.up();
   await expect.poll(async () => shape(await activeWorkout(page))).toEqual([['single', ['pull_up']], ['single', ['bench_press']], ['single', ['leg_press']]]);
   await expect(page.locator('.wk-card.linked')).toHaveCount(0);
+});
+
+test('손가락으로 끌어 위 카드 가운데에 놓아도 묶임(아래→위), 되돌리면 원래 자리로 — chromium 터치 흉내', async ({ page }, info) => {
+  test.skip(!info.project.name.includes('chromium'), 'CDP 터치는 chromium 만 (iOS Safari 실제 손가락은 실기기 확인 대상)');
+  await start(page, 'LT', [one('bench_press'), one('pull_up'), one('leg_press')]);
+  const t = page.locator('.wk-title[aria-expanded="true"]'); if (await t.count()) await t.first().click();
+  const h = (await page.locator('[data-sort-i="2"] [data-sort-handle]').boundingBox())!;
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x: number, y: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const x0 = h.x + h.width / 2, y0 = h.y + h.height / 2;
+  await touch('touchStart', x0, y0);
+  for (let k = 1; k <= 12; k++) { const c = (await page.locator('[data-sort-i="1"]').boundingBox())!; await touch('touchMove', x0 + ((c.x + c.width / 2 - x0) * k) / 12, y0 + ((c.y + c.height * 0.5 - y0) * k) / 12); }
+  await expect(page.locator('[data-sort-i="1"]')).toHaveAttribute('data-drop', 'on');
+  await touch('touchEnd', 0, 0);
+  await cdp.detach();
+  await expect.poll(async () => shape(await activeWorkout(page))).toEqual([['single', ['bench_press']], ['superset', ['pull_up', 'leg_press']]]);
+  await note(page).getByRole('button', { name: '되돌리기' }).click();
+  await expect.poll(async () => shape(await activeWorkout(page))).toEqual([['single', ['bench_press']], ['single', ['pull_up']], ['single', ['leg_press']]]);
 });
 
 test('⋯ 메뉴 「묶음 풀기」: 운동마다 낱개로, [되돌리기]로 원래 묶음(휴식값 포함)', async ({ page }) => {

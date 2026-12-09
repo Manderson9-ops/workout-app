@@ -167,7 +167,14 @@ export function WorkoutScreen({ s }: { s: AppState }) {
   useEffect(() => { if (linkNote?.kb) undoRef.current?.focus(); }, [linkNote?.id]);
   /** [되돌리기]: 키보드로 묶고·푼 경우 되돌린 뒤 초점을 다시 생긴 연결줄·이음매 버튼으로 (알림이 사라져 초점이 맨 앞으로 튀지 않게) */
   const undoNote = (n: { undo: () => Promise<unknown>; back: string; kb?: boolean }) => {
-    void n.undo().then(() => { if (n.kb) setTimeout(() => (document.querySelector(n.back) as HTMLElement | null)?.focus(), 60); });
+    void n.undo().then((r) => {
+      if (!r) { setSwapNote('되돌리지 못했어요: 그사이 묶음이 바뀌었어요'); return; }
+      if (!n.kb) return;
+      // 다시 그려진 뒤 그 블록의 버튼으로 (없으면 50ms 간격으로 10번까지 다시 찾음)
+      let tries = 0;
+      const tick = () => { const el = document.querySelector(n.back) as HTMLElement | null; if (el) el.focus(); else if (++tries < 10) setTimeout(tick, 50); };
+      setTimeout(tick, 0);
+    });
   };
   if (!w) {
     return (
@@ -216,12 +223,12 @@ export function WorkoutScreen({ s }: { s: AppState }) {
     note(`${kindWord(after.blocks[at]!.items)}로 묶었어요${next}`, () => {
       setLinkNote(null);
       return change((cw) => {
-        const i = findAt(cw, hostIds), b = cw.blocks[i];
-        if (!b || b.items.length !== hostIds.length + otherIds.length) return cw;
+        const i = findAt(cw, hostIds);
+        if (!sameAt(cw, i, [...hostIds, ...otherIds])) return cw; // 그사이 묶음 안 운동을 바꿨으면 건드리지 않음
         let n = unlinkWorkoutBlockAt(cw, i, hostIds.length - 1, partOf, restFor);
         n = setBlockTiming(setBlockTiming(n, i, hostT), i + 1, otherT);
         return from === undefined ? n : moveWorkoutBlock(n, i + 1, from);
-      }).then(() => setOpen(host));
+      }).then((r) => { setOpen(host); return r; });
     }, `.wk-link[data-link="${host}"] .wk-link-btn`);
   };
   /** 묶음 bi 를 k 번째 운동 뒤에서 둘로 */
@@ -239,8 +246,8 @@ export function WorkoutScreen({ s }: { s: AppState }) {
         const i = findAt(cw, ids);
         if (i < 0 || cw.blocks[i]!.items.length !== k + 1 || cw.blocks[i + 1]?.items[0]?.exerciseId !== ids[k + 1]) return cw;
         return relinkWorkoutBlocks(cw, i, 2, partOf, t);
-      }).then(() => setOpen(bi));
-    }, `.wk-seam[data-seam="${k}"] .wk-seam-btn`);
+      }).then((r) => { setOpen(bi); return r; });
+    }, `.wk-seam[data-seam-b="${bi}"][data-seam="${k}"] .wk-seam-btn`);
   };
   /** 묶음을 운동마다 낱개로 (⋯ 메뉴) */
   const doUnlinkAll = async (bi: number) => {
@@ -257,8 +264,8 @@ export function WorkoutScreen({ s }: { s: AppState }) {
         const i = findAt(cw, ids);
         if (i < 0 || ids.some((id, j) => cw.blocks[i + j]?.items.length !== 1 || cw.blocks[i + j]!.items[0]!.exerciseId !== id)) return cw;
         return relinkWorkoutBlocks(cw, i, ids.length, partOf, t);
-      }).then(() => setOpen(bi));
-    }, '.wk-seam .wk-seam-btn');
+      }).then((r) => { setOpen(bi); return r; });
+    }, `.wk-seam[data-seam-b="${bi}"] .wk-seam-btn`);
   };
   const openIdx = open ?? cur?.block ?? 0;
   const history = histMemo;
@@ -428,7 +435,7 @@ export function WorkoutScreen({ s }: { s: AppState }) {
             </div>
             {nextIt && (
               /* 이음매: 아무 곳이나 누르면 여기서 둘로 나뉨 (화면 읽기용 버튼은 왼쪽 하나) */
-              <div class="wk-seam" data-seam={ii}>
+              <div class="wk-seam" data-seam-b={bi} data-seam={ii}>
                 <button class="wk-seam-btn" aria-label={`${nameOf(it.exerciseId)}·${nameOf(nextIt.exerciseId)} 사이에서 묶음 풀기`} onClick={(e) => { byKey(e); void doUnlinkAt(bi, ii); }}><Icon name="chain-linked" size={26} /></button>
                 <button class="wk-seam-mid" tabIndex={-1} aria-hidden="true" onClick={(e) => { byKey(e); void doUnlinkAt(bi, ii); }}><span>여기서 풀기</span></button>
                 <button class="wk-seam-btn" tabIndex={-1} aria-hidden="true" onClick={(e) => { byKey(e); void doUnlinkAt(bi, ii); }}><Icon name="chain-linked" size={26} /></button>
