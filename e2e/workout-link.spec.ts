@@ -56,7 +56,8 @@ test('다른 부위 둘을 왼쪽 쇠사슬로 묶음 → 카드 하나·슈퍼�
   await expect(link(page, 0)).toHaveClass(/hot/);
   await expect(link(page, 0)).toContainText('풀업과 슈퍼세트로 묶기');
   await expect(link(page, 1)).not.toHaveClass(/hot/);
-  await expect(link(page, 1)).toHaveText('슈퍼세트로 묶기');
+  await expect(link(page, 1)).toHaveText(''); // 지금 할 운동 아래가 아닌 줄은 글 없이 양쪽 쇠사슬·점선만 (반복 줄이기)
+  await expect(link(page, 1).locator('.wk-link-btn')).toHaveCount(2);
   await page.locator('.wk-title[aria-expanded="true"]').first().click(); // 카드를 접어 연결줄이 한 화면에 보이게
   await page.evaluate(() => window.scrollTo(0, 0));
   await link(page, 0).evaluate((el) => el.scrollIntoView({ block: 'center' }));
@@ -79,17 +80,25 @@ test('다른 부위 둘을 왼쪽 쇠사슬로 묶음 → 카드 하나·슈퍼�
   await shot(page, 'b-linked-open');
 });
 
-test('오른쪽 쇠사슬·가운데 글로도 묶임, 지금 세트가 묶음 밖이면 알림에 「다음」 없음', async ({ page }) => {
+test('오른쪽 쇠사슬·가운데 점선으로도 묶임, 지금 세트가 묶음 밖이면 알림에 「다음」 없음', async ({ page }) => {
   await start(page, 'L2', [one('bench_press'), one('pull_up'), one('leg_press'), one('barbell_curl')]);
   await link(page, 0).locator('.wk-link-btn').nth(1).click(); // 오른쪽 쇠사슬
   await expect(page.locator('.wk-card')).toHaveCount(3);
   await expect(page.locator('.wk-card').first()).toHaveClass(/linked/);
-  await expect(link(page, 1)).toContainText('슈퍼세트로 묶기');
-  await link(page, 1).locator('.wk-link-mid').click(); // 가운데 글: 레그 프레스(하체) + 바벨 컬(이두)
+  await expect(link(page, 1)).toHaveText('');
+  await link(page, 1).locator('.wk-link-mid').click(); // 가운데 점선: 레그 프레스(하체) + 바벨 컬(이두)
   await expect(page.locator('.wk-card')).toHaveCount(2);
   await expect(note(page)).toContainText('슈퍼세트로 묶었어요');
   await expect(note(page)).not.toContainText('다음');
   expect(shape(await activeWorkout(page))).toEqual([['superset', ['bench_press', 'pull_up']], ['superset', ['leg_press', 'barbell_curl']]]);
+});
+
+test('키보드로 묶으면 초점이 알림의 [되돌리기]로 감', async ({ page }) => {
+  await start(page, 'LK', [one('bench_press'), one('pull_up'), one('leg_press')]);
+  await page.getByRole('button', { name: '바벨 벤치프레스와 풀업 슈퍼세트로 묶기', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.wk-card')).toHaveCount(2);
+  await expect(note(page).getByRole('button', { name: '되돌리기' })).toBeFocused();
 });
 
 test('같은 부위는 컴파운드 세트', async ({ page }) => {

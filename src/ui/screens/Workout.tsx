@@ -63,7 +63,7 @@ export function WorkoutScreen({ s }: { s: AppState }) {
   const [swapNote, setSwapNote] = useState<string | null>(null);
   useEffect(() => { if (!swapNote) return; const t = setTimeout(() => setSwapNote(null), 6000); return () => clearTimeout(t); }, [swapNote]);
   /** 묶기·풀기 뒤 되돌리기 알림 (6초, 알림에 초점·포인터가 있는 동안은 멈춤) */
-  const [linkNote, setLinkNote] = useState<{ id: number; text: string; undo: () => void } | null>(null);
+  const [linkNote, setLinkNote] = useState<{ id: number; text: string; undo: () => void; kb?: boolean } | null>(null);
   const noteHold = useToastHold(!!linkNote, linkNote?.id, () => setLinkNote(null), LINK_NOTE_MS);
   const [plate, setPlate] = useState<number | null>(null);
   /** 펼친 세트 줄 (번호를 누르면 RIR·메모). 키 = "블록-운동-세트" */
@@ -177,7 +177,16 @@ export function WorkoutScreen({ s }: { s: AppState }) {
   const cur = currentStep(w);
   const nameOf = (id: string) => byId.get(id)?.name_ko ?? id;
   const idsOf = (b: WorkoutBlock) => b.items.map((it) => it.exerciseId);
-  const note = (text: string, undo: () => void) => { setSwapNote(null); setLinkNote({ id: Date.now(), text, undo }); };
+  const note = (text: string, undo: () => void) => {
+    // 키보드로 누른 지 1초 안에 나온 알림만 초점을 옮김 (묶이지 않았던 키보드 누름이 뒤의 손가락 누름에 남지 않게)
+    const kb = Date.now() - kbAt.current < 1000; kbAt.current = 0;
+    setSwapNote(null); setLinkNote({ id: Date.now(), text, undo, kb });
+  };
+  /** 키보드(클릭 detail 0)로 묶거나 풀었으면 알림의 [되돌리기]로 초점을 옮김 (손가락으로 누른 경우는 그대로) */
+  const kbAt = useRef(0);
+  const undoRef = useRef<HTMLButtonElement>(null);
+  const byKey = (e: MouseEvent) => { kbAt.current = e.detail === 0 ? Date.now() : 0; };
+  useEffect(() => { if (linkNote?.kb) undoRef.current?.focus(); }, [linkNote?.id]);
   /** 저장된 최신 기록에 적용하고, 실제로 바뀌었으면 결과를 돌려줌 (그사이 끝낸 세트는 그대로) */
   const change = async (fn: (cw: Workout) => Workout) => {
     const out: { w?: Workout } = {};
@@ -413,9 +422,9 @@ export function WorkoutScreen({ s }: { s: AppState }) {
             {nextIt && (
               /* 이음매: 아무 곳이나 누르면 여기서 둘로 나뉨 (화면 읽기용 버튼은 왼쪽 하나) */
               <div class="wk-seam" data-seam={ii}>
-                <button class="wk-seam-btn" aria-label={`${nameOf(it.exerciseId)}·${nameOf(nextIt.exerciseId)} 사이에서 묶음 풀기`} onClick={() => void doUnlinkAt(bi, ii)}><Icon name="chain-linked" size={26} /></button>
-                <button class="wk-seam-mid" tabIndex={-1} aria-hidden="true" onClick={() => void doUnlinkAt(bi, ii)}><span>여기서 풀기</span></button>
-                <button class="wk-seam-btn" tabIndex={-1} aria-hidden="true" onClick={() => void doUnlinkAt(bi, ii)}><Icon name="chain-linked" size={26} /></button>
+                <button class="wk-seam-btn" aria-label={`${nameOf(it.exerciseId)}·${nameOf(nextIt.exerciseId)} 사이에서 묶음 풀기`} onClick={(e) => { byKey(e); void doUnlinkAt(bi, ii); }}><Icon name="chain-linked" size={26} /></button>
+                <button class="wk-seam-mid" tabIndex={-1} aria-hidden="true" onClick={(e) => { byKey(e); void doUnlinkAt(bi, ii); }}><span>여기서 풀기</span></button>
+                <button class="wk-seam-btn" tabIndex={-1} aria-hidden="true" onClick={(e) => { byKey(e); void doUnlinkAt(bi, ii); }}><Icon name="chain-linked" size={26} /></button>
               </div>
             )}
             </Fragment>
@@ -552,11 +561,11 @@ export function WorkoutScreen({ s }: { s: AppState }) {
             })}
           </div>
           {canLink && (
-            /* 연결줄: 왼쪽·오른쪽 쇠사슬·가운데 글 어디를 눌러도 바로 묶임 (화면 읽기용 버튼은 왼쪽 하나) */
+            /* 연결줄: 왼쪽·오른쪽 쇠사슬·가운데 어디를 눌러도 바로 묶임 (화면 읽기용 버튼은 왼쪽 하나). 글은 지금 할 운동 아래 줄에만 (반복 줄이기) */
             <div class={`wk-link${hot ? ' hot' : ''}`} data-link={bi}>
-              <button class="wk-link-btn" aria-label={`${withGwa(b.items.map((it) => nameOf(it.exerciseId)).join(' + '))} ${nb!.items.map((it) => nameOf(it.exerciseId)).join(' + ')} ${pairWord}로 묶기`} onClick={doLinkHere}><Icon name="chain-open" size={26} /></button>
-              <button class="wk-link-mid" tabIndex={-1} aria-hidden="true" onClick={doLinkHere}><span>{hot ? `${withGwa(nameOf(nb!.items[0]!.exerciseId))} ${pairWord}로 묶기` : `${pairWord}로 묶기`}</span></button>
-              <button class="wk-link-btn" tabIndex={-1} aria-hidden="true" onClick={doLinkHere}><Icon name="chain-open" size={26} /></button>
+              <button class="wk-link-btn" aria-label={`${withGwa(b.items.map((it) => nameOf(it.exerciseId)).join(' + '))} ${nb!.items.map((it) => nameOf(it.exerciseId)).join(' + ')} ${pairWord}로 묶기`} onClick={(e) => { byKey(e); doLinkHere(); }}><Icon name="chain-open" size={26} /></button>
+              <button class="wk-link-mid" tabIndex={-1} aria-hidden="true" onClick={(e) => { byKey(e); doLinkHere(); }}>{hot && <span>{`${withGwa(nameOf(nb!.items[0]!.exerciseId))} ${pairWord}로 묶기`}</span>}</button>
+              <button class="wk-link-btn" tabIndex={-1} aria-hidden="true" onClick={(e) => { byKey(e); doLinkHere(); }}><Icon name="chain-open" size={26} /></button>
             </div>
           )}
           </Fragment>
@@ -571,7 +580,7 @@ export function WorkoutScreen({ s }: { s: AppState }) {
         {linkNote && (
           <div class="rest-hint link-note" role="status" {...noteHold}>
             <Icon name="chain-linked" size={20} /><span class="grow">{linkNote.text}</span>
-            <button class="ghost" onClick={linkNote.undo}>되돌리기</button>
+            <button class="ghost" ref={undoRef} onClick={linkNote.undo}>되돌리기</button>
             <button class="ghost icon-btn" aria-label="알림 닫기" onClick={() => setLinkNote(null)}><Icon name="close" size={18} /></button>
           </div>
         )}
