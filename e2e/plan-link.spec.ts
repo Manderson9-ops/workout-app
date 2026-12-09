@@ -182,7 +182,7 @@ test('2단계: 가운데 글로 묶기, 「다음과 … 묶기」 글자 버튼
   await expect(planSec.getByRole('button', { name: /^다음과 / })).toHaveCount(0);
   // 2단계는 모든 연결줄에 글: 묶음 + 낱개 = 「묶음에 넣기」 (읽기용 이름표는 그대로 「…로 묶기」)
   await expect(link(planSec, 0)).toHaveText('묶음에 넣기');
-  await expect(link(planSec, 0).locator('.wk-link-btn').first()).toHaveAttribute('aria-label', /(컴파운드 세트|슈퍼세트)로 묶기$/);
+  await expect(link(planSec, 0).locator('.wk-link-btn').first()).toHaveAttribute('aria-label', /묶음에 넣기$/);
   await expect(planSec.locator('.wk-link-mid span')).toHaveCount(await planSec.locator('.wk-link').count());
   await link(planSec, 0).locator('.wk-link-mid').click();
   await expect(cards).toHaveCount(n0 - 2);
@@ -314,6 +314,72 @@ test('마우스로 누르면 초점을 옮기지 않음 (키보드로 누를 때
   await expect(undoBtn(page)).not.toBeFocused();
 });
 
+/** 알림 닫기 뒤·되돌린 뒤 초점이 몸통(body)으로 빠지지 않고 연결줄이나 이음매 버튼에 있음 */
+const onLinkBtn = (planSec: Locator) => planSec.locator('.wk-link-btn:focus, .wk-seam-btn:focus');
+
+test('이름표 끝말 = 보이는 글 (WCAG 2.5.3): 묶음 + 낱개 연결줄은 「묶음에 넣기」로 끝나고 그 버튼으로 묶임', async ({ page }) => {
+  const planSec = await makePlan(page);
+  const cards = planSec.locator('.plan-card');
+  const n0 = await cards.count();
+  expect(n0).toBeGreaterThanOrEqual(3);
+  await link(planSec, 0).locator('.wk-link-btn').first().click();
+  await expect(cards).toHaveCount(n0 - 1);
+  await page.waitForTimeout(400);
+  const btn = link(planSec, 0).locator('.wk-link-btn').first();
+  await expect(link(planSec, 0)).toHaveText('묶음에 넣기');
+  await expect(btn).toHaveAttribute('aria-label', /묶음에 넣기$/);
+  await expect(planSec.getByRole('button', { name: /묶음에 넣기$/ })).toHaveCount(1);
+  await btn.click();
+  await expect(cards).toHaveCount(n0 - 2);
+  await expect(cards.first().locator('.plan-item')).toHaveCount(3);
+});
+
+test('알림 닫기(×)를 키보드로 누르면 초점이 연결줄·이음매 버튼으로 (body 로 빠지지 않음)', async ({ page }) => {
+  const planSec = await makePlan(page);
+  const cards = planSec.locator('.plan-card');
+  const n0 = await cards.count();
+  const linkBtn = link(planSec, 0).locator('.wk-link-btn').first();
+  await linkBtn.focus();
+  await page.keyboard.press('Enter');
+  await expect(cards).toHaveCount(n0 - 1);
+  await expect(undoBtn(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(toastOf(page).getByRole('button', { name: '알림 닫기' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(toastOf(page)).toHaveCount(0);
+  await expect(cards).toHaveCount(n0 - 1);
+  await expect(onLinkBtn(planSec)).toHaveCount(1);
+});
+
+test('알림 안에서 Esc 를 누르면 알림이 닫히고 초점이 연결줄·이음매 버튼으로', async ({ page }) => {
+  const planSec = await makePlan(page);
+  const cards = planSec.locator('.plan-card');
+  const n0 = await cards.count();
+  await link(planSec, 0).locator('.wk-link-btn').first().focus();
+  await page.keyboard.press('Enter');
+  await expect(cards).toHaveCount(n0 - 1);
+  await expect(undoBtn(page)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(toastOf(page)).toHaveCount(0);
+  await expect(cards).toHaveCount(n0 - 1);
+  await expect(onLinkBtn(planSec)).toHaveCount(1);
+});
+
+test('마우스로 묶은 뒤 [되돌리기]를 키보드로 누르면 되돌리고 초점이 연결줄 버튼으로', async ({ page }) => {
+  const planSec = await makePlan(page);
+  const cards = planSec.locator('.plan-card');
+  const n0 = await cards.count();
+  await link(planSec, 0).locator('.wk-link-mid').click();
+  await expect(cards).toHaveCount(n0 - 1);
+  await expect(undoBtn(page)).not.toBeFocused();
+  await page.waitForTimeout(400); // 키보드 되돌리기를 막는 350ms가 지난 뒤
+  await undoBtn(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(cards).toHaveCount(n0);
+  await expect(toastOf(page)).toHaveCount(0);
+  await expect(link(planSec, 0).locator('.wk-link-btn').first()).toBeFocused();
+});
+
 /** 사용자 화면과 같이 생성기가 직접 만든 묶음으로 시작: 등 60분 + 「컴파운드 세트」·「묶음 우선」 (컴파운드 세트 2개 + 낱개 1개) */
 async function makeGeneratedGroups(page: Page) {
   await page.getByRole('link', { name: '플랜' }).click();
@@ -366,7 +432,7 @@ test('생성기가 만든 묶음 둘 사이: 1단계는 「묶음 합치기」, 
   await expect(link(planSec, 0)).toHaveText('묶음 합치기');
   // 1단계는 첫 연결줄에만 글
   await expect(planSec.locator('.wk-link-mid span')).toHaveCount(1);
-  await expect(link(planSec, 0).locator('.wk-link-btn').first()).toHaveAttribute('aria-label', /컴파운드 세트로 묶기$/);
+  await expect(link(planSec, 0).locator('.wk-link-btn').first()).toHaveAttribute('aria-label', /묶음 합치기$/);
 
   await link(planSec, 0).locator('.wk-link-mid').click();
   await expect(cards).toHaveCount(n0 - 1);

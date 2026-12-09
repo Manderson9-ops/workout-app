@@ -212,10 +212,11 @@ export function PlanBuilder({ s }: { s: AppState }) {
     setMoved({ key: blockKey(b), d, msg: `${blockName(b)}: ${bi + 1 + d}번째로 옮김` });
   };
   // 쇠사슬로 묶기·풀기 (운동 화면과 같은 방식). 카드가 다시 만들어져 초점이 풀리므로 되돌린 뒤 초점을 돌려줄 버튼의 선택자를 적어 둠
-  const linkFocus = useRef<string | null>(null);
+  const linkFocus = useRef<string[] | null>(null);
+  const [focusTick, setFocusTick] = useState(0); // 플랜은 그대로인데(알림만 닫음) 초점 효과를 다시 돌릴 때
   // 묶기·풀기 뒤 6초 되돌리기 알림 (Workout.tsx 의 link-note 와 같은 방식, 알림에 초점·포인터가 있는 동안은 멈춤)
   // before = 누르기 전 플랜 그대로, after = 그 동작이 만든 플랜 (그사이 다른 고치기가 있었으면 되돌리지 않음)
-  const [linkNote, setLinkNote] = useState<{ id: number; text: string; before: Plan; after: Plan; back: string; kb: boolean; at: number } | null>(null);
+  const [linkNote, setLinkNote] = useState<{ id: number; text: string; before: Plan; after: Plan; back: string[]; bi: number; kb: boolean; at: number } | null>(null);
   const noteSeq = useRef(0);
   const noteHold = useToastHold(!!linkNote, linkNote?.id, () => setLinkNote(null), 6000);
   const undoRef = useRef<HTMLButtonElement>(null);
@@ -234,30 +235,38 @@ export function PlanBuilder({ s }: { s: AppState }) {
   // 키보드로 눌렀을 때만(click 의 detail 이 0) 알림의 [되돌리기]로 초점을 옮김 (Workout.tsx 의 byKey 와 같은 판정). 꾹 누른 Enter·Space 반복은 무시
   const byKey = (e: MouseEvent) => e.detail === 0;
   const heldKey = (e: KeyboardEvent) => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); };
-  /** back = 되돌린 뒤 초점을 돌려줄 버튼 (눌렀던 연결줄·이음매·모두 풀기) */
-  const applyLink = (next: Plan, msg: string, text: string, kb: boolean, back: string) => {
+  /** back = 초점을 돌려줄 버튼의 선택자를 앞에서부터 (눌렀던 연결줄·이음매·모두 풀기). 첫 번째가 없으면(다른 단계 등) 다음 것 */
+  const applyLink = (next: Plan, msg: string, text: string, kb: boolean, bi: number, back: string[]) => {
     const before = plan, after = applyEdit(next, msg);
-    if (before && after) setLinkNote({ id: ++noteSeq.current, text, before, after, back, kb, at: performance.now() });
+    if (before && after) setLinkNote({ id: ++noteSeq.current, text, before, after, back, bi, kb, at: performance.now() });
   };
   const linkWith = (bi: number, kb: boolean) => {
     if (!plan) return;
     const kind = groupKindWithNext(plan, bi), a = plan.blocks[bi], nx = plan.blocks[bi + 1];
     if (!kind || !a || !nx || linkTooSoon(bi)) return;
     const word = kind === 'compound' ? '컴파운드 세트' : '슈퍼세트';
-    applyLink(mergeWithNextBlock(plan, bi), `${blockName(a)} + ${blockName(nx)}: ${word}로 묶었어요`, `${word}로 묶었어요`, kb, `.wk-link[data-link="${bi}"] .wk-link-btn`);
+    applyLink(mergeWithNextBlock(plan, bi), `${blockName(a)} + ${blockName(nx)}: ${word}로 묶었어요`, `${word}로 묶었어요`, kb, bi, [`.wk-link[data-link="${bi}"] .wk-link-btn`]);
   };
   const unlinkAt = (bi: number, ii: number, kb: boolean) => {
     if (!plan) return;
     const next = splitPlanBlockAt(plan, bi, ii);
     if (next === plan || linkTooSoon(bi)) return;
     const items = plan.blocks[bi]!.items;
-    applyLink(next, `${items[ii]!.name}·${items[ii + 1]!.name} 사이에서 풀었어요`, '여기서 풀었어요', kb, `.wk-seam[data-seam-b="${bi}"][data-seam="${ii}"] .wk-seam-btn`);
+    applyLink(next, `${items[ii]!.name}·${items[ii + 1]!.name} 사이에서 풀었어요`, '여기서 풀었어요', kb, bi, [`.wk-seam[data-seam-b="${bi}"][data-seam="${ii}"] .wk-seam-btn`]);
   };
   const unlinkAll = (bi: number, kb: boolean) => {
     if (!plan) return;
     const next = splitPlanBlock(plan, bi);
     if (next === plan || linkTooSoon(bi)) return;
-    applyLink(next, `${blockName(plan.blocks[bi]!)}: 묶음을 풀었어요`, '묶음을 풀었어요', kb, `button[data-unlink-all="${bi}"]`);
+    applyLink(next, `${blockName(plan.blocks[bi]!)}: 묶음을 풀었어요`, '묶음을 풀었어요', kb, bi, [`button[data-unlink-all="${bi}"]`, `.wk-seam[data-seam-b="${bi}"] .wk-seam-btn`]);
+  };
+  /** 알림 닫기(×·Esc): 키보드로 닫았을 때만 초점을 돌려줌. 누른 버튼이 이미 없으면 그 블록의 연결줄·이음매, 그것도 없으면 첫 연결줄 */
+  const closeNote = (kb: boolean) => {
+    const n = linkNote;
+    setLinkNote(null);
+    if (!n || !kb) return;
+    linkFocus.current = [...n.back, `.wk-link[data-link="${n.bi}"] .wk-link-btn`, `.wk-seam[data-seam-b="${n.bi}"] .wk-seam-btn`, '.wk-link-btn'];
+    setFocusTick((t) => t + 1);
   };
   /** [되돌리기]: 키보드로 꾹 누르거나 두 번 눌러도 바로 되돌려지지 않게 키보드 누름은 알림이 뜬 뒤 350ms 안이면 무시 */
   const undoLink = (kb: boolean) => {
@@ -265,15 +274,15 @@ export function PlanBuilder({ s }: { s: AppState }) {
     if (!n || (kb && performance.now() - n.at < 350)) return;
     setLinkNote(null);
     if (planRef.current !== n.after) return;
-    linkFocus.current = n.kb ? n.back : null;
+    linkFocus.current = n.kb || kb ? n.back : null;
     setMoved(null);
     setPlan(n.before);
     flip.current = !flip.current;
     setGroupMsg('되돌렸어요' + (flip.current ? '​' : ''));
   };
   useEffect(() => {
-    const sel = linkFocus.current;
-    if (!sel) return;
+    const sels = linkFocus.current;
+    if (!sels) return;
     linkFocus.current = null;
     let tries = 0, timer = 0, touched = false;
     // 사파리가 지워진 버튼의 blur 를 늦게 처리해 포커스를 잃는 일이 있어, 50ms 간격으로 최대 10번 다시 확인. 어디든 눌렀으면(포인터) 그만둠
@@ -281,14 +290,16 @@ export function PlanBuilder({ s }: { s: AppState }) {
     document.addEventListener('pointerdown', touch, true);
     const tick = () => {
       if (touched) return;
-      const el = document.querySelector<HTMLElement>(sel), cur = document.activeElement;
+      let el: HTMLElement | null = null;
+      for (const q of sels) { el = document.querySelector<HTMLElement>(q); if (el) break; }
+      const cur = document.activeElement;
       if (tries > 0 && (cur === el || linkFocus.current || (cur && cur !== document.body))) return;
       el?.focus({ preventScroll: true });
       if (tries++ < 10) timer = window.setTimeout(tick, 50);
     };
     tick();
     return () => { window.clearTimeout(timer); document.removeEventListener('pointerdown', touch, true); };
-  }, [plan]);
+  }, [plan, focusTick]);
   /** 카드 사이 연결줄: 왼쪽·가운데·오른쪽 어디를 눌러도 묶임 (화면 읽기용 버튼은 왼쪽 하나) */
   const linkRow = (bi: number) => {
     if (!plan) return null;
@@ -302,7 +313,7 @@ export function PlanBuilder({ s }: { s: AppState }) {
     const mid = ga && gb ? '묶음 합치기' : ga || gb ? '묶음에 넣기' : `${label}로 묶기`;
     return (
       <div class="wk-link plan-link" data-link={bi}>
-        <button class="wk-link-btn" aria-label={`${withGwa(blockName(a))} ${blockName(nx)} ${label}로 묶기`} onClick={run} onKeyDown={heldKey}><Icon name="chain-open" size={26} /></button>
+        <button class="wk-link-btn" aria-label={`${withGwa(blockName(a))} ${blockName(nx)} ${mid}`} onClick={run} onKeyDown={heldKey}><Icon name="chain-open" size={26} /></button>
         <button class="wk-link-mid" tabIndex={-1} aria-hidden="true" onClick={run} onKeyDown={heldKey}>{first && <span>{mid}</span>}</button>
         <button class="wk-link-btn" tabIndex={-1} aria-hidden="true" onClick={run} onKeyDown={heldKey}><Icon name="chain-open" size={26} /></button>
       </div>
@@ -887,10 +898,10 @@ export function PlanBuilder({ s }: { s: AppState }) {
       )}
       {linkNote && (
         <ToastPortal aboveBanner={!!activeOf(s)}>
-          <div class={`toast link-toast${activeOf(s) ? ' above-banner' : ''}`} {...noteHold}>
+          <div class={`toast link-toast${activeOf(s) ? ' above-banner' : ''}`} {...noteHold} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); closeNote(true); } }}>
             <Icon name="chain-linked" size={20} /><span class="grow">{linkNote.text}</span>
             <button class="ghost" ref={undoRef} onClick={(e) => undoLink(byKey(e))} onKeyDown={heldKey}>되돌리기</button>
-            <button class="ghost icon-btn" aria-label="알림 닫기" onClick={() => setLinkNote(null)}><Icon name="close" size={18} /></button>
+            <button class="ghost icon-btn" aria-label="알림 닫기" onClick={(e) => closeNote(byKey(e))} onKeyDown={heldKey}><Icon name="close" size={18} /></button>
           </div>
         </ToastPortal>
       )}
