@@ -528,13 +528,13 @@ test('플랜에서 다음 운동과 묶기 (D-046): 같은 부위 컴파운드 �
   const n0 = await cards.count();
   // 1·2번째(둘 다 이두) → 컴파운드 세트
   const e0 = await est();
-  await cards.nth(0).getByRole('button', { name: /^다음과 묶기 · 컴파운드 세트: / }).click();
+  await planSec.getByRole('button', { name: /컴파운드 세트로 묶기$/ }).first().click();
   await expect(cards).toHaveCount(n0 - 1);
   await expect(cards.nth(0).locator('.badge.kind')).toHaveText('컴파운드 세트');
   expect(await est(), '묶으면 예상 시간이 줄어듦').toBeLessThan(e0);
   // 끝에서 두 번째(이두) + 마지막(플랭크, 코어) → 슈퍼세트
   const last = await cards.count();
-  await cards.nth(last - 2).getByRole('button', { name: /^다음과 슈퍼세트로 묶기: .* \+ 플랭크$/ }).click();
+  await planSec.getByRole('button', { name: / 플랭크 슈퍼세트로 묶기$/ }).click();
   await expect(cards.nth(last - 2).locator('.badge.kind')).toHaveText('슈퍼세트');
   await expect(cards.nth(last - 2)).toContainText('플랭크');
   await checkScreen(page, '49-plan-superset');
@@ -568,7 +568,7 @@ test('플랜 일괄·묶음 고치기 (D-051): 모든 운동 세트·횟수, 묶
   await dlg0.getByLabel('운동 검색').fill('사이드 플랭크');
   await dlg0.getByRole('button', { name: /^사이드 플랭크 · / }).click();
   const cards = planSec.locator('.card');
-  await cards.nth(0).getByRole('button', { name: /^다음과 묶기 · 컴파운드 세트: / }).click();
+  await planSec.getByRole('button', { name: /컴파운드 세트로 묶기$/ }).first().click();
   await expect(cards.nth(0).locator('.badge.kind')).toHaveText('컴파운드 세트');
   const grp = cards.nth(0);
   const nCards = await cards.count();

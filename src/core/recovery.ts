@@ -131,6 +131,9 @@ export function topicJosa(word: string): string {
   return `${word}${(c - 0xac00) % 28 ? '은' : '는'}`;
 }
 
+/** 이름 뒤 과/와 (마지막 글자에 받침이 있으면 과) */
+export const withGwa = (name: string) => { const c = name.charCodeAt(name.length - 1); return name + (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0 ? '과' : '와'); };
+
 /** 아직 회복 중인 부위만 (플랜·다음 운동 안내용) */
 export const busyParts = (m: Map<Part, PartRecovery>, parts: readonly Part[]): PartRecovery[] =>
   parts.map((p) => m.get(p)).filter((r): r is PartRecovery => !!r && r.status !== 'recovered');

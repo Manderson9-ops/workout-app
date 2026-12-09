@@ -1,10 +1,11 @@
 import { lsGet, lsSet, lsRemove, scopedKey } from '../appName';
 import { useEffect, useRef, useState, useMemo } from 'preact/hooks';
+import { Fragment } from 'preact';
 import type { ComponentChildren } from 'preact';
 import type { AppState } from '../store';
 import { catalog, templates } from '../catalog';
 import { historyOf } from '../store';
-import { recoveryByPart, busyParts, agoText, topicJosa } from '../../core/recovery';
+import { recoveryByPart, busyParts, agoText, topicJosa, withGwa } from '../../core/recovery';
 import { generatePlan } from '../../core/planner';
 import { diag } from '../diag';
 import type { Plan, PlanBlock, PlanItem, PlanRequest, Priority, Grouping } from '../../core/planner';
@@ -27,7 +28,7 @@ import { PartSheet } from '../prioritySheet';
 import { togglePart as togglePartForm, setPartPriority, resolveEquipmentForPreset, EQUIPMENT_PRESETS } from '../../core/planForm';
 import type { EquipmentPreset } from '../../core/planForm';
 import { SESSION_CAP, MAX_SETS_BY_LEVEL } from '../../core/volume';
-import { stepSets, stepReps, moveBlock, moveBlockTo, addBlock, regenerateWithLocks, groupKindWithNext, mergeWithNextBlock, splitPlanBlock, bulkSets, bulkReps, addToGroup, stepRoundRest, stepTransition, GROUP_MAX, ROUND_REST_MIN, ROUND_REST_MAX, ROUND_REST_STEP, TRANSITION_MIN, TRANSITION_MAX, TRANSITION_STEP, rangeText, changedCount, KEEP_ALL, SETS_MIN, SETS_MAX, REPS_MIN, REPS_MAX, SECS_MIN, SECS_MAX } from '../../core/planEdit';
+import { stepSets, stepReps, moveBlock, moveBlockTo, addBlock, regenerateWithLocks, groupKindWithNext, mergeWithNextBlock, splitPlanBlock, splitPlanBlockAt, bulkSets, bulkReps, addToGroup, stepRoundRest, stepTransition, GROUP_MAX, ROUND_REST_MIN, ROUND_REST_MAX, ROUND_REST_STEP, TRANSITION_MIN, TRANSITION_MAX, TRANSITION_STEP, rangeText, changedCount, KEEP_ALL, SETS_MIN, SETS_MAX, REPS_MIN, REPS_MAX, SECS_MIN, SECS_MAX } from '../../core/planEdit';
 import { AddCustom } from './Exercises';
 import { Icon } from '../icons';
 
@@ -206,6 +207,57 @@ export function PlanBuilder({ s }: { s: AppState }) {
     setPlan(recompute(next, all));
     setGroupMsg('');
     setMoved({ key: blockKey(b), d, msg: `${blockName(b)}: ${bi + 1 + d}번째로 옮김` });
+  };
+  // 쇠사슬로 묶기·풀기 (운동 화면과 같은 방식). 카드가 다시 만들어져 초점이 풀리므로 새로 생기는 반대쪽 버튼의 선택자를 적어 둠
+  const linkFocus = useRef<string | null>(null);
+  const linkWith = (bi: number) => {
+    if (!plan) return;
+    const kind = groupKindWithNext(plan, bi), a = plan.blocks[bi], nx = plan.blocks[bi + 1];
+    if (!kind || !a || !nx) return;
+    linkFocus.current = `.wk-seam[data-seam-b="${bi}"][data-seam="${a.items.length - 1}"] .wk-seam-btn`;
+    applyEdit(mergeWithNextBlock(plan, bi), `${blockName(a)} + ${blockName(nx)}: ${kind === 'compound' ? '컴파운드 세트' : '슈퍼세트'}로 묶었어요`);
+  };
+  const unlinkAt = (bi: number, ii: number) => {
+    if (!plan) return;
+    const next = splitPlanBlockAt(plan, bi, ii);
+    if (next === plan) return;
+    const items = plan.blocks[bi]!.items;
+    linkFocus.current = `.wk-link[data-link="${bi}"] .wk-link-btn`;
+    applyEdit(next, `${items[ii]!.name}·${items[ii + 1]!.name} 사이에서 풀었어요`);
+  };
+  useEffect(() => {
+    const sel = linkFocus.current;
+    if (!sel) return;
+    linkFocus.current = null;
+    document.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true });
+  }, [plan]);
+  /** 카드 사이 연결줄: 왼쪽·가운데·오른쪽 어디를 눌러도 묶임 (화면 읽기용 버튼은 왼쪽 하나) */
+  const linkRow = (bi: number) => {
+    if (!plan) return null;
+    const kind = groupKindWithNext(plan, bi), a = plan.blocks[bi], nx = plan.blocks[bi + 1];
+    if (!kind || !a || !nx) return null;
+    const label = kind === 'compound' ? '컴파운드 세트' : '슈퍼세트';
+    const run = () => linkWith(bi);
+    return (
+      <div class="wk-link" data-link={bi}>
+        <button class="wk-link-btn" aria-label={`${withGwa(blockName(a))} ${blockName(nx)} ${label}로 묶기`} onClick={run}><Icon name="chain-open" size={26} /></button>
+        <button class="wk-link-mid" tabIndex={-1} aria-hidden="true" onClick={run}><span>{label}로 묶기</span></button>
+        <button class="wk-link-btn" tabIndex={-1} aria-hidden="true" onClick={run}><Icon name="chain-open" size={26} /></button>
+      </div>
+    );
+  };
+  /** 묶음 안 이음매: 아무 곳이나 누르면 여기서 둘로 나뉨 */
+  const seamRow = (bi: number, ii: number) => {
+    const b = plan?.blocks[bi], a = b?.items[ii], nx = b?.items[ii + 1];
+    if (!b || b.kind === 'single' || !a || !nx) return null;
+    const run = () => unlinkAt(bi, ii);
+    return (
+      <div class="wk-seam" data-seam-b={bi} data-seam={ii}>
+        <button class="wk-seam-btn" aria-label={`${a.name}·${nx.name} 사이에서 묶음 풀기`} onClick={run}><Icon name="chain-linked" size={26} /></button>
+        <button class="wk-seam-mid" tabIndex={-1} aria-hidden="true" onClick={run}><span>여기서 풀기</span></button>
+        <button class="wk-seam-btn" tabIndex={-1} aria-hidden="true" onClick={run}><Icon name="chain-linked" size={26} /></button>
+      </div>
+    );
   };
   const addExercise = (e: BuiltExercise) => {
     if (!plan) return;
@@ -452,20 +504,21 @@ export function PlanBuilder({ s }: { s: AppState }) {
           {viewMode === 'summary' && (
             <div>
               {plan.blocks.map((b, bi) => (
+                <Fragment key={blockKey(b)}>
                 <div
-                  class="card"
-                  key={blockKey(b)}
+                  class={`card plan-card${b.kind !== 'single' ? ' linked' : ''}`}
                   {...dnd.itemAttrs(bi)}
                   style={{ margin: '8px 0', padding: '12px 14px' }}
                 >
                   {b.kind !== 'single' && (
                     <div class="row between" style={{ marginBottom: '8px', alignItems: 'center' }}>
-                      <span class="badge kind">{b.kind === 'superset' ? '슈퍼세트' : '컴파운드 세트'}{b.twoStations ? ' · 기구 두 개' : ''}</span>
+                      <span class="badge kind"><Icon name="chain-linked" size={16} class="kind-chain" />{b.kind === 'superset' ? '슈퍼세트' : '컴파운드 세트'}{b.twoStations ? ' · 기구 두 개' : ''}</span>
                       <span class="pill">라운드 후 휴식 {b.roundRestSec ?? plan.rest.round}초</span>
                     </div>
                   )}
                   {b.items.map((it, ii) => (
-                    <div key={it.exerciseId} class={ii ? 'plan-item next' : 'plan-item'} style={{ marginTop: ii ? '10px' : 0 }}>
+                    <Fragment key={it.exerciseId}>
+                    <div class={ii ? 'plan-item next' : 'plan-item'} style={{ marginTop: ii ? '10px' : 0 }}>
                       <div class="row between" style={{ alignItems: 'center', gap: '8px' }}>
                         {plan.blocks.length > 1 && (
                           <div class="row gap4" style={{ alignItems: 'center', flexShrink: 0 }}>
@@ -549,8 +602,12 @@ export function PlanBuilder({ s }: { s: AppState }) {
                         </div>
                       </div>
                     </div>
+                    {seamRow(bi, ii)}
+                    </Fragment>
                   ))}
                 </div>
+                {linkRow(bi)}
+                </Fragment>
               ))}
 
               <div class="row gap4" style={{ margin: '8px 0' }}>
@@ -601,9 +658,10 @@ export function PlanBuilder({ s }: { s: AppState }) {
               </div>
 
               {plan.blocks.map((b, bi) => (
-            <div class="card" key={blockKey(b)} {...dnd.itemAttrs(bi)}>
+            <Fragment key={blockKey(b)}>
+            <div class={`card plan-card${b.kind !== 'single' ? ' linked' : ''}`} {...dnd.itemAttrs(bi)}>
               {plan.blocks.length > 1 && <div class="row between">{moveBtns(bi)}{b.kind === 'single' && <span class="pill">휴식 {b.restSec}초 · {mmss(b.timeSec)}</span>}</div>}
-              {b.kind !== 'single' && <div class="row between"><span class="badge kind">{b.kind === 'superset' ? '슈퍼세트' : '컴파운드 세트'}{b.twoStations ? ' · 기구 두 개' : ''}</span><span class="pill">라운드 후 휴식 {b.roundRestSec}초 · {mmss(b.timeSec)}</span></div>}
+              {b.kind !== 'single' && <div class="row between"><span class="badge kind"><Icon name="chain-linked" size={16} class="kind-chain" />{b.kind === 'superset' ? '슈퍼세트' : '컴파운드 세트'}{b.twoStations ? ' · 기구 두 개' : ''}</span><span class="pill">라운드 후 휴식 {b.roundRestSec}초 · {mmss(b.timeSec)}</span></div>}
               {b.kind !== 'single' && (() => {
                 // D-052: 이 묶음 세트·횟수는 접지 않고 항상 보임
                 const nm = blockName(b);
@@ -619,7 +677,8 @@ export function PlanBuilder({ s }: { s: AppState }) {
                 );
               })()}
               {b.items.map((it, ii) => (
-                <div key={it.exerciseId} class={ii ? 'plan-item next' : 'plan-item'}>
+                <Fragment key={it.exerciseId}>
+                <div class={ii ? 'plan-item next' : 'plan-item'}>
                   <div class="row between">
                     <div class="grow">
                       <div class="row"><GradeBadge g={{ value: it.grade, source: it.gradeSource, estimated: it.estimated }} /><strong>{it.name}</strong></div>
@@ -646,6 +705,8 @@ export function PlanBuilder({ s }: { s: AppState }) {
                     <button class="danger" aria-label={`${it.name} 삭제`} onClick={() => editItem(bi, ii, () => null)}>삭제</button>
                   </div>
                 </div>
+                {seamRow(bi, ii)}
+                </Fragment>
               ))}
               {b.kind !== 'single' && (() => {
                 const nm = blockName(b);
@@ -676,24 +737,15 @@ export function PlanBuilder({ s }: { s: AppState }) {
                   </div>
                 );
               })()}
-              {(() => {
-                // D-046: 다음 운동과 슈퍼세트(같은 부위면 컴파운드 세트)로 묶기 / 묶음 풀기
-                const kind = groupKindWithNext(plan, bi);
-                const label = kind === 'compound' ? '컴파운드 세트' : '슈퍼세트';
-                // 같은 한 부위끼리 묶으면 앱 용어로 컴파운드 세트 (글자에 바로 보이게)
-                const text = kind === 'compound' ? '다음과 묶기 · 컴파운드 세트' : '다음과 슈퍼세트로 묶기';
-                const next = plan.blocks[bi + 1];
-                if (!kind && b.items.length < 2) return null;
-                return (
-                  <div class="row wrap group-actions">
-                    {kind && next && <button aria-label={`${text}: ${blockName(b)} + ${blockName(next)}`}
-                      onClick={() => { setMoved(null); setPlan(recompute(mergeWithNextBlock(plan, bi), all)); setGroupMsg(`${blockName(b)} + ${blockName(next)}: ${label}로 묶었어요`); }}>{text}</button>}
-                    {b.items.length > 1 && <button aria-label={`묶음 풀기: ${blockName(b)}`}
-                      onClick={() => { setMoved(null); setPlan(recompute(splitPlanBlock(plan, bi), all)); setGroupMsg(`${blockName(b)}: 묶음을 풀었어요`); }}>묶음 풀기</button>}
-                  </div>
-                );
-              })()}
+              {b.items.length > 1 && (
+                <div class="row wrap group-actions">
+                  <button aria-label={`묶음 풀기: ${blockName(b)}`}
+                    onClick={() => { setMoved(null); setPlan(recompute(splitPlanBlock(plan, bi), all)); setGroupMsg(`${blockName(b)}: 묶음을 풀었어요`); }}>묶음 풀기</button>
+                </div>
+              )}
             </div>
+            {linkRow(bi)}
+            </Fragment>
           ))}
           <button class="big plan-add" data-opener="add" onClick={(e) => { rememberOpener('add', e); setAdding(true); }}>+ 운동 추가</button>
           <button class="ghost" onClick={() => setShowReasons(!showReasons)}><Icon name="chevron" size={16} class={`rot${showReasons ? ' open' : ''}`} />이렇게 짠 이유</button>

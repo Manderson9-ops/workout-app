@@ -41,8 +41,7 @@ import { useToastHold } from '../toastHold';
 import { remapIndex } from '../../core/reorder';
 import { sinceText } from '../../core/dateText';
 
-/** 이름 뒤 과/와 (마지막 글자에 받침이 있으면 과) */
-const withGwa = (name: string) => { const c = name.charCodeAt(name.length - 1); return name + (c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0 ? '과' : '와'); };
+import { withGwa } from '../../core/recovery';
 const timingOf = (b: WorkoutBlock): BlockTiming => ({ kind: b.kind, restSec: b.restSec, roundRestSec: b.roundRestSec, transitionSec: b.transitionSec });
 /** 묶기·풀기 알림이 떠 있는 시간 */
 const LINK_NOTE_MS = 6000;

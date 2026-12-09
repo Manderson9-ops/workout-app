@@ -363,8 +363,7 @@ test('D-080 검토 3차: 플랜 [운동 추가] → 새 운동 직접 추가 →
 test('D-080 검토 3차: 플랜 [묶음에 운동 추가] → 새 운동 직접 추가 → 추가하면 그 묶음 안에 들어감', async ({ page }) => {
   const plan = await makePlan(page);
   await page.getByRole('button', { name: /구체적인 플랜 만들기/ }).click();
-  const first = plan.locator('.card').first();
-  await first.getByRole('button', { name: /^다음과 묶기 · / }).click();
+  await plan.getByRole('button', { name: /(컴파운드 세트|슈퍼세트)로 묶기$/ }).first().click();
   await expect(plan.locator('.card').first().locator('.badge.kind')).toBeVisible();
   await plan.locator('.card').first().getByRole('button', { name: /^\+ 묶음에 운동 추가/ }).click();
   await page.getByRole('dialog', { name: '묶음에 운동 추가' }).getByRole('button', { name: /새 운동 직접 추가/ }).click();

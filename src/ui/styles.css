@@ -479,8 +479,8 @@ html.editing .nav-scrim { display: none; }
 .wk-card { padding: 12px 12px 14px; }
 .wk-card.all-done { border-color: var(--ok-soft); }
 /* 슈퍼세트 묶기·풀기: 묶인 카드 = 왼쪽 4px 띠 + 배지 쇠사슬 / 카드 사이 연결줄(안 묶임, 양쪽 쇠사슬) / 묶음 안 이음매(맞물린 쇠사슬) */
-.wk-card.linked:not([data-drop]):not(.dragging) { box-shadow: inset 4px 0 0 0 var(--link), var(--surface-ring); }
-.wk-card.linked.dragging { box-shadow: inset 4px 0 0 0 var(--link), var(--shadow-drag); }
+.wk-card.linked:not([data-drop]):not(.dragging), .plan-card.linked:not([data-drop]):not(.dragging) { box-shadow: inset 4px 0 0 0 var(--link), var(--surface-ring); }
+.wk-card.linked.dragging, .plan-card.linked.dragging { box-shadow: inset 4px 0 0 0 var(--link), var(--shadow-drag); }
 /* 지금 하는 카드가 묶였으면 왼쪽 테두리도 묶음 색 (파랑 테두리와 청록 띠가 모서리에서 어긋나지 않게) */
 .wk-card.active.linked { border-left-color: var(--link); }
 .badge.kind .kind-chain { color: var(--link); margin-right: 4px; flex: none; }

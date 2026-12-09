@@ -104,6 +104,21 @@ export function splitPlanBlock(plan: Plan, bi: number): Plan {
   const singles: PlanBlock[] = b.items.map((i) => ({ kind: 'single', items: [i], timeSec: 0 }));
   return { ...plan, blocks: [...plan.blocks.slice(0, bi), ...singles, ...plan.blocks.slice(bi + 1)] };
 }
+/**
+ * 묶음 가운데 풀기: bi번째 묶음을 k번째 운동 뒤에서 둘로 나눔 (왼쪽 0..k, 오른쪽 k+1..).
+ * 운동 하나만 남는 쪽은 단일 블록, 둘 이상이면 같은 부위뿐일 때 컴파운드 세트·아니면 슈퍼세트로 종류를 다시 정하고 라운드 후 휴식·전환은 그대로 물려받음.
+ * 묶음이 아니거나 k가 범위(0..운동 수-2) 밖이면 같은 plan 객체. 시간은 부르는 쪽(recompute)이 다시 계산한다.
+ */
+export function splitPlanBlockAt(plan: Plan, bi: number, k: number): Plan {
+  const b = plan.blocks[bi];
+  if (!b || b.kind === 'single' || !Number.isInteger(k) || k < 0 || k > b.items.length - 2) return plan;
+  const piece = (items: PlanItem[]): PlanBlock => {
+    if (items.length === 1) return { kind: 'single', items, timeSec: 0 };
+    const kind: PlanBlock['kind'] = new Set(items.map((i) => i.part)).size === 1 ? 'compound' : 'superset';
+    return { kind, items, roundRestSec: b.roundRestSec, transitionSec: b.transitionSec, timeSec: 0 };
+  };
+  return { ...plan, blocks: [...plan.blocks.slice(0, bi), piece(b.items.slice(0, k + 1)), piece(b.items.slice(k + 1)), ...plan.blocks.slice(bi + 1)] };
+}
 
 /**
  * D-051: 일괄·묶음 고치기. 모두 순수 함수이고 시간은 부르는 쪽(recompute)이 다시 계산한다.

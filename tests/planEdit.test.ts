@@ -4,7 +4,7 @@ import type { Plan, PlanBlock, PlanItem, PlanRequest } from '../src/core/planner
 import { setTime, blockTime, warmupFor } from '../src/core/time';
 import { routineEstimate } from '../src/core/session';
 import type { Routine } from '../src/core/session';
-import { KEEP_ALL, ONLY_LOCKED, groupKindWithNext, mergeWithNextBlock, splitPlanBlock } from '../src/core/planEdit';
+import { KEEP_ALL, ONLY_LOCKED, groupKindWithNext, mergeWithNextBlock, splitPlanBlock, splitPlanBlockAt } from '../src/core/planEdit';
 import type { Exercise } from '../src/core/types';
 
 const item = (id: string, o: Partial<PlanItem> = {}): PlanItem => ({
@@ -127,6 +127,54 @@ describe('플랜에서 다음 운동과 묶기 (D-046)', () => {
     expect(m.blocks.map((b) => b.kind)).toEqual(['single', 'single', 'single', 'single', 'single']);
     expect(m.blocks.map((b) => b.items[0]!.exerciseId)).toEqual(['a', 'b', 'c', 'd', 'e']);
     expect(splitPlanBlock(plan, 0)).toBe(plan);
+  });
+});
+
+describe('묶음 가운데 풀기 (splitPlanBlockAt)', () => {
+  const it2 = (id: string, part: PlanItem['part']): PlanItem => ({ exerciseId: id, name: id, part, sets: 3, reps: 10, grade: 'B', gradeSource: 'APP_DEFAULT', estimated: true, substituted: false, locked: false, why: '', rank: 0 });
+  const single = (i: PlanItem): PlanBlock => ({ kind: 'single', items: [i], timeSec: 0 });
+  const base = { status: 'ok', warmup: { kind: 'none', seconds: 0, label: '' }, estimatedSec: 0, rest: { compound: 150, isolation: 90, round: 105 }, reasons: [], missingParts: [], candidateCount: 0 } as unknown as Plan;
+  const plan = { ...base, blocks: [single(it2('a', '가슴')), single(it2('b', '등')), single(it2('c', '등')), single(it2('d', '삼두'))] } as Plan;
+  const ids = (p: Plan) => p.blocks.flatMap((b) => b.items.map((i) => i.exerciseId));
+
+  it('운동 2개 묶음은 단일 블록 둘로 나뉜다', () => {
+    const m = mergeWithNextBlock(plan, 0);
+    const s = splitPlanBlockAt(m, 0, 0);
+    expect(s.blocks.map((b) => b.kind)).toEqual(['single', 'single', 'single', 'single']);
+    expect(ids(s)).toEqual(['a', 'b', 'c', 'd']);
+    expect(s.blocks[0]).not.toHaveProperty('roundRestSec');
+  });
+  it('운동 3개 묶음은 k=0·k=1에서 단일 + 묶음으로, 종류를 다시 정하고 휴식·전환을 물려받는다', () => {
+    const m = mergeWithNextBlock(mergeWithNextBlock(plan, 0), 0); // a(가슴)+b(등)+c(등) 슈퍼세트
+    const g = { ...m, blocks: m.blocks.map((b, x) => (x === 0 ? { ...b, roundRestSec: 77, transitionSec: 25, twoStations: true } : b)) } as Plan;
+    expect(g.blocks[0]!.kind).toBe('superset');
+    const s0 = splitPlanBlockAt(g, 0, 0); // a | b+c
+    expect(s0.blocks.map((b) => b.kind)).toEqual(['single', 'compound', 'single']);
+    expect(s0.blocks[1]).toMatchObject({ roundRestSec: 77, transitionSec: 25 });
+    expect(s0.blocks[1]).not.toHaveProperty('twoStations');
+    expect(ids(s0)).toEqual(['a', 'b', 'c', 'd']);
+    const s1 = splitPlanBlockAt(g, 0, 1); // a+b | c
+    expect(s1.blocks.map((b) => b.kind)).toEqual(['superset', 'single', 'single']);
+    expect(s1.blocks[0]).toMatchObject({ roundRestSec: 77, transitionSec: 25 });
+    expect(ids(s1)).toEqual(['a', 'b', 'c', 'd']);
+    expect(g.blocks).toHaveLength(2); // 원본은 그대로
+  });
+  it('묶음이 아니거나 k가 범위 밖이면 같은 plan 객체', () => {
+    const m = mergeWithNextBlock(mergeWithNextBlock(plan, 0), 0);
+    expect(splitPlanBlockAt(plan, 0, 0)).toBe(plan); // 단일 블록
+    expect(splitPlanBlockAt(plan, 9, 0)).toBe(plan); // 없는 블록
+    expect(splitPlanBlockAt(m, 0, -1)).toBe(m);
+    expect(splitPlanBlockAt(m, 0, 2)).toBe(m); // 마지막 운동 뒤는 이음매가 아님
+    expect(splitPlanBlockAt(m, 0, 0.5)).toBe(m);
+    expect(splitPlanBlockAt(m, 0, NaN)).toBe(m);
+  });
+  it('묶은 뒤 같은 이음매에서 풀면 운동 순서가 그대로', () => {
+    for (const bi of [0, 1, 2]) {
+      const merged = mergeWithNextBlock(plan, bi);
+      const back = splitPlanBlockAt(merged, bi, 0);
+      expect(ids(back)).toEqual(ids(plan));
+      expect(back.blocks.map((b) => b.kind)).toEqual(plan.blocks.map((b) => b.kind));
+    }
   });
 });
 
