@@ -73,23 +73,91 @@ test('1단계: 카드 사이 연결줄 → 오른쪽 쇠사슬로 묶기(배지�
   expect(await order(planSec)).toEqual(names0);
 });
 
-test('1단계 키보드: 왼쪽 쇠사슬에서 Enter → 새 이음매로 초점, 거기서 Enter → 연결줄로 초점', async ({ page }) => {
+/** 묶기·풀기 뒤 6초 되돌리기 알림 (화면 아래 고정, 플랜 영역 밖) */
+const toastOf = (page: Page) => page.locator('.toast.link-toast');
+const undoBtn = (page: Page) => toastOf(page).getByRole('button', { name: '되돌리기' });
+
+test('1단계 키보드: 연결줄에서 Enter → 알림의 되돌리기로 초점, 거기서 Enter → 눌렀던 연결줄로 초점·처음 카드', async ({ page }) => {
   const planSec = await makePlan(page);
   const cards = planSec.locator('.plan-card');
   const n0 = await cards.count();
+  const names0 = await order(planSec);
   const linkBtn = link(planSec, 0).locator('.wk-link-btn').first();
-  const seamBtn = seam(planSec, 0, 0).locator('.wk-seam-btn').first();
   await linkBtn.focus();
   await expect(linkBtn).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(cards).toHaveCount(n0 - 1);
-  await expect(seamBtn).toBeFocused();
-  await expect(seamBtn).toHaveAttribute('aria-label', /사이에서 묶음 풀기$/);
-  await page.waitForTimeout(400); // 묶자마자 풀리지 않게 막는 350ms가 지난 뒤
+  await expect(toastOf(page)).toContainText('컴파운드 세트로 묶었어요');
+  await expect(undoBtn(page)).toBeFocused();
+  await page.waitForTimeout(400); // 키보드 두 번 누름으로 바로 되돌려지지 않게 막는 350ms가 지난 뒤
   await page.keyboard.press('Enter');
   await expect(cards).toHaveCount(n0);
+  expect(await order(planSec)).toEqual(names0);
+  await expect(toastOf(page)).toHaveCount(0);
   await expect(linkBtn).toBeFocused();
+  await expect(planSec.locator('p.sr-only[aria-live="polite"]')).toContainText('되돌렸어요');
+});
+
+test('1단계 키보드: 이음매에서 Enter로 풀면 알림의 되돌리기로 초점, 되돌리면 그 이음매로 초점', async ({ page }) => {
+  const planSec = await makePlan(page);
+  const cards = planSec.locator('.plan-card');
+  const n0 = await cards.count();
+  await link(planSec, 0).locator('.wk-link-mid').click();
+  await expect(cards).toHaveCount(n0 - 1);
+  await page.waitForTimeout(400); // 묶자마자 풀리지 않게 막는 350ms가 지난 뒤
+  const seamBtn = seam(planSec, 0, 0).locator('.wk-seam-btn').first();
+  await expect(seamBtn).toHaveAttribute('aria-label', /사이에서 묶음 풀기$/);
+  await seamBtn.focus();
+  await page.keyboard.press('Enter');
+  await expect(cards).toHaveCount(n0);
+  await expect(toastOf(page)).toContainText('여기서 풀었어요');
+  await expect(undoBtn(page)).toBeFocused();
   await expect(planSec.locator('p.sr-only[aria-live="polite"]')).toContainText('사이에서 풀었어요');
+  await page.waitForTimeout(400);
+  await page.keyboard.press('Enter');
+  await expect(cards).toHaveCount(n0 - 1);
+  await expect(seamBtn).toBeFocused();
+});
+
+test('되돌리기 알림: 마우스로 되돌리면 초점은 그대로, 그사이 다른 고치기가 있으면 알림이 사라지고 되돌리지 않음, 6초 뒤 사라짐', async ({ page }) => {
+  const planSec = await makePlan(page);
+  const cards = planSec.locator('.plan-card');
+  const n0 = await cards.count();
+  const names0 = await order(planSec);
+  await link(planSec, 0).locator('.wk-link-mid').click();
+  await expect(cards).toHaveCount(n0 - 1);
+  await expect(toastOf(page).locator('svg').first()).toBeVisible();
+  await expect(toastOf(page).getByRole('button', { name: '알림 닫기' })).toBeVisible();
+  await touchTargets(page);
+  await undoBtn(page).click();
+  await expect(cards).toHaveCount(n0);
+  expect(await order(planSec)).toEqual(names0);
+  await expect(toastOf(page)).toHaveCount(0);
+  await expect(link(planSec, 0).locator('.wk-link-btn').first()).not.toBeFocused();
+
+  // 새 동작이 알림을 갈아 끼움 → 되돌리면 마지막 동작만 되돌림
+  await page.waitForTimeout(400);
+  await link(planSec, 0).locator('.wk-link-mid').click();
+  await expect(cards).toHaveCount(n0 - 1);
+  await page.waitForTimeout(400);
+  await seam(planSec, 0, 0).locator('.wk-seam-mid').click();
+  await expect(cards).toHaveCount(n0);
+  await expect(toastOf(page)).toHaveCount(1);
+  await expect(toastOf(page)).toContainText('여기서 풀었어요');
+  await undoBtn(page).click();
+  await expect(cards).toHaveCount(n0 - 1);
+
+  // 다른 고치기(블록 순서 바꾸기)가 끼면 알림이 사라짐 (더는 처음 모습이 아니므로)
+  await planSec.getByRole('button', { name: /아래로/ }).first().click();
+  await expect(toastOf(page)).toHaveCount(0);
+  expect(await order(planSec)).not.toEqual(names0);
+
+  // 6초 뒤 저절로 사라짐 (포인터가 알림 위에 머물면 멈추므로 치워 둠). 묶음은 한 칸 아래로 내려가 있음
+  await page.waitForTimeout(400);
+  await seam(planSec, 1, 0).locator('.wk-seam-mid').click();
+  await page.mouse.move(0, 0);
+  await expect(toastOf(page)).toHaveCount(1);
+  await expect(toastOf(page)).toHaveCount(0, { timeout: 9000 });
 });
 
 test('2단계: 가운데 글로 묶기, 「다음과 … 묶기」 글자 버튼은 없고 「모두 풀기」는 운동 3개 이상 묶음에만, 1단계에서 묶은 것도 묶음', async ({ page }) => {
@@ -112,7 +180,10 @@ test('2단계: 가운데 글로 묶기, 「다음과 … 묶기」 글자 버튼
   // 2단계: 묶음 뒤 연결줄 가운데로 한 번 더 묶기. 글자 버튼 「다음과 … 묶기」는 없음
   await page.waitForTimeout(400); // 연달아 묶기·풀기를 막는 350ms가 지난 뒤
   await expect(planSec.getByRole('button', { name: /^다음과 / })).toHaveCount(0);
-  await expect(link(planSec, 0)).toContainText(/(컴파운드 세트|슈퍼세트)로 묶기/);
+  // 2단계는 모든 연결줄에 글: 묶음 + 낱개 = 「묶음에 넣기」 (읽기용 이름표는 그대로 「…로 묶기」)
+  await expect(link(planSec, 0)).toHaveText('묶음에 넣기');
+  await expect(link(planSec, 0).locator('.wk-link-btn').first()).toHaveAttribute('aria-label', /(컴파운드 세트|슈퍼세트)로 묶기$/);
+  await expect(planSec.locator('.wk-link-mid span')).toHaveCount(await planSec.locator('.wk-link').count());
   await link(planSec, 0).locator('.wk-link-mid').click();
   await expect(cards).toHaveCount(n0 - 2);
   await expect(cards.first().locator('.badge.kind')).toBeVisible();
@@ -122,6 +193,12 @@ test('2단계: 가운데 글로 묶기, 「다음과 … 묶기」 글자 버튼
   const all = cards.first().getByRole('button', { name: /^모두 풀기: / });
   await expect(all).toHaveCount(1);
   await expect(all).toHaveText('모두 풀기');
+  // 「+ 묶음에 운동 추가」 옆, 조용한 보조 버튼(ghost)이어도 터치 영역은 44px 이상
+  await expect(all).toHaveClass(/ghost/);
+  await expect(cards.first().getByRole('button', { name: /^\+ 묶음에 운동 추가/ })).toBeVisible();
+  const box = (await all.boundingBox())!;
+  expect(box.height).toBeGreaterThanOrEqual(43.5);
+  expect(box.width).toBeGreaterThanOrEqual(43.5);
   await page.waitForTimeout(400); // 같은 자리(0번 연결줄)의 연달아 누르기를 막는 350ms가 지난 뒤
   await all.focus(); // 초점은 키보드로 누를 때만 옮겨 감 (마우스로 누르면 그대로)
   await page.keyboard.press('Enter');
@@ -130,8 +207,18 @@ test('2단계: 가운데 글로 묶기, 「다음과 … 묶기」 글자 버튼
   await expect(planSec.locator('.plan-card').locator('.plan-item')).toHaveCount(n0);
   await expect(planSec.getByRole('button', { name: /^모두 풀기/ })).toHaveCount(0);
   expect(await order(planSec)).toEqual(names0);
-  await expect(link(planSec, 0).locator('.wk-link-btn').first()).toBeFocused();
+  await expect(toastOf(page)).toContainText('묶음을 풀었어요');
+  await expect(undoBtn(page)).toBeFocused();
   await expect(planSec.locator('p.sr-only[aria-live="polite"]')).toContainText('묶음을 풀었어요');
+  // 키보드로 되돌리면 눌렀던 「모두 풀기」로 초점이 돌아오고 3개 묶음이 그대로
+  await page.waitForTimeout(400);
+  await page.keyboard.press('Enter');
+  await expect(cards).toHaveCount(n0 - 2);
+  await expect(cards.first().locator('.plan-item')).toHaveCount(3);
+  await expect(all).toBeFocused();
+  await page.waitForTimeout(400);
+  await all.click();
+  await expect(cards).toHaveCount(n0);
 
   // 2단계에서도 이음매로 풀기
   await page.waitForTimeout(400);
@@ -167,30 +254,54 @@ test('빠른 연속 누르기: 다른 자리 연결줄은 350ms 안에도 묶임
   const cards = planSec.locator('.plan-card');
   const n0 = await cards.count();
   expect(n0).toBeGreaterThanOrEqual(3);
-  await link(planSec, 1).locator('.wk-link-mid').click();
-  await link(planSec, 0).locator('.wk-link-mid').click(); // 기다림 없이 다른 자리
+  await link(planSec, 1).locator('.wk-link-mid').waitFor();
+  // 두 번 누름 사이 50ms: 도구 호출 지연 없이 화면 안에서 연달아 눌러 350ms 조건이 실제로 걸리게 함
+  const gap = await page.evaluate(async () => {
+    const t0 = performance.now();
+    document.querySelector<HTMLElement>('.wk-link[data-link="1"] .wk-link-mid')!.click();
+    await new Promise((r) => setTimeout(r, 50));
+    document.querySelector<HTMLElement>('.wk-link[data-link="0"] .wk-link-mid')!.click();
+    return performance.now() - t0;
+  });
+  expect(gap).toBeLessThan(350);
   await expect(cards).toHaveCount(n0 - 2);
   await expect(cards.first()).toHaveClass(/linked/);
   await expect(cards.first().locator('.plan-item')).toHaveCount(3);
 });
 
-test('빠른 연속 누르기 키보드: 연결줄에서 Enter 바로 뒤 이음매에서 Enter를 눌러도 묶인 채로', async ({ page }) => {
+test('빠른 연속 누르기 키보드: 연결줄에서 Enter를 연달아 두 번 눌러도 한 번만 묶임', async ({ page }) => {
   const planSec = await makePlan(page);
   const cards = planSec.locator('.plan-card');
   const n0 = await cards.count();
   const linkBtn = link(planSec, 0).locator('.wk-link-btn').first();
   await linkBtn.focus();
   await expect(linkBtn).toBeFocused();
-  // 새 이음매 버튼을 50ms 뒤 바로 이어 누름 (초점 이동은 위 키보드 시험이 봄). 도구 호출 지연이 350ms를 넘기지 않게 화면 안에서 연달아 누름
-  await page.evaluate(async () => {
-    (document.activeElement as HTMLElement).click();
-    await new Promise((r) => setTimeout(r, 50));
-    document.querySelector<HTMLElement>('.wk-seam[data-seam-b="0"] .wk-seam-btn')!.click();
-  });
+  // 첫 Enter 가 묶고 초점이 알림의 되돌리기로 옮겨 가면 두 번째 Enter 는 거기(또는 사라진 버튼)에 닿음: 350ms 안의 키보드 되돌리기는 무시
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
   await expect(cards).toHaveCount(n0 - 1);
   await page.waitForTimeout(600);
   await expect(cards).toHaveCount(n0 - 1);
   await expect(cards.first()).toHaveClass(/linked/);
+  await expect(cards.first().locator('.plan-item')).toHaveCount(2);
+});
+
+test('꾹 누른 키(반복): Enter 를 누른 채 반복돼도 한 번만 묶임', async ({ page }) => {
+  const planSec = await makePlan(page);
+  const cards = planSec.locator('.plan-card');
+  const n0 = await cards.count();
+  const linkBtn = link(planSec, 0).locator('.wk-link-btn').first();
+  await linkBtn.focus();
+  await expect(linkBtn).toBeFocused();
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter'); // 이미 눌린 키를 또 누르면 repeat
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expect(cards).toHaveCount(n0 - 1);
+  await page.waitForTimeout(600);
+  await expect(cards).toHaveCount(n0 - 1);
+  await expect(cards.first()).toHaveClass(/linked/);
+  await expect(cards.first().locator('.plan-item')).toHaveCount(2);
 });
 
 test('마우스로 누르면 초점을 옮기지 않음 (키보드로 누를 때만 옮김)', async ({ page }) => {
@@ -200,4 +311,79 @@ test('마우스로 누르면 초점을 옮기지 않음 (키보드로 누를 때
   await link(planSec, 0).locator('.wk-link-mid').click();
   await expect(cards).toHaveCount(n0 - 1);
   await expect(seam(planSec, 0, 0).locator('.wk-seam-btn').first()).not.toBeFocused();
+  await expect(undoBtn(page)).not.toBeFocused();
+});
+
+/** 사용자 화면과 같이 생성기가 직접 만든 묶음으로 시작: 등 60분 + 「컴파운드 세트」·「묶음 우선」 (컴파운드 세트 2개 + 낱개 1개) */
+async function makeGeneratedGroups(page: Page) {
+  await page.getByRole('link', { name: '플랜' }).click();
+  await page.getByRole('button', { name: '등 선택 안 함' }).click();
+  await page.getByRole('dialog', { name: '등 우선순위' }).getByRole('button', { name: '완료' }).click();
+  await page.getByRole('button', { name: '60분' }).click();
+  await page.locator('details.plan-adv summary').click();
+  await page.getByRole('button', { name: '묶음 우선' }).click();
+  await page.getByRole('button', { name: '컴파운드 세트', exact: true }).click();
+  await page.getByRole('button', { name: '플랜 만들기', exact: true }).click();
+  const planSec = page.getByRole('region', { name: '생성된 플랜' });
+  await expect(planSec).toBeVisible();
+  await expect(planSec.locator('.plan-card').first()).toBeVisible();
+  return planSec;
+}
+const badges = (planSec: Locator) => planSec.locator('.plan-card .badge.kind').allTextContents();
+
+test('생성기가 만든 묶음: 이음매에서 풀고 되돌리면 배지(· 기구 두 개)까지 같은 묶음으로 돌아옴', async ({ page }) => {
+  const planSec = await makeGeneratedGroups(page);
+  const cards = planSec.locator('.plan-card');
+  const n0 = await cards.count();
+  const badges0 = await badges(planSec);
+  const names0 = await order(planSec);
+  expect(badges0[0], '생성기가 기구 두 개 컴파운드 세트를 만들어야 시험이 의미 있음').toBe('컴파운드 세트 · 기구 두 개');
+  expect(await cards.first().locator('.plan-item').count()).toBe(2);
+
+  await seam(planSec, 0, 0).locator('.wk-seam-mid').click();
+  await expect(cards).toHaveCount(n0 + 1);
+  await expect(toastOf(page)).toContainText('여기서 풀었어요');
+  expect((await badges(planSec)).length).toBe(badges0.length - 1);
+  await undoBtn(page).click();
+  await expect(cards).toHaveCount(n0);
+  expect(await badges(planSec)).toEqual(badges0);
+  expect(await order(planSec)).toEqual(names0);
+  await expect(cards.first().locator('.plan-item')).toHaveCount(2);
+
+  // 2단계에서 보이는 라운드 후 휴식·시간도 되돌린 뒤 같음
+  await planSec.getByRole('tab', { name: /구체적인 플랜/ }).click();
+  expect(await badges(planSec)).toEqual(badges0);
+});
+
+test('생성기가 만든 묶음 둘 사이: 1단계는 「묶음 합치기」, 4개 묶음이 되고 되돌리면 둘로 돌아옴', async ({ page }) => {
+  const planSec = await makeGeneratedGroups(page);
+  const cards = planSec.locator('.plan-card');
+  const n0 = await cards.count();
+  const badges0 = await badges(planSec);
+  const names0 = await order(planSec);
+  expect(await cards.nth(0).locator('.plan-item').count()).toBe(2);
+  expect(await cards.nth(1).locator('.plan-item').count()).toBe(2);
+  await expect(link(planSec, 0)).toHaveText('묶음 합치기');
+  // 1단계는 첫 연결줄에만 글
+  await expect(planSec.locator('.wk-link-mid span')).toHaveCount(1);
+  await expect(link(planSec, 0).locator('.wk-link-btn').first()).toHaveAttribute('aria-label', /컴파운드 세트로 묶기$/);
+
+  await link(planSec, 0).locator('.wk-link-mid').click();
+  await expect(cards).toHaveCount(n0 - 1);
+  await expect(cards.first().locator('.plan-item')).toHaveCount(4);
+  await expect(cards.first().locator('.badge.kind')).toHaveText('컴파운드 세트');
+  await expect(toastOf(page)).toContainText('컴파운드 세트로 묶었어요');
+  // 4개가 가득 찬 묶음 뒤에는 더 묶는 연결줄이 없음
+  await expect(link(planSec, 0)).toHaveCount(0);
+
+  await undoBtn(page).click();
+  await expect(cards).toHaveCount(n0);
+  expect(await badges(planSec)).toEqual(badges0);
+  expect(await order(planSec)).toEqual(names0);
+
+  // 2단계: 묶음 뒤 낱개는 「묶음에 넣기」, 묶음끼리는 「묶음 합치기」 — 모든 연결줄에 글
+  await planSec.getByRole('tab', { name: /구체적인 플랜/ }).click();
+  await expect(link(planSec, 0)).toHaveText('묶음 합치기');
+  await expect(link(planSec, 1)).toHaveText('묶음에 넣기');
+  await expect(planSec.locator('.wk-link-mid span')).toHaveCount(await planSec.locator('.wk-link').count());
 });

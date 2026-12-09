@@ -323,3 +323,21 @@ describe('D-051 후속: rangeText·addToGroup 세트·twoStations', () => {
     expect(p.blocks[0]!.twoStations).toBe(true); // 원본은 그대로
   });
 });
+describe('recompute (플랜 화면): 풀었다 다시 묶어도 직접 바꾼 휴식·전환 유지', () => {
+  it('가운데 풀기 → recompute → 다시 묶기 → recompute', async () => {
+    const { recompute } = await import('../src/ui/screens/PlanBuilder');
+    const { catalog } = await import('../src/ui/catalog');
+    const all = catalog([]).filter((e) => e.part === '이두').slice(0, 2);
+    expect(all).toHaveLength(2);
+    const it3 = (id: string): PlanItem => ({ exerciseId: id, name: id, part: '이두', sets: 3, reps: 10, grade: 'B', gradeSource: 'APP_DEFAULT', estimated: true, substituted: false, locked: false, why: '', rank: 0 });
+    const base = { status: 'ok', warmup: { kind: 'none', seconds: 0, label: '' }, estimatedSec: 0, rest: { compound: 150, isolation: 90, round: 105 }, reasons: [], missingParts: [], candidateCount: 0,
+      blocks: [{ kind: 'compound', items: all.map((e) => it3(e.id)), roundRestSec: 77, transitionSec: 25, timeSec: 0 }] } as unknown as Plan;
+    const split = recompute(splitPlanBlockAt(base, 0, 0), catalog([]));
+    expect(split.blocks.map((b) => b.kind)).toEqual(['single', 'single']);
+    expect(split.blocks[0]).toMatchObject({ roundRestSec: 77, transitionSec: 25 });
+    const merged = recompute(mergeWithNextBlock(split, 0), catalog([]));
+    expect(merged.blocks).toHaveLength(1);
+    expect(merged.blocks[0]).toMatchObject({ kind: 'compound', roundRestSec: 77, transitionSec: 25 });
+    expect(merged.blocks[0]!.timeSec).toBe(recompute(base, catalog([])).blocks[0]!.timeSec);
+  });
+});

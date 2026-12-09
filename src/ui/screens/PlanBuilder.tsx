@@ -4,7 +4,8 @@ import { Fragment } from 'preact';
 import type { ComponentChildren } from 'preact';
 import type { AppState } from '../store';
 import { catalog, templates } from '../catalog';
-import { historyOf } from '../store';
+import { historyOf, activeOf } from '../store';
+import { useToastHold } from '../toastHold';
 import { recoveryByPart, busyParts, agoText, topicJosa, withGwa } from '../../core/recovery';
 import { generatePlan } from '../../core/planner';
 import { diag } from '../diag';
@@ -16,7 +17,7 @@ import type { Grade } from '../../core/version';
 import { resolveGrade } from '../../core/exercises';
 import { DEFAULT_TIME, blockTime, targetReps, warmupFor } from '../../core/time';
 import type { TimedBlock } from '../../core/time';
-import { GradeBadge, ExercisePicker, Sheet, mmss, Labeled, MiniStepper, Metric } from '../components';
+import { GradeBadge, ExercisePicker, Sheet, ToastPortal, mmss, Labeled, MiniStepper, Metric } from '../components';
 import type { StepBtn } from '../components';
 import { ScreenHeader } from '../header';
 import { savePlanAsRoutine, startRoutine } from '../actions';
@@ -168,12 +169,14 @@ export function PlanBuilder({ s }: { s: AppState }) {
     if (locks.has(old.exerciseId) && !still.has(old.exerciseId)) { const n = new Set(locks); n.delete(old.exerciseId); setLocks(n); }
   };
   // D-051: 일괄·묶음 고치기. 바뀐 게 없으면(끝값) 아무것도 안 함
-  const applyEdit = (next: Plan, msg: string, extra?: BuiltExercise) => {
-    if (!plan || next === plan) return;
+  const applyEdit = (next: Plan, msg: string, extra?: BuiltExercise): Plan | null => {
+    if (!plan || next === plan) return null;
+    const after = recompute(next, withExtra(extra));
     setMoved(null);
-    setPlan(recompute(next, withExtra(extra)));
+    setPlan(after);
     flip.current = !flip.current;
     setGroupMsg(msg + (flip.current ? '\u200b' : ''));
+    return after;
   };
   // 일괄 세트·횟수: 몇 개가 바뀌었는지 안내. bi가 없으면 모든 운동
   const bulkDo = (kind: 'sets' | 'reps', d: number, bi?: number) => {
@@ -208,8 +211,18 @@ export function PlanBuilder({ s }: { s: AppState }) {
     setGroupMsg('');
     setMoved({ key: blockKey(b), d, msg: `${blockName(b)}: ${bi + 1 + d}번째로 옮김` });
   };
-  // 쇠사슬로 묶기·풀기 (운동 화면과 같은 방식). 카드가 다시 만들어져 초점이 풀리므로 새로 생기는 반대쪽 버튼의 선택자를 적어 둠
+  // 쇠사슬로 묶기·풀기 (운동 화면과 같은 방식). 카드가 다시 만들어져 초점이 풀리므로 되돌린 뒤 초점을 돌려줄 버튼의 선택자를 적어 둠
   const linkFocus = useRef<string | null>(null);
+  // 묶기·풀기 뒤 6초 되돌리기 알림 (Workout.tsx 의 link-note 와 같은 방식, 알림에 초점·포인터가 있는 동안은 멈춤)
+  // before = 누르기 전 플랜 그대로, after = 그 동작이 만든 플랜 (그사이 다른 고치기가 있었으면 되돌리지 않음)
+  const [linkNote, setLinkNote] = useState<{ id: number; text: string; before: Plan; after: Plan; back: string; kb: boolean; at: number } | null>(null);
+  const noteSeq = useRef(0);
+  const noteHold = useToastHold(!!linkNote, linkNote?.id, () => setLinkNote(null), 6000);
+  const undoRef = useRef<HTMLButtonElement>(null);
+  const planRef = useRef(plan);
+  planRef.current = plan;
+  useEffect(() => { if (linkNote?.kb) undoRef.current?.focus(); }, [linkNote?.id]);
+  useEffect(() => { if (linkNote && plan !== linkNote.after) setLinkNote(null); }, [plan]);
   // 빠른 두 번 탭이 묶자마자 풀어 버리지 않게: 같은 자리(블록 번호 bi: 연결줄·그 묶음의 이음매·모두 풀기가 같은 열쇠)에 350ms 안에 또 오면 무시. 다른 자리의 동작은 막지 않음
   const lastLink = useRef({ bi: -1, at: 0 });
   const linkTooSoon = (bi: number) => {
@@ -218,45 +231,63 @@ export function PlanBuilder({ s }: { s: AppState }) {
     lastLink.current = { bi, at: now };
     return false;
   };
-  // 키보드로 눌렀을 때만(click 의 detail 이 0) 초점을 새 버튼으로 옮김 (Workout.tsx 의 byKey 와 같은 판정). 꾹 누른 Enter·Space 반복은 무시
+  // 키보드로 눌렀을 때만(click 의 detail 이 0) 알림의 [되돌리기]로 초점을 옮김 (Workout.tsx 의 byKey 와 같은 판정). 꾹 누른 Enter·Space 반복은 무시
   const byKey = (e: MouseEvent) => e.detail === 0;
   const heldKey = (e: KeyboardEvent) => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); };
+  /** back = 되돌린 뒤 초점을 돌려줄 버튼 (눌렀던 연결줄·이음매·모두 풀기) */
+  const applyLink = (next: Plan, msg: string, text: string, kb: boolean, back: string) => {
+    const before = plan, after = applyEdit(next, msg);
+    if (before && after) setLinkNote({ id: ++noteSeq.current, text, before, after, back, kb, at: performance.now() });
+  };
   const linkWith = (bi: number, kb: boolean) => {
     if (!plan) return;
     const kind = groupKindWithNext(plan, bi), a = plan.blocks[bi], nx = plan.blocks[bi + 1];
     if (!kind || !a || !nx || linkTooSoon(bi)) return;
-    linkFocus.current = kb ? `.wk-seam[data-seam-b="${bi}"][data-seam="${a.items.length - 1}"] .wk-seam-btn` : null;
-    applyEdit(mergeWithNextBlock(plan, bi), `${blockName(a)} + ${blockName(nx)}: ${kind === 'compound' ? '컴파운드 세트' : '슈퍼세트'}로 묶었어요`);
+    const word = kind === 'compound' ? '컴파운드 세트' : '슈퍼세트';
+    applyLink(mergeWithNextBlock(plan, bi), `${blockName(a)} + ${blockName(nx)}: ${word}로 묶었어요`, `${word}로 묶었어요`, kb, `.wk-link[data-link="${bi}"] .wk-link-btn`);
   };
   const unlinkAt = (bi: number, ii: number, kb: boolean) => {
     if (!plan) return;
     const next = splitPlanBlockAt(plan, bi, ii);
     if (next === plan || linkTooSoon(bi)) return;
     const items = plan.blocks[bi]!.items;
-    linkFocus.current = kb ? `.wk-link[data-link="${bi}"] .wk-link-btn` : null;
-    applyEdit(next, `${items[ii]!.name}·${items[ii + 1]!.name} 사이에서 풀었어요`);
+    applyLink(next, `${items[ii]!.name}·${items[ii + 1]!.name} 사이에서 풀었어요`, '여기서 풀었어요', kb, `.wk-seam[data-seam-b="${bi}"][data-seam="${ii}"] .wk-seam-btn`);
   };
   const unlinkAll = (bi: number, kb: boolean) => {
     if (!plan) return;
     const next = splitPlanBlock(plan, bi);
     if (next === plan || linkTooSoon(bi)) return;
-    linkFocus.current = kb ? `.wk-link[data-link="${bi}"] .wk-link-btn` : null;
-    applyEdit(next, `${blockName(plan.blocks[bi]!)}: 묶음을 풀었어요`);
+    applyLink(next, `${blockName(plan.blocks[bi]!)}: 묶음을 풀었어요`, '묶음을 풀었어요', kb, `button[data-unlink-all="${bi}"]`);
+  };
+  /** [되돌리기]: 키보드로 꾹 누르거나 두 번 눌러도 바로 되돌려지지 않게 키보드 누름은 알림이 뜬 뒤 350ms 안이면 무시 */
+  const undoLink = (kb: boolean) => {
+    const n = linkNote;
+    if (!n || (kb && performance.now() - n.at < 350)) return;
+    setLinkNote(null);
+    if (planRef.current !== n.after) return;
+    linkFocus.current = n.kb ? n.back : null;
+    setMoved(null);
+    setPlan(n.before);
+    flip.current = !flip.current;
+    setGroupMsg('되돌렸어요' + (flip.current ? '​' : ''));
   };
   useEffect(() => {
     const sel = linkFocus.current;
     if (!sel) return;
     linkFocus.current = null;
-    let tries = 0, timer = 0;
-    // 사파리가 지워진 버튼의 blur 를 늦게 처리해 포커스를 잃는 일이 있어, 50ms 간격으로 최대 10번 다시 확인
+    let tries = 0, timer = 0, touched = false;
+    // 사파리가 지워진 버튼의 blur 를 늦게 처리해 포커스를 잃는 일이 있어, 50ms 간격으로 최대 10번 다시 확인. 어디든 눌렀으면(포인터) 그만둠
+    const touch = () => { touched = true; };
+    document.addEventListener('pointerdown', touch, true);
     const tick = () => {
+      if (touched) return;
       const el = document.querySelector<HTMLElement>(sel), cur = document.activeElement;
       if (tries > 0 && (cur === el || linkFocus.current || (cur && cur !== document.body))) return;
       el?.focus({ preventScroll: true });
       if (tries++ < 10) timer = window.setTimeout(tick, 50);
     };
     tick();
-    return () => window.clearTimeout(timer);
+    return () => { window.clearTimeout(timer); document.removeEventListener('pointerdown', touch, true); };
   }, [plan]);
   /** 카드 사이 연결줄: 왼쪽·가운데·오른쪽 어디를 눌러도 묶임 (화면 읽기용 버튼은 왼쪽 하나) */
   const linkRow = (bi: number) => {
@@ -265,12 +296,14 @@ export function PlanBuilder({ s }: { s: AppState }) {
     if (!kind || !a || !nx) return null;
     const label = kind === 'compound' ? '컴파운드 세트' : '슈퍼세트';
     const run = (e: MouseEvent) => linkWith(bi, byKey(e));
-    // 글은 목록의 첫 연결줄에만 (운동 화면처럼 반복 줄이기), 나머지는 쇠사슬·점선만
-    const first = plan.blocks.findIndex((_, x) => groupKindWithNext(plan, x) !== null) === bi;
+    // 2단계는 모든 연결줄에 글, 1단계는 목록의 첫 연결줄에만 (운동 화면처럼 반복 줄이기). 글은 양쪽이 낱개면 종류, 한쪽이 묶음이면 「묶음에 넣기」, 둘 다 묶음이면 「묶음 합치기」
+    const first = viewMode === 'detail' || plan.blocks.findIndex((_, x) => groupKindWithNext(plan, x) !== null) === bi;
+    const ga = a.items.length > 1, gb = nx.items.length > 1;
+    const mid = ga && gb ? '묶음 합치기' : ga || gb ? '묶음에 넣기' : `${label}로 묶기`;
     return (
       <div class="wk-link plan-link" data-link={bi}>
         <button class="wk-link-btn" aria-label={`${withGwa(blockName(a))} ${blockName(nx)} ${label}로 묶기`} onClick={run} onKeyDown={heldKey}><Icon name="chain-open" size={26} /></button>
-        <button class="wk-link-mid" tabIndex={-1} aria-hidden="true" onClick={run} onKeyDown={heldKey}>{first && <span>{label}로 묶기</span>}</button>
+        <button class="wk-link-mid" tabIndex={-1} aria-hidden="true" onClick={run} onKeyDown={heldKey}>{first && <span>{mid}</span>}</button>
         <button class="wk-link-btn" tabIndex={-1} aria-hidden="true" onClick={run} onKeyDown={heldKey}><Icon name="chain-open" size={26} /></button>
       </div>
     );
@@ -690,7 +723,7 @@ export function PlanBuilder({ s }: { s: AppState }) {
             <Fragment key={blockKey(b)}>
             <div class={`card plan-card${b.kind !== 'single' ? ' linked' : ''}`} {...dnd.itemAttrs(bi)}>
               {plan.blocks.length > 1 && <div class="row between">{moveBtns(bi)}{b.kind === 'single' && <span class="pill">휴식 {b.restSec}초 · {mmss(b.timeSec)}</span>}</div>}
-              {b.kind !== 'single' && <div class="row between"><span class="badge kind"><Icon name="chain-linked" size={16} class="kind-chain" />{b.kind === 'superset' ? '슈퍼세트' : '컴파운드 세트'}{b.twoStations ? ' · 기구 두 개' : ''}</span><span class="pill">라운드 후 휴식 {b.roundRestSec}초 · {mmss(b.timeSec)}</span></div>}
+              {b.kind !== 'single' && <div class="row between"><span class="badge kind"><Icon name="chain-linked" size={16} class="kind-chain" />{b.kind === 'superset' ? '슈퍼세트' : '컴파운드 세트'}{b.twoStations ? ' · 기구 두 개' : ''}</span><span class="pill">라운드 후 휴식 {b.roundRestSec ?? plan.rest.round}초 · {mmss(b.timeSec)}</span></div>}
               {b.kind !== 'single' && (() => {
                 // D-052: 이 묶음 세트·횟수는 접지 않고 항상 보임
                 const nm = blockName(b);
@@ -762,15 +795,11 @@ export function PlanBuilder({ s }: { s: AppState }) {
                     <div class="row wrap plan-actions">
                       <button aria-label={`+ 묶음에 운동 추가: ${nm}`} disabled={full} data-opener={`group-${bi}`} onClick={(e) => { rememberOpener(`group-${bi}`, e); setGroupAdd(bi); }}>+ 묶음에 운동 추가</button>
                       {full && <span class="sub small">묶음은 {GROUP_MAX}개까지</span>}
+                      {b.items.length >= 3 && <button class="ghost unlink-all" data-unlink-all={bi} aria-label={`모두 풀기: ${nm}`} onClick={(e) => unlinkAll(bi, byKey(e))} onKeyDown={heldKey}>모두 풀기</button>}
                     </div>
                   </div>
                 );
               })()}
-              {b.items.length >= 3 && (
-                <div class="row wrap group-actions">
-                  <button aria-label={`모두 풀기: ${blockName(b)}`} onClick={(e) => unlinkAll(bi, byKey(e))} onKeyDown={heldKey}>모두 풀기</button>
-                </div>
-              )}
             </div>
             {linkRow(bi)}
             </Fragment>
@@ -855,6 +884,15 @@ export function PlanBuilder({ s }: { s: AppState }) {
             }
           }}
         />
+      )}
+      {linkNote && (
+        <ToastPortal aboveBanner={!!activeOf(s)}>
+          <div class={`toast link-toast${activeOf(s) ? ' above-banner' : ''}`} {...noteHold}>
+            <Icon name="chain-linked" size={20} /><span class="grow">{linkNote.text}</span>
+            <button class="ghost" ref={undoRef} onClick={(e) => undoLink(byKey(e))} onKeyDown={heldKey}>되돌리기</button>
+            <button class="ghost icon-btn" aria-label="알림 닫기" onClick={() => setLinkNote(null)}><Icon name="close" size={18} /></button>
+          </div>
+        </ToastPortal>
       )}
       {saving && plan && (
         <Sheet title="루틴으로 저장" onClose={() => setSaving(false)}>

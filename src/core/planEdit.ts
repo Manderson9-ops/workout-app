@@ -100,7 +100,10 @@ export function mergeWithNextBlock(plan: Plan, bi: number): Plan {
   const merged: PlanBlock = { kind, items: [...a.items, ...b.items], roundRestSec: first.roundRestSec ?? second.roundRestSec ?? plan.rest.round, transitionSec: first.transitionSec ?? second.transitionSec ?? DEFAULT_TIME.transitionSec, timeSec: 0 };
   return { ...plan, blocks: [...plan.blocks.slice(0, bi), merged, ...plan.blocks.slice(bi + 2)] };
 }
-/** 단일 블록이 들고 있는 묶음 값 (시간 계산·저장에는 쓰이지 않고, 다시 묶을 때만 되살아남) */
+/**
+ * 단일 블록이 들고 있는 묶음 값: 시간 계산(recompute)에는 안 쓰이지만 루틴 저장(planToRoutine, core/session.ts)은 그대로 담음
+ * (운동 화면에서 묶을 때는 낱개 값을 120·10 으로 되돌려 영향 없음). 값은 운동과 함께 다니므로 나중에 다른 짝과 합칠 때 이 값을 물려받을 수 있음
+ */
 const groupTiming = (b: PlanBlock) => ({
   ...(b.roundRestSec !== undefined ? { roundRestSec: b.roundRestSec } : {}),
   ...(b.transitionSec !== undefined ? { transitionSec: b.transitionSec } : {}),

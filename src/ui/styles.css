@@ -501,6 +501,10 @@ html.editing .nav-scrim { display: none; }
 .plan-seam .wk-seam-mid > span { font-size: 13px; }
 .wk-link-btn:active, .wk-link-mid:active, .wk-seam-btn:active, .wk-seam-mid:active { color: var(--text); }
 .timer .rest-hint.link-note .icon { color: var(--link); }
+.plan-link .wk-link-mid::before { border-top-color: var(--sub); }
+.plan-seam { margin-top: 0; margin-bottom: 0; }
+.toast.link-toast .icon { color: var(--link); flex: none; }
+.plan-actions button.unlink-all { color: var(--sub); border-color: transparent; }
 .wk-head { align-items: flex-start; gap: 4px; }
 .wk-title { min-height: 44px; cursor: pointer; padding: 2px 4px; }
 .wk-title strong { font-size: 17px; font-weight: 700; }
@@ -688,7 +692,6 @@ h2.card-title { margin: 0; font-size: 15px; font-weight: 600; color: var(--sub);
 .plan-metrics { margin: 4px 0 8px; }
 .plan-item { margin-top: 4px; } .plan-item.next { margin-top: 10px; }
 .plan-steps, .plan-actions { margin-top: 6px; }
-.group-actions { margin-top: 8px; }
 .plan-add { margin: 4px 0 10px; }
 .plan-save { margin-top: 12px; }
 .gap4 { gap: 4px; }
