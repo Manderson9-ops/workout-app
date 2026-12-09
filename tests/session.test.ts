@@ -40,6 +40,18 @@ const routine: Routine = planToRoutine('r1', '등+삼두', now, [
   { kind: 'single', items: [{ exerciseId: 'p', name: 'P', part: '코어', sets: 2, reps: 0, seconds: 45, grade: 'B', gradeSource: 'APP_DEFAULT', estimated: true, substituted: false, locked: false, why: '', rank: 0 }], timeSec: 0 },
 ], 1800);
 
+describe('planToRoutine 휴식·전환 값', () => {
+  const item = (id: string) => ({ exerciseId: id, name: id, part: '등' as const, sets: 2, reps: 8, grade: 'S' as const, gradeSource: 'VIDEO' as const, estimated: false, substituted: false, locked: false, why: '', rank: 0 });
+  it('낱개 블록은 플랜 화면에서 지닌 라운드 휴식·전환을 저장하지 않고 120·10, 묶음은 제 값 유지', () => {
+    const r = planToRoutine('r2', 'x', now, [
+      { kind: 'single', items: [item('a')], roundRestSec: 77, transitionSec: 25, timeSec: 0 },
+      { kind: 'superset', items: [item('b'), item('c')], roundRestSec: 77, transitionSec: 25, timeSec: 0 },
+    ]);
+    expect([r.blocks[0]!.roundRestSec, r.blocks[0]!.transitionSec]).toEqual([120, 10]);
+    expect([r.blocks[1]!.roundRestSec, r.blocks[1]!.transitionSec]).toEqual([77, 25]);
+  });
+});
+
 describe('운동 세션', () => {
   it('루틴 → 운동 시작: 지난 기록으로 무게·횟수 미리 채움', () => {
     const past: Workout = { ...startWorkout('w0', routine, '2026-09-29T10:00:00.000Z', []), endedAt: '2026-09-29T11:00:00.000Z' };

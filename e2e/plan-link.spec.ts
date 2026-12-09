@@ -349,6 +349,9 @@ test('알림 닫기(×)를 키보드로 누르면 초점이 연결줄·이음매
   await expect(toastOf(page)).toHaveCount(0);
   await expect(cards).toHaveCount(n0 - 1);
   await expect(onLinkBtn(planSec)).toHaveCount(1);
+  // 묶은 뒤 닫으면 방금 만든 묶음의 이음매로 (연결줄 버튼이면 Enter 한 번 더가 또 묶어 버림)
+  await expect(seam(planSec, 0, 0).locator('.wk-seam-btn').first()).toBeFocused();
+  await expect(planSec.locator('.wk-link-btn:focus')).toHaveCount(0);
 });
 
 test('알림 안에서 Esc 를 누르면 알림이 닫히고 초점이 연결줄·이음매 버튼으로', async ({ page }) => {
@@ -363,6 +366,38 @@ test('알림 안에서 Esc 를 누르면 알림이 닫히고 초점이 연결줄
   await expect(toastOf(page)).toHaveCount(0);
   await expect(cards).toHaveCount(n0 - 1);
   await expect(onLinkBtn(planSec)).toHaveCount(1);
+  await expect(seam(planSec, 0, 0).locator('.wk-seam-btn').first()).toBeFocused();
+  await expect(planSec.locator('.wk-link-btn:focus')).toHaveCount(0);
+});
+
+test('모두 풀기(키보드) 뒤 1단계로 바꿔도 알림이 남아, 되돌리기 Enter 로 묶음이 돌아오고 초점은 그 블록의 이음매로 (대체 선택자)', async ({ page }) => {
+  const planSec = await makePlan(page);
+  const cards = planSec.locator('.plan-card');
+  const n0 = await cards.count();
+  await link(planSec, 0).locator('.wk-link-btn').first().click();
+  await expect(cards).toHaveCount(n0 - 1);
+  await planSec.getByRole('tab', { name: /구체적인 플랜/ }).click();
+  await page.waitForTimeout(400);
+  await link(planSec, 0).locator('.wk-link-mid').click();
+  await expect(cards).toHaveCount(n0 - 2);
+  await expect(cards.first().locator('.plan-item')).toHaveCount(3);
+  await page.waitForTimeout(400);
+  const all = cards.first().getByRole('button', { name: /^모두 풀기: / });
+  await all.focus();
+  await page.keyboard.press('Enter');
+  await expect(cards).toHaveCount(n0);
+  await expect(undoBtn(page)).toBeFocused();
+
+  await planSec.getByRole('tab', { name: /추천 운동/ }).click();
+  await expect(planSec.getByRole('tab', { name: /추천 운동/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(toastOf(page)).toHaveCount(1);
+  await expect(planSec.getByRole('button', { name: /^모두 풀기/ })).toHaveCount(0);
+  await page.waitForTimeout(400);
+  await undoBtn(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(cards).toHaveCount(n0 - 2);
+  await expect(cards.first().locator('.plan-item')).toHaveCount(3);
+  await expect(planSec.locator('.wk-seam[data-seam-b="0"] .wk-seam-btn:focus')).toHaveCount(1);
 });
 
 test('마우스로 묶은 뒤 [되돌리기]를 키보드로 누르면 되돌리고 초점이 연결줄 버튼으로', async ({ page }) => {

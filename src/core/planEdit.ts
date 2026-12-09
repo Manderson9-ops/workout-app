@@ -101,8 +101,8 @@ export function mergeWithNextBlock(plan: Plan, bi: number): Plan {
   return { ...plan, blocks: [...plan.blocks.slice(0, bi), merged, ...plan.blocks.slice(bi + 2)] };
 }
 /**
- * 단일 블록이 들고 있는 묶음 값: 시간 계산(recompute)에는 안 쓰이지만 루틴 저장(planToRoutine, core/session.ts)은 그대로 담음
- * (운동 화면에서 묶을 때는 낱개 값을 120·10 으로 되돌려 영향 없음). 값은 운동과 함께 다니므로 나중에 다른 짝과 합칠 때 이 값을 물려받을 수 있음
+ * 단일 블록이 들고 있는 묶음 값: 시간 계산(recompute)에는 안 쓰이고 플랜 화면 안(풀기·다시 묶기 왕복)에만 머묾 —
+ * 루틴 저장(planToRoutine, core/session.ts)은 낱개면 120·10 으로 저장해 이 값을 담지 않음. 값은 운동과 함께 다니므로 나중에 다른 짝과 합칠 때 이 값을 물려받을 수 있음
  */
 const groupTiming = (b: PlanBlock) => ({
   ...(b.roundRestSec !== undefined ? { roundRestSec: b.roundRestSec } : {}),

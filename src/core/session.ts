@@ -59,7 +59,10 @@ export function planToRoutine(id: string, name: string, now: string, blocks: Pla
     blocks: blocks.map((b) => ({
       kind: b.kind,
       items: b.items.map((i) => ({ exerciseId: i.exerciseId, sets: i.sets, reps: i.reps, ...(i.seconds !== undefined ? { seconds: i.seconds } : {}) })),
-      restSec: b.restSec ?? 90, roundRestSec: b.roundRestSec ?? 120, transitionSec: b.transitionSec ?? 10,
+      // 낱개 블록이 플랜 화면에서 지닌 옛 묶음 값은 저장하지 않음 (routineDiff 의 단일→슈퍼세트 접기가 120·10 을 전제)
+      restSec: b.restSec ?? 90,
+      roundRestSec: b.kind === 'single' ? 120 : b.roundRestSec ?? 120,
+      transitionSec: b.kind === 'single' ? 10 : b.transitionSec ?? 10,
     })),
   };
 }
